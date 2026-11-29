@@ -30,6 +30,7 @@ test.describe('Text and JSON converters',()=>{
   await page.locator('#tj-files').setInputFiles({name:'list.txt',mimeType:'text/plain',buffer:Buffer.from('red\nblue')});
   await page.locator('#tj-mode').selectOption('lines');
   await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-status')).toHaveText('Conversion complete. Review the output.');
   await expect(page.locator('#tj-error')).toBeHidden();
   expect(JSON.parse(await page.locator('#tj-output').inputValue())).toEqual(['red','blue']);
   await page.locator('#tj-files').setInputFiles({name:'scan.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF')});
@@ -71,6 +72,7 @@ test.describe('Text and JSON converters',()=>{
    const dimensions=await page.locator('.text-json-tool').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
    await expect(page.locator('#tj-convert')).toBeVisible();
+   await expect(page.locator('#tj-output')).toHaveAttribute('aria-label',/output/i);
   }
  });
  test('input content is not included in analytics requests',async({page})=>{
@@ -87,6 +89,7 @@ test.describe('Text and JSON converters',()=>{
   await page.goto('/tools/text-to-json-converter/');
   await page.locator('#tj-files').setInputFiles({name:'one-record.jsonl',mimeType:'application/x-ndjson',buffer:Buffer.from('{"id":1}')});
   await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-status')).toHaveText('Conversion complete. Review the output.');
   expect(JSON.parse(await page.locator('#tj-output').inputValue())).toEqual([{id:1}]);
  });
 
@@ -120,6 +123,7 @@ test.describe('Text and JSON converters',()=>{
   ]);
   await page.locator('#tj-mode').selectOption('auto');
   await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-status')).toHaveText('Conversion complete. Review the output.');
   await expect(page.locator('#tj-error')).toBeHidden();
   expect(JSON.parse(await page.locator('#tj-output').inputValue())).toEqual([{id:'001',name:'Ada'},{id:'002',name:'Lin'}]);
  });
@@ -160,6 +164,7 @@ test.describe('Text and JSON converters',()=>{
   await page.locator('#tj-files').setInputFiles({name:'data.json',mimeType:'application/json',buffer:Buffer.from('{"ok":true}')});
   await page.locator('#tj-mode').selectOption('outline');
   await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-status')).toHaveText('Conversion complete. Review the output.');
   await expect(page.locator('#tj-error')).toBeHidden();
   const downloadPromise=page.waitForEvent('download');
   await page.locator('#tj-download').click();
@@ -184,6 +189,7 @@ test.describe('Text and JSON converters',()=>{
   await page.locator('#tj-input').fill('first');
   await page.locator('#tj-mode').selectOption('lines');
   await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-status')).toHaveText('Conversion complete. Review the output.');
   await expect(page.locator('#tj-download')).toBeEnabled();
   await page.locator('#tj-input').fill('second');
   await expect(page.locator('#tj-output')).toHaveValue('');
@@ -195,7 +201,9 @@ test.describe('Text and JSON converters',()=>{
    for(const slug of ['text-to-json-converter','json-to-text-converter']){
     await page.goto('/tools/'+slug+'/');
     const dimensions=await page.locator('body').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
-    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
+    const offenders=await page.locator('body').evaluate(body=>Array.from(body.querySelectorAll('*')).map(el=>{const r=el.getBoundingClientRect();return {tag:el.tagName,id:el.id,className:typeof el.className==='string'?el.className:'',left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scroll:el.scrollWidth,client:el.clientWidth};}).filter(x=>x.right>window.innerWidth+1||x.left< -1).slice(0,12));
+    console.log('Mobile overflow diagnostics',{slug,width,dimensions,offenders});
+    expect(dimensions.scroll,JSON.stringify({slug,width,offenders})).toBeLessThanOrEqual(dimensions.width+1);
     await expect(page.locator('#tj-convert')).toBeVisible();
     await expect(page.locator('#static-seo-content')).toBeVisible();
    }
@@ -207,6 +215,9 @@ test.describe('Text and JSON converters',()=>{
   await page.locator('#tj-input').fill('alpha\nbeta');
   await page.locator('#tj-mode').selectOption('lines');
   await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-status')).toHaveText('Conversion complete. Review the output.');
+  const expected=await page.locator('#tj-output').inputValue();
   await page.locator('#tj-copy').click();
-  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('["alpha","beta"]');
+  await expect(page.locator('#tj-status')).toHaveText('Output copied.');
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(expected);
  });

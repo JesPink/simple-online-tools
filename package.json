@@ -38,13 +38,14 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "esbuild": "^0.28.0",
+    "esbuild": "^0.28.2",
     "jspdf": "^4.2.1",
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",
     "concurrently": "^8.2.2",
-    "http-server": "^14.1.1"
+    "http-server": "^14.1.1",
+    "qs": "^6.17.1"
   }
 }

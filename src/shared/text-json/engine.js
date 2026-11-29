@@ -78,7 +78,7 @@ export function parseDelimited(text,delimiter,options={}){
 }
 function detectDelimiter(text){
   const first=String(text).split(/\r?\n/).find(line=>line.trim())||'';
-  const candidates=[',','\t',';','|'];let best=',',max=0;
+  const candidates=[',','\t',';','|'];let best=null,max=0;
   for(const delimiter of candidates){
     let count=0,quoted=false;
     for(let i=0;i<first.length;i++){
@@ -100,12 +100,12 @@ export function parseTextToJson(text,options={}){
   if(mode==='lines')return {value:input.split('\n').filter(line=>line.length>0).map(line=>infer?inferScalar(line):line),warnings};
   if(mode==='key-value'){const records=[];let current={};const flush=()=>{if(Object.keys(current).length){records.push(current);current={};}};
     input.split('\n').forEach((line,index)=>{if(!line.trim()){flush();return;}const trimmed=line.trim();if(/^[#;]/.test(trimmed))return;const pair=splitKeyValue(trimmed,'=')||splitKeyValue(trimmed,':');if(!pair){warnings.push('Line '+(index+1)+': expected key=value or key:value; line skipped.');return;}const [key,raw]=pair;assignKey(current,key,infer?inferScalar(raw):raw,options.duplicateKeys||'last',warnings,index+1);});flush();return {value:records.length===1?records[0]:records,warnings};}
-  if(mode==='table'){const delimiter=options.delimiter==='auto'?detectDelimiter(input):(options.delimiter||',');return parseDelimited(input,delimiter,{inferTypes:infer});}
+  if(mode==='table'){const delimiter=options.delimiter==='auto'?(detectDelimiter(input)||','):(options.delimiter||',');return parseDelimited(input,delimiter,{inferTypes:infer});}
   if(mode==='auto'){const lines=input.split('\n').filter(line=>line.trim());if(!lines.length)return {value:[],warnings};
     let documentError;try{return {value:parseJsonExact(input).value,warnings};}catch(error){documentError=error;}
     if(lines.length>1&&lines.every(line=>{try{parseJsonExact(line);return true;}catch{return false;}}))return parseTextToJson(input,{...options,mode:'jsonl'});
     if(/^[\{\[]/.test(input.trim()))throw documentError;
-    const detectedDelimiter=detectDelimiter(input);if(lines.length>1&&lines[0].includes(detectedDelimiter)&&[',','\t',';','|'].includes(detectedDelimiter))return parseTextToJson(input,{...options,mode:'table',delimiter:detectedDelimiter});
+    const detectedDelimiter=detectDelimiter(input);if(lines.length>1&&detectedDelimiter&&lines[0].includes(detectedDelimiter)&&[',','\t',';','|'].includes(detectedDelimiter))return parseTextToJson(input,{...options,mode:'table',delimiter:detectedDelimiter});
     if(lines.every(line=>splitKeyValue(line,'=')||splitKeyValue(line,':')))return parseTextToJson(input,{...options,mode:'key-value'});
     return parseTextToJson(input,{...options,mode:'lines'});}
   throw new Error('Choose a supported conversion mode.');
