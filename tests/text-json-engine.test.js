@@ -40,8 +40,8 @@ test('auto mode identifies key-value, CSV and JSON Lines inputs',()=>{
  assert.equal(stringifyParsedJson(parseTextToJson('{"a":1}\n{"b":2}',{mode:'auto'}).value,0),'[{"a":1},{"b":2}]');
 });
 test('auto mode recognizes semicolon and pipe-delimited tables',()=>{
- assert.deepEqual(parseTextToJson('name;score\\nAda;4',{mode:'auto'}).value,[{name:'Ada',score:'4'}]);
- assert.deepEqual(parseTextToJson('name|score\\nLin|5',{mode:'auto'}).value,[{name:'Lin',score:'5'}]);
+ assert.deepEqual(parseTextToJson('name;score\nAda;4',{mode:'auto'}).value,[{name:'Ada',score:'4'}]);
+ assert.deepEqual(parseTextToJson('name|score\nLin|5',{mode:'auto'}).value,[{name:'Lin',score:'5'}]);
 });
 test('raw mode returns the exact text as a JSON string value',()=>{
  const text='hello\nworld  ';
