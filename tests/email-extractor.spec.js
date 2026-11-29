@@ -177,3 +177,11 @@ test.describe('Email Extractor', () => {
     await expect(page.locator('input[type="url"]')).toHaveCount(0);
   });
 });
+
+
+test('Email Extractor visible headings follow a valid H1-to-H2-to-H3 hierarchy',async({page})=>{
+ await page.goto('/tools/email-extractor/');
+ const levels=await page.locator('h1:visible,h2:visible,h3:visible,h4:visible,h5:visible,h6:visible').evaluateAll(nodes=>nodes.map(node=>Number(node.tagName.slice(1))));
+ expect(levels.length).toBeGreaterThan(0);
+ for(let index=1;index<levels.length;index++)expect(levels[index]).toBeLessThanOrEqual(levels[index-1]+1);
+});

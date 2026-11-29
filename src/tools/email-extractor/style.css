@@ -200,7 +200,7 @@
   margin-top: var(--space-5);
   padding-top: var(--space-5);
 }
-.email-extractor-tool .email-clean-section h3 {
+.email-extractor-tool .email-clean-section h2 {
   color: var(--text-primary);
   font-size: var(--font-size-lg);
   margin: 0 0 var(--space-2);
