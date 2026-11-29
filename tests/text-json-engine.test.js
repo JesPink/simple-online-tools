@@ -132,5 +132,5 @@ test('table parser handles tab-delimited headers and values',()=>{
 
 test('auto mode does not mistake commas inside quoted line values for a table delimiter',()=>{
  const parsed=parseTextToJson('"red, blue"\n"green, gold"',{mode:'auto'});
- assert.deepEqual(parsed.value,['"red, blue"','"green, gold"']);
+ assert.deepEqual(parsed.value,['red, blue','green, gold']);
 });
