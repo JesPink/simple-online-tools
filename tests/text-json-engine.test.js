@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {parseTextToJson,parseDelimited,convertJsonToText,parseJsonExact,stringifyParsedJson,validateFiles} from '../src/tools/text-json-shared/engine.js';
+import {parseTextToJson,parseDelimited,convertJsonToText,parseJsonExact,stringifyParsedJson,validateFiles} from '../src/shared/text-json/engine.js';
 
 test('lines mode preserves text and ignores empty lines',()=>{
  assert.deepEqual(parseTextToJson('alpha\n\nbeta',{mode:'lines'}).value,['alpha','beta']);
