@@ -71,6 +71,8 @@ else {
         errors.push('Productivity & Business title must retain its primary topic and core tool intents in a concise title');
       }
       const requiredShortDescriptions = {
+        'text-to-json-converter': 'Convert text, TXT, CSV, TSV and JSONL into structured JSON online. Choose parsing modes, preserve IDs, and download results privately.',
+        'json-to-text-converter': 'Convert JSON to readable text, flattened paths, key-value lines, keys, values or JSONL. Preserve large numbers and export privately.',
         'case-converter': 'Convert text to uppercase, lowercase, sentence case, or title case. Format writing, headings, and code snippets online for free.',
         'pdf-metadata-editor': 'View and edit common PDF document-information fields, or clear supported fields before sharing. This is not a full PDF sanitization tool.',
         'recipe-scaler': 'Scale recipe ingredients for more or fewer servings. Adjust quantities and fractions online, then review seasonings and cooking times.',
@@ -83,6 +85,7 @@ else {
           errors.push(`Tool ${tool.slug} meta description does not match the reviewed concise copy`);
         }
       }
+      if (category === 'developer-and-data' && content.seoTitle !== 'Free Developer & Data Conversion Tools') errors.push('Developer & Data category title must retain its conversion topic');
       if (content.related.includes(category)) errors.push(`Category ${category} links to itself`);
     } catch (error) {
       errors.push(error.message);

@@ -89,6 +89,24 @@ const CATEGORY_CONTENT = {
     },
     related: ['text-and-writing', 'productivity-and-business']
   }
+  'developer-and-data': {
+    seoTitle: 'Free Developer & Data Conversion Tools',
+    lastModified: '2026-11-29',
+    metaDescription: 'Convert text to JSON or JSON to readable text with free browser-based data tools. Parse tables, key-value text, JSONL and nested structures.',
+    heading: 'Developer & Data Tools',
+    decisionHeading: 'Choose the right format conversion for your data',
+    summary: 'Convert between everyday text and structured JSON with clear parsing choices, useful output formats, and browser-local processing.',
+    intro: 'Developers, analysts, administrators, and technical writers often receive information in a format that is convenient to read but awkward to reuse. A plain text list may need to become a JSON array. A configuration snippet may need to become an object. A JSON response may be difficult to scan until its nested values are flattened into readable paths. These conversion tasks are related, but they are not identical: the correct result depends on how the source text is structured and what the next system expects. This category focuses on deliberate text and JSON conversion rather than guessing a schema from arbitrary prose.',
+    decision: 'Start with the direction of conversion. Use Text to JSON Converter when your source is pasted text or a supported text file and your destination is a JSON object, array, or string. It supports one-item-per-line lists, key=value and key:value records, quoted CSV or TSV tables, JSON Lines, and raw text. Use JSON to Text Converter when you already have valid JSON and need a readable outline, flattened paths, key-value lines, keys only, values only, or JSON Lines from a top-level array. The tools link to each other so you can move between tasks without searching again.',
+    workflow: 'For a list, choose lines-to-array and check that blank lines are handled as intended. For settings, choose key-value mode and decide what should happen when a key appears more than once. For a table, use the header row as field names and inspect warnings about duplicate headers or uneven rows. Keep automatic type inference off when identifiers, postal codes, phone numbers, or account-like values must remain exact strings; turn it on only when booleans, null values, and safe numbers are useful. When reading JSON, begin with pretty output for inspection, then use flattened paths or key-value lines when you need to locate nested fields. Treat keys-only and values-only views as extracts, not as backups of the original structure.',
+    notes: 'A conversion is only as reliable as the format assumptions. Plain prose does not contain enough information to infer a meaningful object schema automatically, so choose a mode that matches the content. CSV and TSV require consistent columns; duplicate or empty headers need review. Duplicate object keys require an explicit policy because keeping first, keeping last, or collecting values produces different data. Numeric identifiers can be damaged by careless type conversion, and JSON numbers can exceed JavaScript numeric precision; the JSON-to-text converter preserves numeric tokens as written. Always inspect output before importing it into an application, database, or production workflow. These tools process pasted text and supported files locally in your browser; they do not upload content to a conversion server.',
+    relatedIntro: 'For writing and text cleanup, explore Text & Writing. For file-specific editing, see Files & Docs. Use the reverse converter when your next step changes direction.',
+    tools: {
+      'text-to-json-converter': 'Convert plain text, TXT files, key-value records, CSV or TSV tables, and JSON Lines into structured JSON. Choose a parsing mode, preserve identifiers as strings, review duplicate-key and table warnings, then copy or download the result.',
+      'json-to-text-converter': 'Turn valid JSON into readable indented output, flattened nested paths, key-value lines, keys only, values only, or JSON Lines. Numeric tokens are preserved exactly; lossy text views are clearly distinguished from a JSON backup.'
+    },
+    related: ['text-and-writing', 'files-and-docs']
+  },
 };
 
 function escapeHtml(value) {

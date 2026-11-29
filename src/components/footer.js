@@ -6,14 +6,17 @@ const CATEGORIES = [
   ['productivity-and-business', 'Productivity & Business'],
   ['files-and-docs', 'Files & Docs'],
   ['seo-and-marketing', 'SEO & Marketing'],
-  ['utilities-and-conversion', 'Utilities & Conversion']
+  ['utilities-and-conversion', 'Utilities & Conversion'],
+  ['developer-and-data', 'Developer & Data']
 ];
 const POPULAR_TOOLS = [
   ['word-counter', 'Word Counter'],
   ['case-converter', 'Case Converter'],
   ['invoice-generator', 'Invoice Generator'],
   ['pdf-metadata-editor', 'PDF Metadata Editor'],
-  ['email-extractor', 'Email Extractor']
+  ['email-extractor', 'Email Extractor'],
+  ['text-to-json-converter', 'Text to JSON Converter'],
+  ['json-to-text-converter', 'JSON to Text Converter']
 ];
 
 export function createFooter() {
