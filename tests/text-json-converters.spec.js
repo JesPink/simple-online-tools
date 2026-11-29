@@ -30,6 +30,7 @@ test.describe('Text and JSON converters',()=>{
   await page.locator('#tj-files').setInputFiles({name:'list.txt',mimeType:'text/plain',buffer:Buffer.from('red\nblue')});
   await page.locator('#tj-mode').selectOption('lines');
   await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-error')).toBeHidden();
   expect(JSON.parse(await page.locator('#tj-output').inputValue())).toEqual(['red','blue']);
   await page.locator('#tj-files').setInputFiles({name:'scan.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF')});
   await page.locator('#tj-convert').click();
