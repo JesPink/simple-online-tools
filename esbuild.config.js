@@ -1092,7 +1092,7 @@ function extractFAQSchema(seoContent, toolSlug) {
   if (!seoContent) return null;
   
   try {
-    // Parse FAQs from the SEO content (looks for H4 questions and following paragraph answers)
+    // Parse FAQs from the SEO content (H3 question headings followed by answer paragraphs)
     const faqRegex = /<h3>(.*?)<\/h3>\s*<p>(.*?)<\/p>/gs;
     const faqs = [];
     let match;

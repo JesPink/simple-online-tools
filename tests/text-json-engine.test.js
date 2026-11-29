@@ -124,3 +124,8 @@ test('file validation enforces extension and per-file and combined size limits',
  assert.throws(()=>validateFiles([{name:'a.txt',size:5*1024*1024},{name:'b.txt',size:5*1024*1024},{name:'c.txt',size:5*1024*1024},{name:'d.txt',size:5*1024*1024},{name:'e.txt',size:1}],'to-json'),/20 MB combined file limit/);
  assert.equal(validateFiles([{name:'ok.csv',size:10},{name:'ok.md',size:10}],'to-json'),true);
 });
+
+test('table parser handles tab-delimited headers and values',()=>{
+ const parsed=parseTextToJson('id\tname\n001\tAda',{mode:'table',delimiter:'\t'});
+ assert.deepEqual(parsed.value,[{id:'001',name:'Ada'}]);
+});

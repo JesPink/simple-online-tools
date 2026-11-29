@@ -90,6 +90,27 @@ test.describe('Text and JSON converters',()=>{
   expect(JSON.parse(await page.locator('#tj-output').inputValue())).toEqual([{id:1}]);
  });
 
+ test('both converter pages hydrate without runtime errors and expose correct metadata and crawlable links',async({page})=>{
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  for(const [slug,expected] of [
+   ['text-to-json-converter','Text to JSON Converter'],
+   ['json-to-text-converter','JSON to Text Converter']
+  ]){
+   await page.goto('/tools/'+slug+'/');
+   await expect(page.locator('#tj-convert')).toBeVisible();
+   await expect(page.locator('h1')).toHaveText(expected);
+   expect(await page.locator('h1').count()).toBe(1);
+   expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://simpleonlinetool.com/tools/'+slug+'/');
+   const description=await page.locator('meta[name="description"]').getAttribute('content');
+   expect(description.length).toBeGreaterThanOrEqual(120);
+   expect(description.length).toBeLessThanOrEqual(155);
+   expect((await page.locator('#static-seo-content').innerText()).length).toBeGreaterThan(3500);
+   expect(await page.locator('#static-seo-content a[href^="/tools/"]').count()).toBeGreaterThanOrEqual(1);
+  }
+  expect(errors).toEqual([]);
+ });
+
 });
  test('Text to JSON combines multiple CSV uploads without treating repeated headers as records',async({page})=>{
   await page.goto('/tools/text-to-json-converter/');
@@ -165,7 +186,7 @@ test.describe('Text and JSON converters',()=>{
   await page.locator('#tj-convert').click();
   await expect(page.locator('#tj-download')).toBeEnabled();
   await page.locator('#tj-input').fill('second');
-  await expect(page.locator('#tj-output')).toBeEmpty();
+  await expect(page.locator('#tj-output')).toHaveValue('');
   await expect(page.locator('#tj-download')).toBeDisabled();
  });
  test('SEO articles and converter controls remain usable at 320px and 375px',async({page})=>{
