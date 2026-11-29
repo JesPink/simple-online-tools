@@ -1,0 +1,49 @@
+<section class="content-section">
+  <h2>Convert text to JSON online</h2>
+  <p>This text to JSON converter turns plain text and supported text files into structured JSON. Convert TXT to JSON, transform a list into a JSON array, parse key=value or key:value settings into objects, convert CSV or TSV tables into arrays of objects, or read JSON Lines into a JSON array. If you do not want the tool to interpret the structure, wrap the supplied content as one JSON string.</p>
+  <p>Choose the parsing mode that matches your source. Automatic detection is a starting point, not a guarantee that arbitrary prose has a meaningful schema. Review the output and any warnings before using the generated data in another application.</p>
+</section>
+<section class="content-section">
+  <h2>Text to JSON conversion modes</h2>
+  <ul>
+    <li><strong>Lines to array:</strong> Each non-empty line becomes a string item in a JSON array.</li>
+    <li><strong>Key-value to object:</strong> Parse key=value or key:value lines. Blank lines separate records, and the parser splits on the first separator so URLs and time-like values remain intact.</li>
+    <li><strong>CSV and TSV to JSON:</strong> Use the first row as object keys. Quoted delimiters, escaped quotes, semicolon-delimited and pipe-delimited tables are supported.</li>
+    <li><strong>JSON Lines to array:</strong> Parse each non-empty line as an independent JSON value and report the source line when a record is invalid.</li>
+    <li><strong>Raw text to JSON string:</strong> Preserve the original text as a single valid JSON string.</li>
+  </ul>
+</section>
+<section class="content-section">
+  <h2>Preserve identifiers and control duplicate keys</h2>
+  <p>Values remain strings by default. Optional type inference converts clear booleans, null values, and safely represented numbers. Leading-zero identifiers, phone-like values, long integer IDs, and numbers whose decimal representation would change remain strings. This helps avoid accidental changes to values that look numeric but are actually identifiers.</p>
+  <p>When a key appears more than once, choose whether to keep the last value, keep the first value, collect duplicate values into an array, or stop with an error. Table mode reports duplicate headers and uneven rows so you can review the generated object keys and missing cells.</p>
+  <p>Choose pretty JSON with two or four spaces, or compact JSON when you need a smaller payload. Copy the result or download it as a .json file.</p>
+</section>
+<section class="content-section">
+  <h2>How to convert TXT to JSON</h2>
+  <ol>
+    <li>Paste text or upload a supported TXT, CSV, TSV, JSONL, LOG, ENV, INI, or Markdown file.</li>
+    <li>Select auto-detect, lines, key-value, table, JSON Lines, or raw-text mode.</li>
+    <li>Review type-inference, duplicate-key, delimiter, and output-format settings.</li>
+    <li>Convert, inspect warnings, then copy or download the JSON.</li>
+  </ol>
+</section>
+<section class="content-section">
+  <h2>Privacy and supported files</h2>
+  <p>Conversion runs locally in your browser. Pasted content, uploaded files, and generated JSON are not sent to our servers or included in analytics events. No account or upload to a remote conversion service is required.</p>
+  <p>Supported input files include TXT, TEXT, CSV, TSV, JSONL, NDJSON, LOG, ENV, INI, and Markdown. Each file is limited to 5 MB, combined file uploads to 20 MB, and pasted text to 5 MB. PDF, DOCX, XLSX, images, and scanned documents are not supported.</p>
+  <p>Need to inspect the other direction? Use the <a href="/tools/json-to-text-converter/">JSON to text converter</a> to flatten nested paths, extract keys or values, and create JSON Lines from a top-level array.</p>
+</section>
+<section class="content-section">
+  <h2>Frequently asked questions</h2>
+  <h4>How do I convert text to JSON?</h4>
+  <p>Paste your text, choose the mode that matches its structure, and select Convert. Review the JSON output and warnings before copying or downloading it.</p>
+  <h4>Can I convert a TXT file to JSON?</h4>
+  <p>Yes. Upload a TXT file and choose lines, key-value, raw text, or another supported mode depending on how the file is organized.</p>
+  <h4>Can I convert CSV or TSV to JSON?</h4>
+  <p>Yes. Select table mode. The first row supplies object keys, and quoted fields can contain delimiters or escaped quotes.</p>
+  <h4>Does the converter preserve leading zeros?</h4>
+  <p>Yes. Values stay strings by default, and optional type inference leaves leading-zero identifiers and unsafe long numbers as strings.</p>
+  <h4>Is my text uploaded?</h4>
+  <p>No. Text and files are processed locally in your browser and are not sent to our servers or analytics.</p>
+</section>

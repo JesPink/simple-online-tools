@@ -152,6 +152,30 @@ if (fs.existsSync(registryPath)) {
   }
 }
 
+
+if (fs.existsSync(registryPath)) {
+  const converterRequirements = [
+    { slug: 'text-to-json-converter', canonical: 'https://simpleonlinetool.com/tools/text-to-json-converter/', titlePart: 'text to json converter', phrases: ['CSV', 'JSON Lines', 'leading-zero', 'locally'] },
+    { slug: 'json-to-text-converter', canonical: 'https://simpleonlinetool.com/tools/json-to-text-converter/', titlePart: 'json to text converter', phrases: ['flattened paths', 'JSON Lines', 'numeric tokens', 'locally'] }
+  ];
+  const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+  for (const requirement of converterRequirements) {
+    const tool = registry.find(item => item.slug === requirement.slug);
+    const relative = 'tools/' + requirement.slug + '/index.html';
+    if (!tool || !exists(relative)) { errors.push('Missing generated converter page: ' + relative); continue; }
+    const html = fs.readFileSync(path.join(root, relative), 'utf8');
+    const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '';
+    const description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1] || '';
+    const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1] || '';
+    if (title.length > 60 || !title.toLowerCase().includes(requirement.titlePart)) errors.push(requirement.slug + ': title is too long or misses its primary intent');
+    if (description.length > 155) errors.push(requirement.slug + ': meta description exceeds 155 characters');
+    if (canonical !== requirement.canonical) errors.push(requirement.slug + ': canonical URL is incorrect');
+    for (const phrase of requirement.phrases) if (!html.toLowerCase().includes(phrase.toLowerCase())) errors.push(requirement.slug + ': missing capability/privacy copy: ' + phrase);
+    const reverse = requirement.slug === 'text-to-json-converter' ? '/tools/json-to-text-converter/' : '/tools/text-to-json-converter/';
+    if (!html.includes('href="' + reverse + '"')) errors.push(requirement.slug + ': missing reverse-converter internal link');
+  }
+}
+
 const htmlFiles = walk(root).filter(file => file.endsWith('.html'));
 const toolRegistryForAnalytics = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
 for (const tool of toolRegistryForAnalytics) {
