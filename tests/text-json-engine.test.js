@@ -43,6 +43,13 @@ test('auto mode recognizes semicolon and pipe-delimited tables',()=>{
  assert.deepEqual(parseTextToJson('name;score\nAda;4',{mode:'auto'}).value,[{name:'Ada',score:'4'}]);
  assert.deepEqual(parseTextToJson('name|score\nLin|5',{mode:'auto'}).value,[{name:'Lin',score:'5'}]);
 });
+test('auto mode recognizes a single JSON object as one JSON Lines record',()=>{
+ assert.equal(stringifyParsedJson(parseTextToJson('{"id":1}',{mode:'auto'}).value,0),'[{"id":1}]');
+});
+test('JSON-to-text accepts one-line and multi-line JSONL file content',()=>{
+ assert.ok(convertJsonToText('{"id":1}',{mode:'outline',inputFormat:'jsonl'}).includes('"id": 1'));
+ assert.ok(convertJsonToText('{"id":1}\n{"id":2}',{mode:'outline'}).includes('"id": 2'));
+});
 test('raw mode returns the exact text as a JSON string value',()=>{
  const text='hello\nworld  ';
  assert.equal(parseTextToJson(text,{mode:'raw'}).value,text);

@@ -11,7 +11,7 @@ export function validateFiles(files, kind) {
     if(file.size>MAX_FILE_BYTES)throw new Error(file.name+' exceeds the 5 MB per-file limit.');total+=file.size;}
   if(total>MAX_TOTAL_FILE_BYTES)throw new Error('Selected files exceed the 20 MB combined file limit.');return true;
 }
-export function checkTextSize(text){if(encoder.encode(String(text)).byteLength>MAX_TEXT_BYTES)throw new Error('Input exceeds the 5 MB text limit. Split it into smaller parts.');}
+export function checkTextSize(text,maxBytes=MAX_TEXT_BYTES){if(encoder.encode(String(text)).byteLength>maxBytes)throw new Error('Input exceeds the '+(maxBytes/1024/1024)+' MB limit. Split it into smaller parts.');}
 function inferScalar(value){
   const text=String(value).trim();if(text==='')return value;
   if(/^(true|false)$/i.test(text))return text.toLowerCase()==='true';if(/^null$/i.test(text))return null;
@@ -43,7 +43,7 @@ export function parseDelimited(text,delimiter,options={}){
 }
 function detectDelimiter(text){const first=String(text).split(/\r?\n/).find(line=>line.trim())||'';const candidates=[',','\t',';','|'];let best=',',max=0;for(const d of candidates){let count=0,quoted=false;for(const ch of first){if(ch==='"')quoted=!quoted;else if(ch===d&&!quoted)count++;}if(count>max){best=d;max=count;}}return best;}
 export function parseTextToJson(text,options={}){
-  checkTextSize(text);const mode=options.mode||'auto';const warnings=[];const input=String(text??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  checkTextSize(text,options.maxBytes||MAX_TEXT_BYTES);const mode=options.mode||'auto';const warnings=[];const input=String(text??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   const infer=!!options.inferTypes;
   if(mode==='raw')return {value:input,warnings};
   if(mode==='jsonl'){const lines=input.split('\n').map((line,i)=>({line,i})).filter(x=>x.line.trim());return {value:lines.map(({line,i})=>{try{return parseJsonExact(line).value;}catch(e){throw new Error('JSON Lines error on line '+(i+1)+': '+e.message);}}),warnings};}
@@ -52,7 +52,7 @@ export function parseTextToJson(text,options={}){
     input.split('\n').forEach((line,index)=>{if(!line.trim()){flush();return;}const trimmed=line.trim();if(/^[#;]/.test(trimmed))return;const pair=splitKeyValue(trimmed,'=')||splitKeyValue(trimmed,':');if(!pair){warnings.push('Line '+(index+1)+': expected key=value or key:value; line skipped.');return;}const [key,raw]=pair;assignKey(current,key,infer?inferScalar(raw):raw,options.duplicateKeys||'last',warnings,index+1);});flush();return {value:records.length===1?records[0]:records,warnings};}
   if(mode==='table'){const delimiter=options.delimiter==='auto'?detectDelimiter(input):(options.delimiter||',');return parseDelimited(input,delimiter,{inferTypes:infer});}
   if(mode==='auto'){const lines=input.split('\n').filter(line=>line.trim());if(!lines.length)return {value:[],warnings};
-    if(lines.length>1&&lines.every(line=>{try{parseJsonExact(line);return true;}catch{return false;}}))return parseTextToJson(input,{...options,mode:'jsonl'});
+    if(lines.every(line=>{try{parseJsonExact(line);return true;}catch{return false;}})&&(lines.length>1||/^(?:\{|\[)/.test(lines[0].trim())))return parseTextToJson(input,{...options,mode:'jsonl'});
     const detectedDelimiter=detectDelimiter(input);if(lines.length>1&&lines[0].includes(detectedDelimiter)&&[',','\t',';','|'].includes(detectedDelimiter))return parseTextToJson(input,{...options,mode:'table',delimiter:detectedDelimiter});
     if(lines.every(line=>splitKeyValue(line,'=')||splitKeyValue(line,':')))return parseTextToJson(input,{...options,mode:'key-value'});
     return parseTextToJson(input,{...options,mode:'lines'});}
@@ -87,7 +87,22 @@ function exactStringify(v,space=2,depth=0){
 }
 export function stringifyParsedJson(value,space=2){return exactStringify(value,space,0);}
 export function convertJsonToText(text,options={}){
-  checkTextSize(text);const root=parseJsonExact(text).value;const mode=options.mode||'outline';const rows=[];walk(root,'',rows);
+  checkTextSize(text,options.maxBytes||MAX_TEXT_BYTES);
+  let root;
+  const source=String(text).replace(/^\uFEFF/,'');
+  if(options.inputFormat==='jsonl'){
+    const lines=source.split(/\r?\n/).filter(line=>line.trim());
+    root=lines.map((line,index)=>{try{return parseJsonExact(line).value;}catch(error){throw new Error('JSON Lines error on line '+(index+1)+': '+error.message);}});
+  }else{
+    try{root=parseJsonExact(source).value;}
+    catch(error){
+      const lines=source.split(/\r?\n/).filter(line=>line.trim());
+      if(lines.length<2)throw error;
+      try{root=lines.map(line=>parseJsonExact(line).value);}
+      catch{throw error;}
+    }
+  }
+  const mode=options.mode||'outline';const rows=[];walk(root,'',rows);
   if(mode==='jsonl'){if(!Array.isArray(root))throw new Error('JSON Lines output requires a top-level JSON array.');return root.map(v=>exactStringify(v,0)).join('\n');}
   if(mode==='keys')return rows.filter(r=>r.path).map(r=>r.path).join('\n');
   if(mode==='values')return rows.map(r=>r.value).join('\n');

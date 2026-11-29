@@ -46,6 +46,13 @@ test.describe('Text and JSON converters',()=>{
   await page.locator('#tj-convert').click();
   await expect(page.locator('#tj-error')).toContainText('top-level JSON array');
  });
+ test('JSON to Text reads a single-record JSONL file',async({page})=>{
+  await page.goto('/tools/json-to-text-converter/');
+  await page.locator('#tj-files').setInputFiles({name:'record.jsonl',mimeType:'application/x-ndjson',buffer:Buffer.from('{"id":1,"name":"Ada"}')});
+  await page.locator('#tj-mode').selectOption('flatten');
+  await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-output')).toHaveValue(/Ada/);
+ });
  test('JSON to Text reports invalid JSON and supports JSON Lines output',async({page})=>{
   await page.goto('/tools/json-to-text-converter/');
   await page.locator('#tj-input').fill('[{"a":1},{"b":2}]');
