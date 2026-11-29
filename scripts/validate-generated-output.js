@@ -226,6 +226,24 @@ if (fs.existsSync(registryPath)) {
   }
 }
 
+
+// Keep the existing Email Extractor page's heading hierarchy valid as well.
+// The tool UI and its SEO article share this source, so this protects both rendered and crawlable content.
+{
+  const relative = 'tools/email-extractor/index.html';
+  if (exists(relative)) {
+    const html = fs.readFileSync(path.join(root, relative), 'utf8');
+    const levels = [...html.matchAll(/<h([1-6])\b[^>]*>/gi)].map(match => Number(match[1]));
+    let previous = 0;
+    for (const level of levels) {
+      if (previous && level > previous + 1) {
+        errors.push(relative + ': heading hierarchy skips from H' + previous + ' to H' + level);
+      }
+      previous = level;
+    }
+  }
+}
+
 const htmlFiles = walk(root).filter(file => file.endsWith('.html'));
 const toolRegistryForAnalytics = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
 for (const tool of toolRegistryForAnalytics) {

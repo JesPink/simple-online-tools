@@ -72,7 +72,7 @@ export function render() {
               <button id="download-json-btn" class="btn btn-secondary" type="button" disabled>Download JSON</button>
             </div>
             <section class="email-clean-section">
-              <h3>Remove email addresses from the supplied text</h3>
+              <h2>Remove email addresses from the supplied text</h2>
               <p>Create a plain-text copy with detected addresses removed or replaced. Original files are never changed.</p>
               <div class="form-group"><label for="email-removal-text">Replacement text (optional)</label><input id="email-removal-text" type="text" value="" placeholder="[email removed]"></div>
               <button id="create-clean-text-btn" class="btn btn-secondary" type="button" disabled>Create cleaned text</button>
@@ -123,21 +123,21 @@ export function render() {
         </section>
         <section class="content-section">
           <h2>Frequently asked questions</h2>
-          <h4>How do I extract email addresses from text?</h4>
+          <h3>How do I extract email addresses from text?</h3>
           <p>Paste the text or upload a supported file, then select Extract email addresses. The tool lists detected addresses, groups duplicates by default, and lets you copy or export the results.</p>
-          <h4>Can I extract emails from a text file?</h4>
+          <h3>Can I extract emails from a text file?</h3>
           <p>Yes. Upload supported TXT, CSV, TSV, HTML, JSON, XML, LOG, Markdown or YAML files. Files are read locally and follow the displayed size limits.</p>
-          <h4>Does this tool scrape websites or find emails from a domain?</h4>
+          <h3>Does this tool scrape websites or find emails from a domain?</h3>
           <p>No. It only extracts addresses already present in text or files you supply. It does not visit URLs, crawl websites, search domains, or discover new contacts.</p>
-          <h4>Can I include or exclude specific domains?</h4>
+          <h3>Can I include or exclude specific domains?</h3>
           <p>Yes. Enter comma-, semicolon-, or space-separated domains in the include or exclude fields. A domain filter also applies to its subdomains and to copied or downloaded results.</p>
-          <h4>Can I remove email addresses from text?</h4>
+          <h3>Can I remove email addresses from text?</h3>
           <p>Yes. Use the cleanup section to create a plain-text copy with detected addresses removed or replaced. Your original input and uploaded files remain unchanged.</p>
-          <h4>Does the extractor remove duplicate email addresses?</h4>
+          <h3>Does the extractor remove duplicate email addresses?</h3>
           <p>Duplicates are grouped by default and shown with an occurrence count. You can choose whether local-part case differences count as duplicates, or display every occurrence separately.</p>
-          <h4>Can it verify whether an email address is active?</h4>
+          <h3>Can it verify whether an email address is active?</h3>
           <p>No. It finds address-shaped text only. It does not contact mail servers, send messages, or confirm mailbox existence or deliverability.</p>
-          <h4>Are my text and uploaded files private?</h4>
+          <h3>Are my text and uploaded files private?</h3>
           <p>Processing happens locally in your browser. Supplied content and extracted addresses are not uploaded to our servers or included in analytics events.</p>
         </section>
       </div>
