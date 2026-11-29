@@ -1,0 +1,51 @@
+<section class="content-section">
+  <h2>Convert JSON to text online</h2>
+  <p>This JSON to text converter turns valid JSON objects and arrays into readable text. Convert JSON to TXT, inspect a pretty-printed structure, flatten nested objects and arrays into paths, create key-value lines, extract keys only, or list values only. When the JSON root is an array, you can also convert each top-level item to a compact JSON Lines (NDJSON) record.</p>
+  <p>Choose the output based on what you need to do next. Pretty JSON is best for reading and preserving structure. Flattened paths and key-value output help locate nested fields. Keys-only and values-only output are quick extracts, not complete backups of the original JSON.</p>
+</section>
+<section class="content-section">
+  <h2>JSON to text output formats</h2>
+  <ul>
+    <li><strong>Pretty JSON:</strong> Reformat the input with readable indentation while retaining the original structure.</li>
+    <li><strong>Flattened paths:</strong> Represent nested objects with dotted paths and arrays with bracket indexes.</li>
+    <li><strong>Key-value lines:</strong> Pair each path with its scalar value for quick review or text processing.</li>
+    <li><strong>Keys only:</strong> Extract object paths without the corresponding values.</li>
+    <li><strong>Values only:</strong> List leaf values, including null and boolean values.</li>
+    <li><strong>JSON Lines:</strong> Write each item from a top-level JSON array as one compact line.</li>
+  </ul>
+</section>
+<section class="content-section">
+  <h2>Preserve nested values and large numeric tokens</h2>
+  <p>The converter parses JSON locally and reports syntax errors with a line and column. Large numeric tokens are preserved exactly as written instead of being converted through JavaScript floating-point numbers and silently rounded. Nested arrays, objects, empty containers, strings, booleans, and null values are handled in the output modes.</p>
+  <p>Flattened paths, keys-only, values-only, and key-value output are useful views but may lose information about the original structure. Keep the source JSON as your canonical copy when you need to reconstruct the exact object. JSON Lines output is only available when the top-level value is an array.</p>
+</section>
+<section class="content-section">
+  <h2>How to convert JSON to TXT</h2>
+  <ol>
+    <li>Paste valid JSON or upload a JSON, JSONL, or NDJSON file.</li>
+    <li>Select pretty JSON, flattened paths, key-value lines, keys, values, or JSON Lines.</li>
+    <li>Convert and review the result. If parsing fails, use the reported line and column to locate the problem.</li>
+    <li>Copy the output or download it as a .txt file.</li>
+  </ol>
+</section>
+<section class="content-section">
+  <h2>Privacy and supported files</h2>
+  <p>All processing takes place locally in your browser. Your JSON input and converted text are not uploaded to our servers or included in analytics events. The converter does not fetch remote URLs or send your data to an external API.</p>
+  <p>Supported files include JSON, JSONL, and NDJSON. Each file is limited to 5 MB, combined uploads to 20 MB, and pasted text to 5 MB. PDF, DOCX, XLSX, CSV, and image files are not accepted as JSON input.</p>
+  <p>Need to go in the other direction? Use the <a href="/tools/text-to-json-converter/">text to JSON converter</a> to parse TXT, key-value settings, CSV or TSV tables, and JSON Lines into structured JSON.</p>
+</section>
+<section class="content-section">
+  <h2>Frequently asked questions</h2>
+  <h4>How do I convert JSON to text?</h4>
+  <p>Paste valid JSON, select the output format, and convert. Copy the result or download a TXT file.</p>
+  <h4>Can I flatten nested JSON?</h4>
+  <p>Yes. Select flattened paths or key-value lines to show nested object and array locations.</p>
+  <h4>Can I extract only JSON keys or values?</h4>
+  <p>Yes. Choose Keys only or Values only. These outputs are extracts and do not preserve the full JSON structure.</p>
+  <h4>Can I convert JSON to JSON Lines?</h4>
+  <p>Yes, when the JSON root is an array. Each top-level item is written as a compact JSON record on its own line.</p>
+  <h4>Are large numeric tokens preserved?</h4>
+  <p>Yes. Numeric tokens are retained exactly as written to avoid precision loss.</p>
+  <h4>Is my JSON uploaded?</h4>
+  <p>No. Conversion runs locally in your browser and input content is not sent to our servers or analytics.</p>
+</section>

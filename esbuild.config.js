@@ -1056,7 +1056,13 @@ function extractSeoContentFromTool(toolSlug) {
     
     // Extract content between .seo-content div tags from the render() function
     // Use a more sophisticated approach to handle nested divs properly
-    const seoContentMatch = extractNestedDivContent(toolContent, 'seo-content');
+    let seoContentMatch = extractNestedDivContent(toolContent, 'seo-content');
+    // Shared UI modules keep render code DRY; use a per-tool static SEO fragment when
+    // the entry module delegates its crawlable copy to a shared renderer.
+    if (!seoContentMatch) {
+      const seoContentPath = path.join('src', 'seo-content', toolSlug + '.html');
+      if (fs.existsSync(seoContentPath)) seoContentMatch = fs.readFileSync(seoContentPath, 'utf8');
+    }
     
     if (seoContentMatch) {
       // Clean up the extracted content - remove excessive whitespace and template literals formatting
