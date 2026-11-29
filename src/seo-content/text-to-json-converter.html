@@ -14,6 +14,14 @@
   </ul>
 </section>
 <section class="content-section">
+  <h2>Example: convert a CSV or contact list without damaging IDs</h2>
+  <p>Suppose a TXT or CSV export contains a customer code with leading zeros and a note that includes a comma. Table mode keeps the quoted note in one field, while the default string handling protects the customer code from being changed into a number.</p>
+  <pre><code>customer_id,name,note
+00127,Ada,"Design, research"
+9007199254740993,Lin,"Operations"</code></pre>
+  <p>The result is an array of objects with the header row used as property names. With type inference enabled, clear values such as true, false, null, and safe numbers can become JSON types; identifiers that could lose meaning remain strings. For a simple list, choose Lines to array instead of Table. For settings files, use key-value mode and separate records with a blank line.</p>
+</section>
+<section class="content-section">
   <h2>Preserve identifiers and control duplicate keys</h2>
   <p>Values remain strings by default. Optional type inference converts clear booleans, null values, and safely represented numbers. Leading-zero identifiers, phone-like values, long integer IDs, and numbers whose decimal representation would change remain strings. This helps avoid accidental changes to values that look numeric but are actually identifiers.</p>
   <p>When a key appears more than once, choose whether to keep the last value, keep the first value, collect duplicate values into an array, or stop with an error. Table mode reports duplicate headers and uneven rows so you can review the generated object keys and missing cells.</p>
@@ -36,14 +44,14 @@
 </section>
 <section class="content-section">
   <h2>Frequently asked questions</h2>
-  <h4>How do I convert text to JSON?</h4>
+  <h3>How do I convert text to JSON?</h3>
   <p>Paste your text, choose the mode that matches its structure, and select Convert. Review the JSON output and warnings before copying or downloading it.</p>
-  <h4>Can I convert a TXT file to JSON?</h4>
+  <h3>Can I convert a TXT file to JSON?</h3>
   <p>Yes. Upload a TXT file and choose lines, key-value, raw text, or another supported mode depending on how the file is organized.</p>
-  <h4>Can I convert CSV or TSV to JSON?</h4>
+  <h3>Can I convert CSV or TSV to JSON?</h3>
   <p>Yes. Select table mode. The first row supplies object keys, and quoted fields can contain delimiters or escaped quotes.</p>
-  <h4>Does the converter preserve leading zeros?</h4>
+  <h3>Does the converter preserve leading zeros?</h3>
   <p>Yes. Values stay strings by default, and optional type inference leaves leading-zero identifiers and unsafe long numbers as strings.</p>
-  <h4>Is my text uploaded?</h4>
+  <h3>Is my text uploaded?</h3>
   <p>No. Text and files are processed locally in your browser and are not sent to our servers or analytics.</p>
 </section>

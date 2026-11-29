@@ -15,6 +15,19 @@
   </ul>
 </section>
 <section class="content-section">
+  <h2>Example: turn nested JSON into readable paths</h2>
+  <p>A response from an API can contain several layers of objects and arrays. Flattened output makes the location of each value explicit, so you can scan fields or paste a compact list into a debugging note without losing track of array positions.</p>
+  <pre><code>{
+  "user": {"name": "Ada", "roles": ["editor", "admin"]},
+  "active": true
+}</code></pre>
+  <pre><code>user.name&#9;Ada
+user.roles[0]&#9;editor
+user.roles[1]&#9;admin
+active&#9;true</code></pre>
+  <p>Use Pretty JSON when the structure itself matters. Use key-value lines when both the path and value are useful, and Values only when you intentionally want to discard field names. Keep the original JSON whenever you may need to rebuild the same data later.</p>
+</section>
+<section class="content-section">
   <h2>Preserve nested values and large numeric tokens</h2>
   <p>The converter parses JSON locally and reports syntax errors with a line and column. Large numeric tokens are preserved exactly as written instead of being converted through JavaScript floating-point numbers and silently rounded. Nested arrays, objects, empty containers, strings, booleans, and null values are handled in the output modes.</p>
   <p>Flattened paths, keys-only, values-only, and key-value output are useful views but may lose information about the original structure. Keep the source JSON as your canonical copy when you need to reconstruct the exact object. JSON Lines output is only available when the top-level value is an array.</p>
@@ -36,16 +49,16 @@
 </section>
 <section class="content-section">
   <h2>Frequently asked questions</h2>
-  <h4>How do I convert JSON to text?</h4>
+  <h3>How do I convert JSON to text?</h3>
   <p>Paste valid JSON, select the output format, and convert. Copy the result or download a TXT file.</p>
-  <h4>Can I flatten nested JSON?</h4>
+  <h3>Can I flatten nested JSON?</h3>
   <p>Yes. Select flattened paths or key-value lines to show nested object and array locations.</p>
-  <h4>Can I extract only JSON keys or values?</h4>
+  <h3>Can I extract only JSON keys or values?</h3>
   <p>Yes. Choose Keys only or Values only. These outputs are extracts and do not preserve the full JSON structure.</p>
-  <h4>Can I convert JSON to JSON Lines?</h4>
+  <h3>Can I convert JSON to JSON Lines?</h3>
   <p>Yes, when the JSON root is an array. Each top-level item is written as a compact JSON record on its own line.</p>
-  <h4>Are large numeric tokens preserved?</h4>
+  <h3>Are large numeric tokens preserved?</h3>
   <p>Yes. Numeric tokens are retained exactly as written to avoid precision loss.</p>
-  <h4>Is my JSON uploaded?</h4>
+  <h3>Is my JSON uploaded?</h3>
   <p>No. Conversion runs locally in your browser and input content is not sent to our servers or analytics.</p>
 </section>

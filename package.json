@@ -38,13 +38,20 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "esbuild": "^0.28.0",
+    "esbuild": "^0.28.2",
     "jspdf": "^4.2.1",
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",
     "concurrently": "^8.2.2",
-    "http-server": "^14.1.1"
+    "http-server": "^14.1.1",
+    "qs": "^6.17.1"
+  },
+  "overrides": {
+    "dompurify": "^3.4.17",
+    "fflate": "^0.8.3",
+    "follow-redirects": "^1.16.3",
+    "shell-quote": "^1.12.0"
   }
 }

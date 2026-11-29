@@ -38,13 +38,16 @@ test('auto mode identifies key-value, CSV and JSON Lines inputs',()=>{
  assert.deepEqual(parseTextToJson('x=1\ny=2',{mode:'auto'}).value,{x:'1',y:'2'});
  assert.deepEqual(parseTextToJson('a,b\n1,2',{mode:'auto'}).value,[{a:'1',b:'2'}]);
  assert.equal(stringifyParsedJson(parseTextToJson('{"a":1}\n{"b":2}',{mode:'auto'}).value,0),'[{"a":1},{"b":2}]');
+ assert.throws(()=>parseTextToJson('{"role":"user","role":"admin"}',{mode:'auto'}),/Duplicate JSON object key/);
 });
 test('auto mode recognizes semicolon and pipe-delimited tables',()=>{
  assert.deepEqual(parseTextToJson('name;score\nAda;4',{mode:'auto'}).value,[{name:'Ada',score:'4'}]);
  assert.deepEqual(parseTextToJson('name|score\nLin|5',{mode:'auto'}).value,[{name:'Lin',score:'5'}]);
 });
-test('auto mode recognizes a single JSON object as one JSON Lines record',()=>{
- assert.equal(stringifyParsedJson(parseTextToJson('{"id":1}',{mode:'auto'}).value,0),'[{"id":1}]');
+test('auto mode distinguishes JSON documents from multi-record JSON Lines',()=>{
+ assert.equal(stringifyParsedJson(parseTextToJson('{"id":1}',{mode:'auto'}).value,0),'{"id":1}');
+ assert.equal(stringifyParsedJson(parseTextToJson('{\n "id":1\n}',{mode:'auto'}).value,0),'{"id":1}');
+ assert.equal(stringifyParsedJson(parseTextToJson('{"a":1}\n{"b":2}',{mode:'auto'}).value,0),'[{"a":1},{"b":2}]');
 });
 test('JSON-to-text accepts one-line and multi-line JSONL file content',()=>{
  assert.ok(convertJsonToText('{"id":1}',{mode:'outline',inputFormat:'jsonl'}).includes('"id": 1'));
@@ -81,4 +84,53 @@ test('JSONL output requires an array root',()=>{
 });
 test('file validation rejects unsupported extensions',()=>{
  assert.throws(()=>validateFiles([{name:'report.pdf',size:100}],'to-json'),/Unsupported file type/);
+});
+
+test('raw numeric token marker cannot collide with ordinary JSON object keys',()=>{
+ const input='{"__rawNumber":"ordinary text","value":900719925474099312345}';
+ const output=convertJsonToText(input,{mode:'outline'});
+ assert.equal(JSON.parse(output).__rawNumber,'ordinary text');
+ assert.ok(output.includes('900719925474099312345'));
+ assert.match(convertJsonToText(input,{mode:'flatten'}),/__rawNumber\tordinary text/);
+});
+test('JSON parser rejects duplicate object keys rather than silently discarding values',()=>{
+ assert.throws(()=>convertJsonToText('{"role":"user","role":"admin"}',{mode:'outline'}),/Duplicate JSON object key/);
+});
+test('JSON parser reports a controlled error for excessive nesting',()=>{
+ const nested='['.repeat(202)+'0'+']'.repeat(202);
+ assert.throws(()=>convertJsonToText(nested,{mode:'outline'}),/maximum depth of 200/);
+});
+test('CSV header suffixes cannot collide with existing header names',()=>{
+ const parsed=parseDelimited('name,name,name_2\nAda,Lin,Max',',');
+ assert.deepEqual(parsed.value,[{name:'Ada',name_2:'Lin',name_2_2:'Max'}]);
+ assert.ok(parsed.warnings.some(w=>w.includes('Duplicate column')));
+});
+test('empty CSV headers are replaced with visible warnings',()=>{
+ const parsed=parseDelimited(',name\n001,Ada',',');
+ assert.deepEqual(parsed.value,[{column_1:'001',name:'Ada'}]);
+ assert.ok(parsed.warnings.some(w=>w.includes('Empty column names')));
+});
+test('auto delimiter detection ignores separators inside quoted header fields',()=>{
+ const parsed=parseTextToJson('"name, alias",note\n"Ada, A.","works, well"',{mode:'auto'});
+ assert.deepEqual(parsed.value,[{'name, alias':'Ada, A.','note':'works, well'}]);
+});
+test('CSV parser rejects malformed quotes instead of silently altering cells',()=>{
+ assert.throws(()=>parseDelimited('name,note\nAda,"unfinished',','),/Unclosed quoted field/);
+ assert.throws(()=>parseDelimited('name,note\nAda,un"closed',','),/Unexpected quote/);
+ assert.throws(()=>parseDelimited('name,note\nAda,"quoted"x',','),/after a closing quote/);
+});
+test('file validation enforces extension and per-file and combined size limits',()=>{
+ assert.throws(()=>validateFiles([{name:'big.txt',size:5*1024*1024+1}],'to-json'),/5 MB per-file limit/);
+ assert.throws(()=>validateFiles([{name:'a.txt',size:5*1024*1024},{name:'b.txt',size:5*1024*1024},{name:'c.txt',size:5*1024*1024},{name:'d.txt',size:5*1024*1024},{name:'e.txt',size:1}],'to-json'),/20 MB combined file limit/);
+ assert.equal(validateFiles([{name:'ok.csv',size:10},{name:'ok.md',size:10}],'to-json'),true);
+});
+
+test('table parser handles tab-delimited headers and values',()=>{
+ const parsed=parseTextToJson('id\tname\n001\tAda',{mode:'table',delimiter:'\t'});
+ assert.deepEqual(parsed.value,[{id:'001',name:'Ada'}]);
+});
+
+test('auto mode does not mistake commas inside quoted line values for a table delimiter',()=>{
+ const parsed=parseTextToJson('"red, blue"\n"green, gold"',{mode:'auto'});
+ assert.deepEqual(parsed.value,['red, blue','green, gold']);
 });
