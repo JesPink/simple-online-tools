@@ -1,57 +1,66 @@
 <section class="content-section">
   <h2>Convert text to JSON online</h2>
-  <p>This text to JSON converter turns plain text and supported text files into structured JSON. Convert TXT to JSON, transform a list into a JSON array, parse key=value or key:value settings into objects, convert CSV or TSV tables into arrays of objects, or read JSON Lines into a JSON array. If you do not want the tool to interpret the structure, wrap the supplied content as one JSON string.</p>
-  <p>Choose the parsing mode that matches your source. Automatic detection is a starting point, not a guarantee that arbitrary prose has a meaningful schema. Review the output and any warnings before using the generated data in another application.</p>
+  <p>Turn plain text and text files into structured JSON without writing a parser. This text to JSON converter supports line-separated lists, key=value or key:value settings, CSV and TSV tables, semicolon- or pipe-delimited data, and JSON Lines (NDJSON). Choose the mode that matches the shape of your source: a list becomes an array, a table becomes an array of objects, and key-value records become JSON objects. You can also wrap unstructured text as one JSON string when you need to preserve it rather than interpret it.</p>
+  <p>There is no single safe way to infer a schema from arbitrary prose. Automatic detection is a convenience for recognizable input, not a promise that every text file has an obvious structure. If the preview or warnings do not match what you expect, select a mode manually and review the generated JSON before using it in an API, script, database import, or configuration file.</p>
 </section>
 <section class="content-section">
-  <h2>Text to JSON conversion modes</h2>
+  <h2>Choose the right text to JSON conversion mode</h2>
   <ul>
-    <li><strong>Lines to array:</strong> Each non-empty line becomes a string item in a JSON array.</li>
-    <li><strong>Key-value to object:</strong> Parse key=value or key:value lines. Blank lines separate records, and the parser splits on the first separator so URLs and time-like values remain intact.</li>
-    <li><strong>CSV and TSV to JSON:</strong> Use the first row as object keys. Quoted delimiters, escaped quotes, semicolon-delimited and pipe-delimited tables are supported.</li>
-    <li><strong>JSON Lines to array:</strong> Parse each non-empty line as an independent JSON value and report the source line when a record is invalid.</li>
-    <li><strong>Raw text to JSON string:</strong> Preserve the original text as a single valid JSON string.</li>
+    <li><strong>Lines to array:</strong> Put one value on each line to create a JSON array of strings. Empty lines are skipped. This is useful for converting a name list, product list, or set of IDs into an array.</li>
+    <li><strong>Key-value to object:</strong> Parse lines such as <code>name=Ada</code> or <code>role: editor</code>. A blank line separates records, so several blocks can become an array of objects. The parser splits at the first separator, which allows values to contain later colons or equals signs.</li>
+    <li><strong>CSV and TSV to JSON:</strong> Treat the first row as column names and each following row as an object. Quoted fields can contain delimiters, and doubled quotes are handled. Comma, tab, semicolon, and pipe delimiters are available.</li>
+    <li><strong>JSON Lines to array:</strong> Read one JSON value per non-empty line and collect the records into a JSON array. If a line is invalid, the error identifies its source line.</li>
+    <li><strong>Raw text to JSON string:</strong> Store the complete input as one JSON string. Use this when the content is prose or another text format that should not be split into fields.</li>
   </ul>
 </section>
 <section class="content-section">
-  <h2>Example: convert a CSV or contact list without damaging IDs</h2>
-  <p>Suppose a TXT or CSV export contains a customer code with leading zeros and a note that includes a comma. Table mode keeps the quoted note in one field, while the default string handling protects the customer code from being changed into a number.</p>
-  <pre><code>customer_id,name,note
-00127,Ada,"Design, research"
-9007199254740993,Lin,"Operations"</code></pre>
-  <p>The result is an array of objects with the header row used as property names. With type inference enabled, clear values such as true, false, null, and safe numbers can become JSON types; identifiers that could lose meaning remain strings. For a simple list, choose Lines to array instead of Table. For settings files, use key-value mode and separate records with a blank line.</p>
+  <h2>Example: convert a CSV table while keeping IDs intact</h2>
+  <p>Suppose a spreadsheet export contains a header row and two records:</p>
+  <pre><code>id,name,active
+00123,Ada,true
+9007199254740993,Lin,false</code></pre>
+  <p>Choose table mode and enable type inference if you want clear boolean and numeric values converted. The result keeps the leading-zero ID and the integer that exceeds JavaScript's safe integer range as strings, while converting <code>true</code> and <code>false</code> to JSON booleans:</p>
+  <pre><code>[
+  {"id":"00123","name":"Ada","active":true},
+  {"id":"9007199254740993","name":"Lin","active":false}
+]</code></pre>
+  <p>Values are strings by default. Optional inference recognizes booleans, null, and safely represented numbers; it does not blindly convert phone-like values, leading-zero identifiers, or long integers that could change during numeric conversion. Review the output when the distinction between a number and an identifier matters to your application.</p>
 </section>
 <section class="content-section">
-  <h2>Preserve identifiers and control duplicate keys</h2>
-  <p>Values remain strings by default. Optional type inference converts clear booleans, null values, and safely represented numbers. Leading-zero identifiers, phone-like values, long integer IDs, and numbers whose decimal representation would change remain strings. This helps avoid accidental changes to values that look numeric but are actually identifiers.</p>
-  <p>When a key appears more than once, choose whether to keep the last value, keep the first value, collect duplicate values into an array, or stop with an error. Table mode reports duplicate headers and uneven rows so you can review the generated object keys and missing cells.</p>
-  <p>Choose pretty JSON with two or four spaces, or compact JSON when you need a smaller payload. Copy the result or download it as a .json file.</p>
+  <h2>Duplicate keys, table warnings, and JSON formatting</h2>
+  <p>Key-value mode lets you decide what happens when a key appears more than once: keep the first value, keep the last value, collect repeated values into an array, or stop with an error. This is important when parsing environment-style settings or repeated fields, where silently overwriting a value may hide a source-data problem.</p>
+  <p>Table mode reports duplicate column names and makes repeated headers unique with suffixes such as <code>_2</code>. Rows with missing or extra cells produce warnings; missing cells are filled with empty values and extra cells are ignored. Check those warnings before importing the result. Choose two-space or four-space indentation for readable JSON, or compact output for a smaller payload. Copy the result or download a <code>.json</code> file.</p>
 </section>
 <section class="content-section">
-  <h2>How to convert TXT to JSON</h2>
+  <h2>How to convert a TXT file to JSON</h2>
   <ol>
-    <li>Paste text or upload a supported TXT, CSV, TSV, JSONL, LOG, ENV, INI, or Markdown file.</li>
-    <li>Select auto-detect, lines, key-value, table, JSON Lines, or raw-text mode.</li>
-    <li>Review type-inference, duplicate-key, delimiter, and output-format settings.</li>
-    <li>Convert, inspect warnings, then copy or download the JSON.</li>
+    <li>Paste your text or select one or more supported files from your device.</li>
+    <li>Choose auto-detect, lines, key-value, table, JSON Lines, or raw-text mode.</li>
+    <li>Set the delimiter, type-inference, duplicate-key, and indentation options when they apply.</li>
+    <li>Select Convert, inspect the output and any warnings, then copy or download the JSON.</li>
   </ol>
+  <p>For example, use lines mode for a simple list, table mode for a spreadsheet export, and key-value mode for configuration snippets. If the input is already one JSON value per line, choose JSON Lines rather than treating each line as ordinary text.</p>
 </section>
 <section class="content-section">
-  <h2>Privacy and supported files</h2>
-  <p>Conversion runs locally in your browser. Pasted content, uploaded files, and generated JSON are not sent to our servers or included in analytics events. No account or upload to a remote conversion service is required.</p>
-  <p>Supported input files include TXT, TEXT, CSV, TSV, JSONL, NDJSON, LOG, ENV, INI, and Markdown. Each file is limited to 5 MB, combined file uploads to 20 MB, and pasted text to 5 MB. PDF, DOCX, XLSX, images, and scanned documents are not supported.</p>
-  <p>Need to inspect the other direction? Use the <a href="/tools/json-to-text-converter/">JSON to text converter</a> to flatten nested paths, extract keys or values, and create JSON Lines from a top-level array.</p>
+  <h2>Privacy, supported files, and size limits</h2>
+  <p>Conversion runs locally in your browser. Pasted content, selected files, and generated JSON are not uploaded to our servers or included in analytics events. No account or remote conversion service is required.</p>
+  <p>Supported input extensions are TXT, TEXT, CSV, TSV, JSONL, NDJSON, LOG, ENV, INI, and MD (Markdown). Each file can be up to 5 MB, combined file uploads can total up to 20 MB, and pasted text is limited to 5 MB. PDF, DOCX, XLSX, images, and scanned documents are not supported; this tool reads text rather than performing OCR or extracting text from office documents.</p>
+  <p>Need to inspect or extract information from an existing JSON document instead? Use the <a href="/tools/json-to-text-converter/">JSON to text converter</a> to create readable output, flattened paths, key-value lines, or JSON Lines from a top-level array.</p>
 </section>
 <section class="content-section">
   <h2>Frequently asked questions</h2>
   <h3>How do I convert text to JSON?</h3>
-  <p>Paste your text, choose the mode that matches its structure, and select Convert. Review the JSON output and warnings before copying or downloading it.</p>
+  <p>Paste the source, choose a mode that matches its structure, and select Convert. Review the generated JSON and warnings before copying or downloading it.</p>
   <h3>Can I convert a TXT file to JSON?</h3>
-  <p>Yes. Upload a TXT file and choose lines, key-value, raw text, or another supported mode depending on how the file is organized.</p>
+  <p>Yes. Upload a TXT or TEXT file and choose lines, key-value, raw text, or another mode based on how the file is organized.</p>
   <h3>Can I convert CSV or TSV to JSON?</h3>
-  <p>Yes. Select table mode. The first row supplies object keys, and quoted fields can contain delimiters or escaped quotes.</p>
-  <h3>Does the converter preserve leading zeros?</h3>
-  <p>Yes. Values stay strings by default, and optional type inference leaves leading-zero identifiers and unsafe long numbers as strings.</p>
+  <p>Yes. Select table mode. The first row becomes the object keys, and quoted fields can contain delimiters or escaped quotes.</p>
+  <h3>Can I convert key-value text into multiple JSON objects?</h3>
+  <p>Yes. In key-value mode, put a blank line between records. Each block becomes an object, and multiple blocks are returned in an array.</p>
+  <h3>Does the converter preserve leading zeros and long IDs?</h3>
+  <p>Yes. Values remain strings by default. When type inference is enabled, leading-zero identifiers and unsafe long integers are still kept as strings.</p>
+  <h3>What is JSON Lines?</h3>
+  <p>JSON Lines stores one complete JSON value on each non-empty line. Choose JSON Lines mode to parse those records into a JSON array.</p>
   <h3>Is my text uploaded?</h3>
-  <p>No. Text and files are processed locally in your browser and are not sent to our servers or analytics.</p>
+  <p>No. The conversion takes place in your browser, and input content is not sent to our servers or analytics.</p>
 </section>
