@@ -83,4 +83,109 @@ test.describe('Text and JSON converters',()=>{
   await page.waitForTimeout(300);
   expect(requests.join('\n')).not.toContain(sentinel);
  });
+ test('Text to JSON auto mode reads a single-record JSONL upload as an array',async({page})=>{
+  await page.goto('/tools/text-to-json-converter/');
+  await page.locator('#tj-files').setInputFiles({name:'one-record.jsonl',mimeType:'application/x-ndjson',buffer:Buffer.from('{"id":1}')});
+  await page.locator('#tj-convert').click();
+  expect(JSON.parse(await page.locator('#tj-output').inputValue())).toEqual([{id:1}]);
+ });
+
 });
+ test('Text to JSON combines multiple CSV uploads without treating repeated headers as records',async({page})=>{
+  await page.goto('/tools/text-to-json-converter/');
+  await page.locator('#tj-files').setInputFiles([
+   {name:'part-a.csv',mimeType:'text/csv',buffer:Buffer.from('id,name\n001,Ada')},
+   {name:'part-b.csv',mimeType:'text/csv',buffer:Buffer.from('id,name\n002,Lin')}
+  ]);
+  await page.locator('#tj-mode').selectOption('auto');
+  await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-error')).toBeHidden();
+  expect(JSON.parse(await page.locator('#tj-output').inputValue())).toEqual([{id:'001',name:'Ada'},{id:'002',name:'Lin'}]);
+ });
+ test('Text to JSON supports explicit delimiters and all output indentation choices',async({page})=>{
+  await page.goto('/tools/text-to-json-converter/');
+  await page.locator('#tj-input').fill('code;label\n001;Alpha');
+  await page.locator('#tj-mode').selectOption('table');
+  await page.locator('#tj-delimiter').selectOption(';');
+  await page.locator('#tj-indent').selectOption('4');
+  await page.locator('#tj-convert').click();
+  expect(JSON.parse(await page.locator('#tj-output').inputValue())[0].code).toBe('001');
+  expect(await page.locator('#tj-output').inputValue()).toContain('    "code"');
+  await page.locator('#tj-indent').selectOption('0');
+  await page.locator('#tj-convert').click();
+  expect(await page.locator('#tj-output').inputValue()).toBe('[{"code":"001","label":"Alpha"}]');
+ });
+ test('JSON to Text covers pretty, key-value, keys, values and JSONL output',async({page})=>{
+  await page.goto('/tools/json-to-text-converter/');
+  await page.locator('#tj-input').fill('[{"user":{"name":"Ada","id":7}},{"user":{"name":"Lin","id":8}}]');
+  await page.locator('#tj-mode').selectOption('outline');
+  await page.locator('#tj-convert').click();
+  expect(JSON.parse(await page.locator('#tj-output').inputValue())[1].user.name).toBe('Lin');
+  await page.locator('#tj-mode').selectOption('key-value');
+  await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-output')).toHaveValue(/user\.name = Ada/);
+  await page.locator('#tj-mode').selectOption('keys');
+  await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-output')).toHaveValue(/user\.id/);
+  await page.locator('#tj-mode').selectOption('values');
+  await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-output')).toHaveValue(/Ada/);
+  await page.locator('#tj-mode').selectOption('jsonl');
+  await page.locator('#tj-convert').click();
+  expect(await page.locator('#tj-output').inputValue()).toBe('{"user":{"name":"Ada","id":7}}\n{"user":{"name":"Lin","id":8}}');
+ });
+ test('JSON to Text accepts JSON uploads, rejects unsupported files and downloads TXT',async({page})=>{
+  await page.goto('/tools/json-to-text-converter/');
+  await page.locator('#tj-files').setInputFiles({name:'data.json',mimeType:'application/json',buffer:Buffer.from('{"ok":true}')});
+  await page.locator('#tj-mode').selectOption('outline');
+  await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-error')).toBeHidden();
+  const downloadPromise=page.waitForEvent('download');
+  await page.locator('#tj-download').click();
+  expect((await downloadPromise).suggestedFilename()).toBe('converted.txt');
+  await page.locator('#tj-files').setInputFiles({name:'data.csv',mimeType:'text/csv',buffer:Buffer.from('a,b')});
+  await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-error')).toContainText('Unsupported file type');
+ });
+ test('both converters expose the complete static SEO article after hydration',async({page})=>{
+  for(const slug of ['text-to-json-converter','json-to-text-converter']){
+   await page.goto('/tools/'+slug+'/');
+   const article=page.locator('#static-seo-content');
+   await expect(article).toBeVisible();
+   expect(await article.innerText()).toMatch(/Example:/);
+   expect(await article.innerText()).toMatch(/Frequently asked questions/);
+   expect(await article.locator('h3').count()).toBeGreaterThanOrEqual(5);
+   expect(await page.locator('.text-json-tool .seo-content').count()).toBe(0);
+  }
+ });
+ test('editing input invalidates previous output so stale results cannot be downloaded',async({page})=>{
+  await page.goto('/tools/text-to-json-converter/');
+  await page.locator('#tj-input').fill('first');
+  await page.locator('#tj-mode').selectOption('lines');
+  await page.locator('#tj-convert').click();
+  await expect(page.locator('#tj-download')).toBeEnabled();
+  await page.locator('#tj-input').fill('second');
+  await expect(page.locator('#tj-output')).toBeEmpty();
+  await expect(page.locator('#tj-download')).toBeDisabled();
+ });
+ test('SEO articles and converter controls remain usable at 320px and 375px',async({page})=>{
+  for(const width of [320,375]){
+   await page.setViewportSize({width,height:812});
+   for(const slug of ['text-to-json-converter','json-to-text-converter']){
+    await page.goto('/tools/'+slug+'/');
+    const dimensions=await page.locator('body').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
+    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
+    await expect(page.locator('#tj-convert')).toBeVisible();
+    await expect(page.locator('#static-seo-content')).toBeVisible();
+   }
+  }
+ });
+ test('copy button copies converted text to the clipboard',async({page})=>{
+  await page.context().grantPermissions(['clipboard-read','clipboard-write']);
+  await page.goto('/tools/text-to-json-converter/');
+  await page.locator('#tj-input').fill('alpha\nbeta');
+  await page.locator('#tj-mode').selectOption('lines');
+  await page.locator('#tj-convert').click();
+  await page.locator('#tj-copy').click();
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('["alpha","beta"]');
+ });

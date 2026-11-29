@@ -176,6 +176,56 @@ if (fs.existsSync(registryPath)) {
   }
 }
 
+
+// Release gate for the two text/JSON converter articles: validate the actual generated,
+// crawlable HTML rather than trusting source files or JavaScript-rendered markup.
+if (fs.existsSync(registryPath)) {
+  const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+  for (const slug of ['text-to-json-converter', 'json-to-text-converter']) {
+    const tool = registry.find(item => item.slug === slug);
+    const relative = 'tools/' + slug + '/index.html';
+    if (!tool || !exists(relative)) { errors.push(slug + ': missing registry entry or generated page'); continue; }
+    const html = fs.readFileSync(path.join(root, relative), 'utf8');
+    const articleMatch = html.match(/<div id="static-seo-content" class="seo-content">([\s\S]*?)<\/div>/i);
+    if (!articleMatch) { errors.push(relative + ': missing static SEO article in initial HTML'); continue; }
+    const article = articleMatch[1];
+    const visibleText = article.replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&(?:nbsp|amp|lt|gt|quot|#39|#9);/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    const words = (visibleText.match(/[A-Za-z0-9][A-Za-z0-9'’_-]*/g) || []).length;
+    const h2Count = (article.match(/<h2\b/gi) || []).length;
+    const h3Count = (article.match(/<h3\b/gi) || []).length;
+    const exampleCount = (article.match(/<pre\b[^>]*>\s*<code\b/gi) || []).length;
+    if (words < 500) errors.push(relative + ': static article has only ' + words + ' words; inspect for missing substantive content');
+    if (h2Count < 6) errors.push(relative + ': expected at least six descriptive H2 sections, found ' + h2Count);
+    if (h3Count < 5) errors.push(relative + ': FAQ questions must use semantic H3 headings (found ' + h3Count + ')');
+    if (exampleCount < 1) errors.push(relative + ': missing practical before/after code example');
+    if ((html.match(/class="seo-content"/g) || []).length !== 1) errors.push(relative + ': expected exactly one SEO article container');
+    if (/id="static-seo-content"[^>]*style=["'][^"']*display\s*:\s*none/i.test(html)) errors.push(relative + ': static SEO article is hidden in the generated HTML');
+    const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '';
+    const description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1] || '';
+    const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1] || '';
+    const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(m => m[1].replace(/<[^>]+>/g, '').trim());
+    const expectedCanonical = 'https://simpleonlinetool.com/tools/' + slug + '/';
+    if (title !== tool.seo?.metaTitle) errors.push(relative + ': generated title does not match registry SEO title');
+    if (description !== tool.seo?.metaDescription || description.length < 120 || description.length > 155) errors.push(relative + ': meta description must match registry and be 120–155 characters');
+    if (canonical !== expectedCanonical) errors.push(relative + ': canonical URL is incorrect');
+    if (h1s.length !== 1 || h1s[0] !== tool.title.split(' | ')[0]) errors.push(relative + ': expected one H1 matching the tool name');
+    if (/<meta\s+name=["']robots["'][^>]*noindex/i.test(html)) errors.push(relative + ': converter page must not be noindex');
+    const schemas = [...html.matchAll(/<script\s+type=["']application\/ld\+json["']>([\s\S]*?)<\/script>/gi)]
+      .map(match => { try { return JSON.parse(match[1]); } catch { errors.push(relative + ': invalid JSON-LD block'); return null; } })
+      .filter(Boolean);
+    if (!schemas.some(schema => schema['@type'] === 'WebApplication' || schema['@type'] === 'SoftwareApplication')) errors.push(relative + ': missing WebApplication/SoftwareApplication structured data');
+    if (!schemas.some(schema => schema['@type'] === 'BreadcrumbList')) errors.push(relative + ': missing BreadcrumbList structured data');
+    const faq = schemas.find(schema => schema['@type'] === 'FAQPage');
+    if (!faq || !Array.isArray(faq.mainEntity) || faq.mainEntity.length < 5) errors.push(relative + ': FAQ structured data must match at least five visible questions');
+    const reverse = slug === 'text-to-json-converter' ? '/tools/json-to-text-converter/' : '/tools/text-to-json-converter/';
+    if (!article.includes('href="' + reverse + '"')) errors.push(relative + ': missing contextual reverse-converter link in the static article');
+  }
+}
+
 const htmlFiles = walk(root).filter(file => file.endsWith('.html'));
 const toolRegistryForAnalytics = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
 for (const tool of toolRegistryForAnalytics) {

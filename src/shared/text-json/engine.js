@@ -1,4 +1,8 @@
 const encoder = new TextEncoder();
+const RAW_NUMBER = Symbol('rawJsonNumber');
+const MAX_JSON_DEPTH = 200;
+const makeRawNumber = value => Object.defineProperty(Object.create(null), RAW_NUMBER, { value });
+const isRawNumber = value => value !== null && typeof value === 'object' && Object.hasOwn(value, RAW_NUMBER);
 export const MAX_TEXT_BYTES = 5 * 1024 * 1024;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const MAX_TOTAL_FILE_BYTES = 20 * 1024 * 1024;
@@ -30,18 +34,64 @@ function assignKey(target,key,value,policy,warnings,lineNo){
   Object.defineProperty(target,key,{value,writable:true,enumerable:true,configurable:true});
 }
 export function parseDelimited(text,delimiter,options={}){
-  const rows=[];let row=[];let cell='';let quoted=false;const input=String(text).replace(/^\uFEFF/,'');
-  for(let i=0;i<input.length;i++){const ch=input[i];if(quoted){if(ch==='"'&&input[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}
-    else if(ch==='"'&&cell==='')quoted=true;else if(ch===delimiter){row.push(cell);cell='';}else if(ch==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}else cell+=ch;}
+  const rows=[];let row=[];let cell='';let quoted=false;let afterQuote=false;
+  const input=String(text).replace(/^\uFEFF/,'');
+  for(let i=0;i<input.length;i++){
+    const ch=input[i];
+    if(quoted){
+      if(ch==='"'&&input[i+1]==='"'){cell+='"';i++;}
+      else if(ch==='"'){quoted=false;afterQuote=true;}
+      else cell+=ch;
+    }else if(afterQuote){
+      if(ch===delimiter){row.push(cell);cell='';afterQuote=false;}
+      else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell='';afterQuote=false;}
+      else if(ch==='\r'&&input[i+1]==='\n'){/* CRLF is consumed by the following newline branch */}
+      else if(ch===' '||ch==='\t'){}
+      else throw new Error('Unexpected character after a closing quote in a delimited field.');
+    }else if(ch==='"'){
+      if(cell!=='')throw new Error('Unexpected quote inside an unquoted delimited field.');
+      quoted=true;
+    }else if(ch===delimiter){row.push(cell);cell='';}
+    else if(ch==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}
+    else cell+=ch;
+  }
   if(quoted)throw new Error('Unclosed quoted field in delimited text.');
-  if(cell!==''||row.length){row.push(cell.replace(/\r$/,''));rows.push(row);}
-  while(rows.length&&rows[rows.length-1].every(v=>v===''))rows.pop();if(!rows.length)return {value:[],warnings:[]};
-  const headers=rows.shift().map((h,i)=>h.trim()||'column_'+(i+1));const counts=new Map();const unique=headers.map(h=>{const n=(counts.get(h)||0)+1;counts.set(h,n);return n>1?h+'_'+n:h;});
-  const warnings=[];if(headers.some((h,i)=>h!==unique[i]))warnings.push('Duplicate column names were made unique with _2, _3 suffixes.');
-  const value=rows.filter(r=>r.some(v=>v!=='')).map((r,index)=>{if(r.length!==unique.length)warnings.push('Row '+(index+2)+' has '+r.length+' cells; expected '+unique.length+'. Missing cells are empty and extra cells are ignored.');return Object.fromEntries(unique.map((h,i)=>[h,options.inferTypes?inferScalar(r[i]??''):(r[i]??'')]));});
+  if(cell!==''||row.length||afterQuote) {row.push(cell.replace(/\r$/,''));rows.push(row);}
+  while(rows.length&&rows[rows.length-1].every(v=>v===''))rows.pop();
+  if(!rows.length)return {value:[],warnings:[]};
+  const rawHeaders=rows.shift();
+  const headers=rawHeaders.map((h,i)=>h.trim()||'column_'+(i+1));
+  const used=new Set();
+  const unique=headers.map(base=>{
+    let candidate=base,suffix=2;
+    while(used.has(candidate)){candidate=base+'_'+suffix;suffix++;}
+    used.add(candidate);return candidate;
+  });
+  const warnings=[];
+  if(rawHeaders.some(h=>!h.trim()))warnings.push('Empty column names were replaced with column_1, column_2, and so on.');
+  if(headers.some((h,i)=>h!==unique[i]))warnings.push('Duplicate column names were made unique with numeric suffixes.');
+  const value=rows.filter(r=>r.some(v=>v!=='')).map((r,index)=>{
+    if(r.length!==unique.length)warnings.push('Row '+(index+2)+' has '+r.length+' cells; expected '+unique.length+'. Missing cells are empty and extra cells are ignored.');
+    return Object.fromEntries(unique.map((h,i)=>[h,options.inferTypes?inferScalar(r[i]??''):(r[i]??'')]));
+  });
   return {value,warnings};
 }
-function detectDelimiter(text){const first=String(text).split(/\r?\n/).find(line=>line.trim())||'';const candidates=[',','\t',';','|'];let best=',',max=0;for(const d of candidates){let count=0,quoted=false;for(const ch of first){if(ch==='"')quoted=!quoted;else if(ch===d&&!quoted)count++;}if(count>max){best=d;max=count;}}return best;}
+function detectDelimiter(text){
+  const first=String(text).split(/\r?\n/).find(line=>line.trim())||'';
+  const candidates=[',','\t',';','|'];let best=',',max=0;
+  for(const delimiter of candidates){
+    let count=0,quoted=false;
+    for(let i=0;i<first.length;i++){
+      const ch=first[i];
+      if(ch==='"'){
+        if(quoted&&first[i+1]==='"'){i++;continue;}
+        quoted=!quoted;
+      }else if(ch===delimiter&&!quoted)count++;
+    }
+    if(count>max){best=delimiter;max=count;}
+  }
+  return best;
+}
 export function parseTextToJson(text,options={}){
   checkTextSize(text,options.maxBytes||MAX_TEXT_BYTES);const mode=options.mode||'auto';const warnings=[];const input=String(text??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   const infer=!!options.inferTypes;
@@ -52,7 +102,9 @@ export function parseTextToJson(text,options={}){
     input.split('\n').forEach((line,index)=>{if(!line.trim()){flush();return;}const trimmed=line.trim();if(/^[#;]/.test(trimmed))return;const pair=splitKeyValue(trimmed,'=')||splitKeyValue(trimmed,':');if(!pair){warnings.push('Line '+(index+1)+': expected key=value or key:value; line skipped.');return;}const [key,raw]=pair;assignKey(current,key,infer?inferScalar(raw):raw,options.duplicateKeys||'last',warnings,index+1);});flush();return {value:records.length===1?records[0]:records,warnings};}
   if(mode==='table'){const delimiter=options.delimiter==='auto'?detectDelimiter(input):(options.delimiter||',');return parseDelimited(input,delimiter,{inferTypes:infer});}
   if(mode==='auto'){const lines=input.split('\n').filter(line=>line.trim());if(!lines.length)return {value:[],warnings};
-    if(lines.every(line=>{try{parseJsonExact(line);return true;}catch{return false;}})&&(lines.length>1||/^(?:\{|\[)/.test(lines[0].trim())))return parseTextToJson(input,{...options,mode:'jsonl'});
+    let documentError;try{return {value:parseJsonExact(input).value,warnings};}catch(error){documentError=error;}
+    if(lines.length>1&&lines.every(line=>{try{parseJsonExact(line);return true;}catch{return false;}}))return parseTextToJson(input,{...options,mode:'jsonl'});
+    if(/^[\{\[]/.test(input.trim()))throw documentError;
     const detectedDelimiter=detectDelimiter(input);if(lines.length>1&&lines[0].includes(detectedDelimiter)&&[',','\t',';','|'].includes(detectedDelimiter))return parseTextToJson(input,{...options,mode:'table',delimiter:detectedDelimiter});
     if(lines.every(line=>splitKeyValue(line,'=')||splitKeyValue(line,':')))return parseTextToJson(input,{...options,mode:'key-value'});
     return parseTextToJson(input,{...options,mode:'lines'});}
@@ -62,23 +114,23 @@ class ExactJsonParser{
   constructor(text){this.s=String(text);this.i=0;}
   error(message){const before=this.s.slice(0,this.i);const line=before.split('\n').length;const col=this.i-(before.lastIndexOf('\n')+1)+1;throw new Error(message+' at line '+line+', column '+col+'.');}
   ws(){while(this.i<this.s.length&&/\s/.test(this.s[this.i]))this.i++;}
-  parse(){this.ws();const v=this.value();this.ws();if(this.i!==this.s.length)this.error('Unexpected character');return v;}
-  value(){this.ws();const c=this.s[this.i];if(c==='"')return this.string();if(c==='{')return this.object();if(c==='[')return this.array();if(this.s.startsWith('true',this.i)){this.i+=4;return true;}if(this.s.startsWith('false',this.i)){this.i+=5;return false;}if(this.s.startsWith('null',this.i)){this.i+=4;return null;}const m=this.s.slice(this.i).match(/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/);if(m){this.i+=m[0].length;return {__rawNumber:m[0]};}this.error('Expected a JSON value');}
+  parse(){this.ws();const v=this.value(0);this.ws();if(this.i!==this.s.length)this.error('Unexpected character');return v;}
+  value(depth=0){if(depth>MAX_JSON_DEPTH)this.error('JSON nesting exceeds the supported maximum depth of '+MAX_JSON_DEPTH);this.ws();const c=this.s[this.i];if(c==='"')return this.string();if(c==='{')return this.object(depth);if(c==='[')return this.array(depth);if(this.s.startsWith('true',this.i)){this.i+=4;return true;}if(this.s.startsWith('false',this.i)){this.i+=5;return false;}if(this.s.startsWith('null',this.i)){this.i+=4;return null;}const m=this.s.slice(this.i).match(/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/);if(m){this.i+=m[0].length;return makeRawNumber(m[0]);}this.error('Expected a JSON value');}
   string(){const start=this.i++;while(this.i<this.s.length){if(this.s[this.i]==='\\'){this.i+=2;continue;}if(this.s[this.i++]==='"'){try{return JSON.parse(this.s.slice(start,this.i));}catch{this.error('Invalid string escape');}}}this.error('Unterminated string');}
-  object(){this.i++;this.ws();const out=Object.create(null);if(this.s[this.i]==='}'){this.i++;return out;}while(this.i<this.s.length){this.ws();if(this.s[this.i]!=='"')this.error('Expected an object key');const key=this.string();this.ws();if(this.s[this.i++]!==':')this.error('Expected colon');out[key]=this.value();this.ws();const c=this.s[this.i++];if(c==='}')return out;if(c!==',')this.error('Expected comma or closing brace');}this.error('Unterminated object');}
-  array(){this.i++;this.ws();const out=[];if(this.s[this.i]===']'){this.i++;return out;}while(this.i<this.s.length){out.push(this.value());this.ws();const c=this.s[this.i++];if(c===']')return out;if(c!==',')this.error('Expected comma or closing bracket');}this.error('Unterminated array');}
+  object(depth){this.i++;this.ws();const out=Object.create(null);if(this.s[this.i]==='}'){this.i++;return out;}while(this.i<this.s.length){this.ws();if(this.s[this.i]!=='"')this.error('Expected an object key');const key=this.string();if(Object.hasOwn(out,key))this.error('Duplicate JSON object key "'+key+'"');this.ws();if(this.s[this.i++]!==':')this.error('Expected colon');out[key]=this.value(depth+1);this.ws();const c=this.s[this.i++];if(c==='}')return out;if(c!==',')this.error('Expected comma or closing brace');}this.error('Unterminated object');}
+  array(depth){this.i++;this.ws();const out=[];if(this.s[this.i]===']'){this.i++;return out;}while(this.i<this.s.length){out.push(this.value(depth+1));this.ws();const c=this.s[this.i++];if(c===']')return out;if(c!==',')this.error('Expected comma or closing bracket');}this.error('Unterminated array');}
 }
 export function parseJsonExact(text){return {value:new ExactJsonParser(text).parse()};}
-function displayValue(v){return v&&typeof v==='object'&&Object.hasOwn(v,'__rawNumber')?v.__rawNumber:v===null?'null':typeof v==='object'?'':String(v);}
+function displayValue(v){return isRawNumber(v)?v[RAW_NUMBER]:v===null?'null':typeof v==='object'?'':String(v);}
 function pathPart(k){return /^[A-Za-z_$][\w$]*$/.test(k)?'.'+k:'['+JSON.stringify(k)+']';}
 function walk(v,path,rows){
-  if(v&&typeof v==='object'&&Object.hasOwn(v,'__rawNumber')){rows.push({path,value:displayValue(v)});return;}
+  if(isRawNumber(v)){rows.push({path,value:displayValue(v)});return;}
   if(Array.isArray(v)){if(!v.length){rows.push({path,value:'[]'});return;}v.forEach((x,i)=>walk(x,path+'['+i+']',rows));return;}
   if(v&&typeof v==='object'){const keys=Object.keys(v);if(!keys.length){rows.push({path,value:'{}'});return;}for(const k of keys)walk(v[k],path?path+pathPart(k):k,rows);return;}
   rows.push({path,value:displayValue(v)});
 }
 function exactStringify(v,space=2,depth=0){
- if(v&&typeof v==='object'&&Object.hasOwn(v,'__rawNumber'))return v.__rawNumber;
+ if(isRawNumber(v))return v[RAW_NUMBER];
  if(v===null||typeof v!=='object')return JSON.stringify(v);
  if(space===0){if(Array.isArray(v))return '['+v.map(x=>exactStringify(x,0,0)).join(',')+']';return '{'+Object.keys(v).map(k=>JSON.stringify(k)+':'+exactStringify(v[k],0,0)).join(',')+'}';}
  const indent=' '.repeat(space*depth),next=' '.repeat(space*(depth+1));

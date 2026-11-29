@@ -273,9 +273,11 @@ class ToolsApp {
         ${relatedToolsHTML}
       `;
 
-      // Hide the static SEO content since the tool's render() includes it
+      // These converters use the full, crawlable static article as their visible SEO content.
+      // Other tools keep their render()-provided copy to avoid duplicating their static article.
       const staticSeoContent = document.getElementById('static-seo-content');
-      if (staticSeoContent) {
+      const usesStaticSeoArticle = ['text-to-json-converter', 'json-to-text-converter'].includes(slug);
+      if (staticSeoContent && !usesStaticSeoArticle) {
         staticSeoContent.style.display = 'none';
       }
 
