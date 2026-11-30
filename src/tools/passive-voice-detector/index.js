@@ -103,6 +103,7 @@ export function render() {
         <h2>When Should You Use Passive Voice?</h2>
         <p>Passive voice is not automatically a writing mistake. It can be useful when the person doing the action is unknown (“The package was delivered”), obvious from context, or less important than the result (“The samples were stored at room temperature”). It is also common in scientific and technical writing when the procedure or object is the focus.</p>
         <p>Choose active voice when naming the actor makes a sentence clearer or more direct. Choose passive voice when the receiver or result deserves emphasis. A useful edit improves clarity and meaning—not simply the percentage of passive sentences.</p>
+        <p>For a university writing reference on recognizing passive constructions and deciding when to keep them, see <a href="https://owl.purdue.edu/owl/general_writing/academic_writing/active_and_passive_voice/active_versus_passive_voice.html" target="_blank" rel="noopener">Purdue OWL’s guide to active versus passive voice</a>.</p>
 
         <h2>Frequently Asked Questions</h2>
         <h3>What is a passive voice checker?</h3>
