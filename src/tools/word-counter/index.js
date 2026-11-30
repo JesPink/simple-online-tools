@@ -294,7 +294,8 @@ export async function init() {
       ["Reading time", formatDuration(currentStats.readingSeconds)],
       ["Speaking time", formatDuration(currentStats.speakingSeconds)]
     ];
-    return "Text Statistics\n" + labels.map(([label, value]) => label + ": " + value).join("\n");
+    const frequent = currentStats.topWords.map(item => item.word + ": " + item.count).join("\n");
+    return "Text Statistics\n" + labels.map(([label, value]) => label + ": " + value).join("\n") + (frequent ? "\n\nMost Frequent Words\n" + frequent : "");
   }
 
   function csvCell(value) {
@@ -354,6 +355,10 @@ export async function init() {
 
   downloadStatsBtn.addEventListener("click", () => {
     const rows = [["Metric", "Value"], ["Words", currentStats.words], ["Characters", currentStats.characters], ["Characters (no spaces)", currentStats.charactersNoSpaces], ["Sentences", currentStats.sentences], ["Paragraphs", currentStats.paragraphs], ["Unique words", currentStats.uniqueWords], ["Non-empty lines", currentStats.lines], ["Average words per sentence", currentStats.averageWordsPerSentence.toFixed(1)], ["Longest sentence (words)", currentStats.longestSentence], ["Shortest sentence (words)", currentStats.shortestSentence], ["Reading time (mm:ss)", formatDuration(currentStats.readingSeconds)], ["Speaking time (mm:ss)", formatDuration(currentStats.speakingSeconds)]];
+    if (currentStats.topWords.length) {
+      rows.push(["", ""], ["Most frequent words", "Count"]);
+      currentStats.topWords.forEach(item => rows.push([item.word, item.count]));
+    }
     const csv = rows.map(row => row.map(csvCell).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
