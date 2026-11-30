@@ -673,7 +673,9 @@ function generateExtendedActiveRewrite(sentence) {
   const participle = match[5].toLowerCase();
   const agent = match[6].trim();
   const punctuation = match[7] || '';
-  if (!object || !agent || /\b(?:and|but|or|because|while|during|after|before|yesterday|today|tomorrow|since|through|within|without|under|over|around|in|on|at|from|until)\b/i.test(agent)) return null;
+  if (!object || !agent ||
+      /\b(?:and|but|or|because|while|during|after|before|yesterday|today|tomorrow|since|through|within|without|under|over|around|in|on|at|from|until)\b/i.test(agent) ||
+      /^(?:(?:next|last|this)\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|tonight|noon|midnight|week|month|year|\d)/i.test(agent)) return null;
   if (!isPastParticiple(participle) || /\bby\b/i.test(agent)) return null;
 
   const baseVerbs = {
