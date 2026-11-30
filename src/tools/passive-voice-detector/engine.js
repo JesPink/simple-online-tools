@@ -677,6 +677,8 @@ function generateExtendedActiveRewrite(sentence) {
       /\b(?:and|but|or|because|while|during|after|before|yesterday|today|tomorrow|since|through|within|without|under|over|around|in|on|at|from|until)\b/i.test(agent) ||
       /^(?:(?:next|last|this)\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|tonight|noon|midnight|week|month|year|\d)/i.test(agent)) return null;
   if (!isPastParticiple(participle) || /\bby\b/i.test(agent)) return null;
+  const agentObject = agent.toLowerCase().replace(/^(?:the|a|an|this|that|these|those)\s+/, '').split(/\s+/)[0];
+  if (NON_AGENT_BY_OBJECTS.has(agentObject)) return null;
 
   const baseVerbs = {
     reviewed: 'review', published: 'publish', approved: 'approve', completed: 'complete', finished: 'finish',
