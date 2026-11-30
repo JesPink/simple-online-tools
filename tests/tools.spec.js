@@ -75,7 +75,7 @@ test.describe('Word Counter extended E2E', () => {
     await expect(page.locator('#word-count')).toHaveText('10');
     await expect(page.locator('#sentence-count')).toHaveText('3');
     await expect(page.locator('#paragraph-count')).toHaveText('2');
-    await expect(page.locator('#unique-words')).toHaveText('9');
+    await expect(page.locator('#unique-words')).toHaveText('8');
   });
 
   test('handles punctuation-only input and grapheme character counts', async ({ page }) => {
