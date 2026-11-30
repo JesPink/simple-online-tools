@@ -303,8 +303,8 @@ export async function init() {
     return Number.isFinite(value) && value >= 0 ? value : fallback;
   };
 
-  function formatCurrency(amount) {
-    const currency = currencySelect.value || 'USD';
+  function formatCurrency(amount, currencyOverride = currencySelect.value || 'USD') {
+    const currency = currencyOverride || 'USD';
     try {
       return new Intl.NumberFormat(globalThis.navigator?.language || 'en-US', {
         style: 'currency',
@@ -385,7 +385,7 @@ export async function init() {
         <div class="participant-info">
           <span class="participant-name">${escapeHtml(person.name)}</span>
           <span class="participant-rate">${person.count} ${person.count === 1 ? 'person' : 'people'} · ${formatCurrency(person.hourlyRate)}/hour per person</span>
-          ${person.rateBasis === 'annual' ? '<span class="participant-rate">Converted from annual salary</span>' : ''}
+          ${person.rateBasis === 'annual' ? '<span class="participant-rate">' + formatCurrency(person.sourceRate) + ' annual salary ÷ ' + person.annualHours + ' hours/year</span>' : ''}
         </div>
         <button class="btn btn-secondary remove-btn" type="button" data-id="${person.id}" ${locked ? 'disabled' : ''} aria-label="Remove ${escapeHtml(person.name)}">Remove</button>
       </div>
@@ -404,7 +404,7 @@ export async function init() {
           </div>
           <div class="meeting-history-details">
             <span>${formatTime(Number(item.durationMinutes || 0) * 60000)}</span>
-            <span>${escapeHtml(item.currency || 'USD')} ${formatCurrency(Number(item.totalCost || 0))}</span>
+            <span>${escapeHtml(item.currency || 'USD')} ${formatCurrency(Number(item.totalCost || 0), item.currency || 'USD')}</span>
           </div>
         </article>
       `).join('');
