@@ -10,7 +10,7 @@ import { passiveVoiceBenchmark, passiveRewriteBenchmark } from './fixtures/passi
  * - Case Converter: Multiple conversion modes
  * - Invoice Generator: Zoom controls, PDF generation
  * - Passive Voice Detector: Analysis and highlighting
- * - Value Proposition Generator: AI-powered generation
+ * - Value Proposition Generator: structured local positioning drafts
  * - Meeting Cost Calculator: Real-time cost calculation
  * - PDF Metadata Editor: File upload and metadata editing
  * - Meta Description Generator: SEO analysis and generation
@@ -631,6 +631,60 @@ test.describe('Value Proposition Generator Functionality', () => {
     await expect(results).not.toContainText(/10x faster|join thousands|award-winning|the only/i);
     await expect(page.locator('#copy-all-btn')).toBeVisible();
     await expect(page.locator('#refine-btn')).toBeEnabled();
+  });
+
+  test('should generate comparison-led USP drafts from user-provided alternative and difference', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('independent consultants');
+    await page.locator('#main-problem').fill('coordinating appointments by email');
+    await page.locator('#product-name').fill('ClearSlot');
+    await page.locator('#key-feature').fill('a shared booking page');
+    await page.locator('#alternative-input').fill('generic calendar links');
+    await page.locator('#competitor-strength-input').fill('are familiar to most clients');
+    await page.locator('#differentiator-input').fill('appointment rules tailored to each service');
+    await page.locator('#output-format').selectOption('usp');
+    await page.locator('#generate-btn').click();
+
+    const results = page.locator('#results-container');
+    await expect(results.locator('.result-item')).toHaveCount(3);
+    await expect(results).toContainText('generic calendar links');
+    await expect(results).toContainText('appointment rules tailored to each service');
+    await expect(results).toContainText('Verify the comparison');
+  });
+
+  test('should generate proof-led messages only when evidence is supplied', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('small online retailers');
+    await page.locator('#main-problem').fill('out-of-date stock records');
+    await page.locator('#product-name').fill('StockTrack');
+    await page.locator('#key-feature').fill('shared inventory updates');
+    await page.locator('#proof-input').fill('a published case study based on 18 customer interviews');
+    await page.locator('#output-format').selectOption('proofLed');
+    await page.locator('#generate-btn').click();
+
+    const results = page.locator('#results-container');
+    await expect(results.locator('.result-item')).toHaveCount(3);
+    await expect(results).toContainText('18 customer interviews');
+    await expect(results).toContainText('Confirm the supplied evidence');
+  });
+
+  test('should provide copy-all and text-download actions after generation', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('independent designers');
+    await page.locator('#main-problem').fill('inconsistent client feedback');
+    await page.locator('#product-name').fill('Design Review');
+    await page.locator('#key-feature').fill('structured feedback forms');
+    await page.locator('#generate-btn').click();
+
+    await expect(page.locator('#copy-all-btn')).toBeVisible();
+    await expect(page.locator('#download-results-btn')).toBeVisible();
+    await expect(page.locator('.result-label').first()).toBeVisible();
   });
 
   test('should allow the benefit to be omitted and still generate drafts', async ({ page }) => {
