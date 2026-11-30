@@ -96,7 +96,7 @@ export function render() {
 
               <div class="section-title">Live Meeting Timer</div>
               <div class="meeting-controls">
-                <div class="timer-display" aria-live="polite">
+                <div class="timer-display" aria-live="off">
                   <div class="timer-time" id="timer-display">00:00:00</div>
                   <div class="timer-cost" id="cost-display">$0</div>
                   <div class="timer-caption" id="timer-caption">Add attendees to estimate the meeting cost.</div>
@@ -404,7 +404,7 @@ export async function init() {
           </div>
           <div class="meeting-history-details">
             <span>${formatTime(Number(item.durationMinutes || 0) * 60000)}</span>
-            <span>${escapeHtml(item.currency || 'USD')} ${formatCurrency(Number(item.totalCost || 0), item.currency || 'USD')}</span>
+            <span>${formatCurrency(Number(item.totalCost || 0), item.currency || 'USD')}</span>
           </div>
         </article>
       `).join('');
