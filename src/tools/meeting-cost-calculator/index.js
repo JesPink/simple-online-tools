@@ -194,14 +194,14 @@ export function render() {
           <p>Use this meeting cost calculator to estimate employee time costs before a meeting or watch the total increase while a meeting runs. Add individual attendees or role groups, enter hourly rates or annual salaries, and choose a currency. The live meeting cost timer tracks elapsed time, while the cost analysis shows the combined hourly rate, cost per minute, and estimated total.</p>
           <p>For a broader estimate, add preparation and follow-up time, an optional employer overhead percentage, and other meeting expenses. You can also forecast a recurring meeting's weekly, monthly-average, and annual cost, save completed meetings in your browser, and export the history as CSV.</p>
 
-          <h2>How the Meeting Cost Calculator Works</h2>
+          <h2>Meeting Time Cost Formula and Cost per Minute</h2>
           <p>The basic calculation multiplies the combined hourly cost of everyone attending by the meeting duration:</p>
           <p><strong>Combined hourly rate</strong> = the sum of each attendee group's hourly rate multiplied by its headcount.</p>
           <p><strong>Meeting time cost</strong> = combined hourly rate × meeting minutes ÷ 60.</p>
           <p><strong>Total estimated cost</strong> = meeting time cost + preparation and follow-up time + optional overhead + other expenses.</p>
           <p>For example, a meeting with two people at $60 per hour and three people at $30 per hour has a combined rate of $210 per hour. A 30-minute meeting costs $105 in attendee time before any optional preparation, overhead, or additional expenses.</p>
 
-          <h2>Use Hourly Rates or Convert Annual Salaries</h2>
+          <h2>Employee Meeting Cost Calculator: Hourly Rates or Annual Salaries</h2>
           <p>Enter an hourly rate for each person or role group, or switch the pay basis to annual salary. When you enter an annual salary, the calculator divides it by the paid working hours per year you specify. The default is 2,080 hours (40 hours per week × 52 weeks), but you can change the divisor to reflect a different work schedule.</p>
           <p>Use rates that represent the same currency selected in the calculator. Salary conversion is an arithmetic estimate, not payroll advice. It does not automatically add employer taxes, benefits, bonuses, paid leave, or overhead.</p>
 
@@ -213,13 +213,13 @@ export function render() {
           <p>Set a planned meeting duration, the number of occurrences per week, and the number of weeks per year. The calculator estimates the cost per meeting, weekly total, average monthly cost, and annual total using your current attendee rates and cost assumptions. The forecast is a scenario, not a prediction that the meeting will occur exactly as scheduled.</p>
           <p>For a recurring meeting, compare different durations or attendee groups to understand how schedule changes affect the projected cost. The calculator does not connect to calendars or automatically detect attendance.</p>
 
-          <h2>Estimate Meeting ROI With Your Own Value Input</h2>
+          <h2>Meeting ROI Calculator: Estimate Value Against Cost</h2>
           <p>If you can estimate the financial value created or costs avoided by a meeting, enter that amount to compare it with the estimated meeting cost. The calculator reports net value (estimated value minus meeting cost) and estimated ROI:</p>
           <p><strong>Net value</strong> = estimated meeting value − total meeting cost.</p>
           <p><strong>Estimated ROI</strong> = (net value ÷ total meeting cost) × 100.</p>
           <p>ROI is only as reliable as the value and cost assumptions you enter. The calculator does not measure meeting quality, verify business outcomes, or decide whether a meeting should be held. A meeting can be worthwhile for non-financial reasons even when its estimated financial ROI is negative.</p>
 
-          <h2>Save and Export Meeting Cost History</h2>
+          <h2>Meeting Cost Tracker: Save and Export History</h2>
           <p>Select Finish &amp; save when a timed meeting ends to store its date, duration, attendee groups, currency, and cost breakdown in this browser. You can export saved records as a CSV file for spreadsheet analysis or clear the local history at any time. History is stored locally on the current device and is not synchronized between browsers or devices.</p>
 
           <h2>How to Use the Live Meeting Cost Timer</h2>
