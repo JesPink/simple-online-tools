@@ -139,10 +139,23 @@ export function generateValuePropositionDrafts(rawInputs, options = {}) {
     });
   }
 
+  // Interleave formats so the first batch explores different messaging angles
+  // instead of showing several near-identical outputs from one format first.
+  const interleaved = [];
+  const maxVariants = Math.max(0, ...formats.map(type =>
+    candidates.filter(item => item.type === type).length
+  ));
+  for (let variantIndex = 0; variantIndex < maxVariants; variantIndex++) {
+    for (const type of formats) {
+      const item = candidates.filter(candidate => candidate.type === type)[variantIndex];
+      if (item) interleaved.push(item);
+    }
+  }
+
   // Deterministic rotation: "more variations" can request the next batch without
   // repeating a draft from the previous batch until the available set is exhausted.
-  const offset = Math.max(0, Number(options.offset) || 0) % Math.max(candidates.length, 1);
-  const rotated = candidates.slice(offset).concat(candidates.slice(0, offset));
+  const offset = Math.max(0, Number(options.offset) || 0) % Math.max(interleaved.length, 1);
+  const rotated = interleaved.slice(offset).concat(interleaved.slice(0, offset));
   const drafts = rotated.slice(0, count);
 
   const notes = [];
