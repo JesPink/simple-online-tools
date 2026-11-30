@@ -120,6 +120,7 @@ export function init() {
   const clearButton = document.getElementById("clear-btn");
   let selectedFormat = "sentence";
   let debounceTimer = null;
+  let hasStarted = false;
 
   function copyText(value) {
     if (!value) {
@@ -146,6 +147,7 @@ export function init() {
 
   function renderResults() {
     const value = input.value;
+    if (value) window.simpleOnlineToolAnalytics?.trackComplete("convert");
     charCount.textContent = value.length.toLocaleString();
     wordCount.textContent = value.trim() ? value.trim().split(/\s+/u).length.toLocaleString() : "0";
     updateSelectedOutput();
@@ -165,6 +167,7 @@ export function init() {
       const card = document.createElement("article");
       card.className = "case-result-card";
       card.dataset.format = item.id;
+      card.classList.toggle("is-selected", item.id === selectedFormat);
 
       const heading = document.createElement("div");
       heading.className = "case-result-heading";
@@ -206,6 +209,10 @@ export function init() {
   });
 
   input.addEventListener("input", () => {
+    if (input.value && !hasStarted) {
+      hasStarted = true;
+      window.simpleOnlineToolAnalytics?.trackStart();
+    }
     if (debounceTimer) clearTimeout(debounceTimer);
     if (input.value.length > 10000) {
       status.textContent = "Updating previews…";
