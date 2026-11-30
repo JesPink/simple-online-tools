@@ -121,6 +121,30 @@ test.describe('Word Counter extended E2E', () => {
     await expect(page.locator('#word-count')).toHaveText('5');
   });
 
+  test('imports HTML as readable text and excludes scripts and styles', async ({ page }) => {
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#text-file').setInputFiles({
+      name: 'article.html',
+      mimeType: 'text/html',
+      buffer: Buffer.from('<html><head><style>.hidden{display:none}</style><script>bad code</script></head><body><p>Hello <strong>world</strong>.</p><p>Second paragraph.</p></body></html>')
+    });
+    await expect(page.locator('#word-count')).toHaveText('4');
+    await expect(page.locator('#paragraph-count')).toHaveText('2');
+  });
+
+  test('rejects unsupported binary document formats instead of counting file bytes as text', async ({ page }) => {
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#text-file').setInputFiles({
+      name: 'document.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.7 binary placeholder')
+    });
+    await expect(page.locator('#wc-feedback')).toContainText('Unsupported file type');
+    await expect(page.locator('#text-input')).toHaveValue('');
+  });
+
   test('copies statistics and downloads a CSV report', async ({ page }) => {
     await page.addInitScript(() => {
       window.__copiedText = '';
