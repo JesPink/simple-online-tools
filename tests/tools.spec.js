@@ -72,7 +72,7 @@ test.describe('Word Counter extended E2E', () => {
     await page.goto('/tools/word-counter/');
     await page.waitForLoadState('networkidle');
     await page.locator('#text-input').fill('Hello, world! This is a test.\n\nA second paragraph.');
-    await expect(page.locator('#word-count')).toHaveText('10');
+    await expect(page.locator('#word-count')).toHaveText('9');
     await expect(page.locator('#sentence-count')).toHaveText('3');
     await expect(page.locator('#paragraph-count')).toHaveText('2');
     await expect(page.locator('#unique-words')).toHaveText('8');
