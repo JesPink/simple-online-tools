@@ -1,4 +1,4 @@
-import { convertAllCases, convertCase, FORMAT_LABELS } from "./engine.js";
+import { convertAllCases, convertCase } from "./engine.js";
 
 export function render() {
   return \`
