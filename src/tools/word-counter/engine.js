@@ -30,14 +30,19 @@ export function countCharacters(text) {
     : Array.from(value).length;
 }
 
-export function countSentences(text) {
+function getSentenceSegments(text) {
   const value = String(text ?? "").trim();
-  if (!value) return 0;
-  if (sentenceSegmenter) {
-    return Array.from(sentenceSegmenter.segment(value))
-      .filter(part => /[\p{L}\p{M}\p{N}]/u.test(part.segment)).length;
-  }
-  return value.split(/[.!?。！？]+(?:["'”’)]*)?(?:\s+|$)/u)
+  if (!value) return [];
+  const protectedValue = value.replace(
+    /\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St)\.(?=\s+[A-Z])/gu,
+    match => match.replace(".", "\uE000")
+  );
+  if (sentenceSegmenter) return Array.from(sentenceSegmenter.segment(protectedValue), part => part.segment);
+  return protectedValue.split(/[.!?。！？]+(?:["'”’)]*)?(?:\s+|$)/u);
+}
+
+export function countSentences(text) {
+  return getSentenceSegments(text)
     .filter(part => /[\p{L}\p{M}\p{N}]/u.test(part)).length;
 }
 
@@ -67,12 +72,9 @@ export function analyzeText(text) {
   const characters = countCharacters(value);
   const charactersNoSpaces = countCharacters(value.replace(/\s/gu, ""));
   const normalizedWords = new Set(words.map(word => word.toLocaleLowerCase().normalize("NFC")));
-  const sentenceLengths = sentenceSegmenter
-    ? Array.from(sentenceSegmenter.segment(value))
-      .map(part => getWords(part.segment).length)
-      .filter(length => length > 0)
-    : (value.match(/[^.!?]+[.!?]+|[^.!?]+$/gu) || [])
-      .map(part => getWords(part).length).filter(length => length > 0);
+  const sentenceLengths = getSentenceSegments(value)
+    .map(part => getWords(part).length)
+    .filter(length => length > 0);
 
   return {
     words: words.length,
