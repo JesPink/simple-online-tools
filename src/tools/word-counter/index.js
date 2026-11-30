@@ -55,6 +55,12 @@ export function render() {
               <div class="stat-card"><div class="stat-number" id="word-count">0</div><div class="stat-label">Words</div></div>
               <div class="stat-card"><div class="stat-number" id="char-count">0</div><div class="stat-label">Characters</div></div>
               <div class="stat-card"><div class="stat-number" id="char-count-no-spaces">0</div><div class="stat-label">Characters (no spaces)</div></div>
+              <div class="stat-card"><div class="stat-number" id="letter-count">0</div><div class="stat-label">Letters</div></div>
+              <div class="stat-card"><div class="stat-number" id="number-count">0</div><div class="stat-label">Numbers</div></div>
+              <div class="stat-card"><div class="stat-number" id="punctuation-count">0</div><div class="stat-label">Punctuation</div></div>
+              <div class="stat-card"><div class="stat-number" id="symbol-count">0</div><div class="stat-label">Symbols</div></div>
+              <div class="stat-card"><div class="stat-number" id="whitespace-count">0</div><div class="stat-label">Whitespace</div></div>
+              <div class="stat-card"><div class="stat-number" id="other-character-count">0</div><div class="stat-label">Other characters</div></div>
               <div class="stat-card"><div class="stat-number" id="sentence-count">0</div><div class="stat-label">Sentences</div></div>
               <div class="stat-card"><div class="stat-number" id="paragraph-count">0</div><div class="stat-label">Paragraphs</div></div>
               <div class="stat-card"><div class="stat-number" id="unique-words">0</div><div class="stat-label">Unique words</div></div>
@@ -89,12 +95,14 @@ export function render() {
       <div class="seo-content">
         <h2>Free Online Word Counter and Character Counter</h2>
         <p>Count words and characters online with instant results as you type or paste. This free word counter also measures sentences, paragraphs, unique words, lines, average sentence length, and estimated reading and speaking time. Use it to check an essay, article, report, email, website copy, social media post, or any other text without opening a separate writing application.</p>
-        <p>The character counter shows both total characters and characters without spaces. Set a word goal or character limit to check whether your text is under, over, or on target. Import supported text files and download a CSV report of the results. Text analysis happens locally in your browser.</p>
+        <p>The character counter shows total characters and characters without spaces, plus a breakdown of letters, numbers, punctuation, symbols, whitespace, and other characters. Set a word goal or character limit to check whether your text is under, over, or on target. Import supported text files and download a CSV report of the results. Text analysis happens locally in your browser.</p>
+        <p>Use the letter counter to count alphabetic characters, the number counter to count numeric characters, or the symbol counter to review punctuation and symbols separately. Each visible grapheme is assigned to one category, so emoji and accented letters are handled more consistently than raw code-unit counts.</p>
 
         <h2>What Does This Word Count Tool Measure?</h2>
         <ul>
           <li><strong>Word count:</strong> counts words while ignoring punctuation-only marks and separating words at natural language boundaries.</li>
           <li><strong>Character count:</strong> counts visible characters, including spaces, punctuation, line breaks, and emoji. A second count excludes whitespace.</li>
+          <li><strong>Letter, number, and symbol counts:</strong> separates alphabetic graphemes, numeric graphemes, punctuation, symbols, whitespace, and other characters for a more detailed character breakdown.</li>
           <li><strong>Sentence count:</strong> uses browser language segmentation to identify sentence boundaries, including common abbreviations more intelligently than simply splitting at every period.</li>
           <li><strong>Paragraph count:</strong> counts non-empty text blocks separated by blank lines.</li>
           <li><strong>Unique words:</strong> counts distinct words without treating uppercase and lowercase versions as different words.</li>
@@ -104,6 +112,7 @@ export function render() {
         </ul>
 
         <h2>Online Character Counter: Count Characters With or Without Spaces</h2>
+        <p>The detailed character breakdown also works as a letter counter, number counter, punctuation counter, and symbol counter. Categories are counted as visible grapheme characters; whitespace includes spaces, tabs, and line breaks.</p>
         <p>Use the character counter to measure the exact length of a title, caption, message, description, or paragraph. Characters includes letters, numbers, punctuation, spaces, and line breaks. Characters (no spaces) excludes all whitespace, including tabs and new lines. This makes it easier to compare a form's total character allowance with a rule that counts only non-space characters.</p>
         <p>Emoji and combined accented letters are counted as visible grapheme characters in browsers that support international grapheme segmentation. This is more representative of what a reader sees than counting UTF-16 code units, although some publishing platforms apply their own rules for emoji, links, and special symbols.</p>
 
@@ -183,6 +192,12 @@ export async function init() {
     words: "word-count",
     characters: "char-count",
     charactersNoSpaces: "char-count-no-spaces",
+    letters: "letter-count",
+    numbers: "number-count",
+    punctuation: "punctuation-count",
+    symbols: "symbol-count",
+    whitespace: "whitespace-count",
+    otherCharacters: "other-character-count",
     sentences: "sentence-count",
     paragraphs: "paragraph-count",
     uniqueWords: "unique-words",
@@ -310,6 +325,12 @@ export async function init() {
       ["Words", currentStats.words],
       ["Characters", currentStats.characters],
       ["Characters (no spaces)", currentStats.charactersNoSpaces],
+      ["Letters", currentStats.letters],
+      ["Numbers", currentStats.numbers],
+      ["Punctuation", currentStats.punctuation],
+      ["Symbols", currentStats.symbols],
+      ["Whitespace", currentStats.whitespace],
+      ["Other characters", currentStats.otherCharacters],
       ["Sentences", currentStats.sentences],
       ["Paragraphs", currentStats.paragraphs],
       ["Unique words", currentStats.uniqueWords],
@@ -419,7 +440,7 @@ export async function init() {
   });
 
   downloadStatsBtn.addEventListener("click", () => {
-    const rows = [["Metric", "Value"], ["Words", currentStats.words], ["Characters", currentStats.characters], ["Characters (no spaces)", currentStats.charactersNoSpaces], ["Sentences", currentStats.sentences], ["Paragraphs", currentStats.paragraphs], ["Unique words", currentStats.uniqueWords], ["Non-empty lines", currentStats.lines], ["Average words per sentence", currentStats.averageWordsPerSentence.toFixed(1)], ["Longest sentence (words)", currentStats.longestSentence], ["Shortest sentence (words)", currentStats.shortestSentence], ["Reading time (mm:ss)", formatDuration(currentStats.readingSeconds)], ["Speaking time (mm:ss)", formatDuration(currentStats.speakingSeconds)]];
+    const rows = [["Metric", "Value"], ["Words", currentStats.words], ["Characters", currentStats.characters], ["Characters (no spaces)", currentStats.charactersNoSpaces], ["Letters", currentStats.letters], ["Numbers", currentStats.numbers], ["Punctuation", currentStats.punctuation], ["Symbols", currentStats.symbols], ["Whitespace", currentStats.whitespace], ["Other characters", currentStats.otherCharacters], ["Sentences", currentStats.sentences], ["Paragraphs", currentStats.paragraphs], ["Unique words", currentStats.uniqueWords], ["Non-empty lines", currentStats.lines], ["Average words per sentence", currentStats.averageWordsPerSentence.toFixed(1)], ["Longest sentence (words)", currentStats.longestSentence], ["Shortest sentence (words)", currentStats.shortestSentence], ["Reading time (mm:ss)", formatDuration(currentStats.readingSeconds)], ["Speaking time (mm:ss)", formatDuration(currentStats.speakingSeconds)]];
     if (currentStats.topWords.length) {
       rows.push(["", ""], ["Most frequent words", "Count"]);
       currentStats.topWords.forEach(item => rows.push([item.word, item.count]));
