@@ -66,7 +66,7 @@ test("formats reading and speaking durations as mm:ss", () => {
 test("handles empty and punctuation-only input safely", () => {
   const result = analyzeText("   !!! ...   ");
   assert.equal(result.words, 0);
-  assert.equal(result.characters, 11);
+  assert.equal(result.characters, 13);
   assert.equal(result.sentences, 0);
   assert.equal(result.uniqueWords, 0);
   assert.deepEqual(result.topWords, []);
