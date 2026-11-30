@@ -275,6 +275,7 @@ export async function init() {
   }
 
   function invalidateResults() {
+    setError('');
     if (!hasResults && !sources.length && !allMatches.length) return;
     hasResults = false;
     sources = [];
