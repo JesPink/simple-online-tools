@@ -119,8 +119,8 @@ export function render() {
         
         <div class="seo-content">
           <h2>Free Value Proposition and USP Generator</h2>
-          <p>Use this value proposition generator to draft customer-focused messages from your audience, the problem they face, your product or service, a key feature, and an optional benefit. Choose a problem-, feature-, or benefit-focused angle, then generate 3, 5, or 8 template-based drafts to review and adapt for a website headline, sales introduction, product description, or elevator pitch.</p>
-          <p>It is a writing aid, not an AI model, market-research tool, or competitor-analysis system. It does not verify whether a benefit is true, whether a claim is unique, or whether customers will respond to a message. Treat every generated statement as a draft and validate factual claims with your own product evidence and customer research.</p>
+          <p>Use this free value proposition generator to create customer-focused positioning, USP statements, website headlines, elevator pitches, before-and-after messages, proof-led copy, and a customer jobs-pains-gains summary. Enter your audience, the problem they face, your product or service, its key feature, and an optional benefit. Add customer-job, pain-reliever, and gain-creator details to build a more complete value-fit hypothesis.</p>
+          <p>For differentiation, enter the alternative customers use, what that alternative does well, your meaningful difference, and supporting evidence. The generator turns those inputs into comparison-led drafts instead of inventing competitor claims. It runs locally with predefined templates; it does not browse competitor websites, validate market demand, or independently verify claims. Review every comparison and proof point before publishing.</p>
 
           <h2>How to Use the Value Proposition Maker</h2>
           <ol>
@@ -128,13 +128,18 @@ export function render() {
             <li><strong>State the problem:</strong> describe one need, frustration, or task that matters to that audience.</li>
             <li><strong>Enter your product or service:</strong> use the name customers recognize.</li>
             <li><strong>Add a feature:</strong> describe what the product actually does.</li>
-            <li><strong>Enter a benefit (optional):</strong> explain the outcome customers can reasonably expect. If omitted, the drafts use the neutral phrase “your intended outcome” rather than inventing a result.</li>
-            <li><strong>Generate and refine:</strong> compare the draft variations, rewrite awkward wording, and keep only statements supported by evidence.</li>
+            <li><strong>Describe the customer job (optional):</strong> explain what the audience is trying to accomplish, not just the product feature they might use.</li>
+            <li><strong>Map pain and gain (optional):</strong> describe how the offer relieves the problem and how it creates the desired outcome.</li>
+            <li><strong>Enter a benefit (optional):</strong> explain the outcome customers can reasonably expect. Do not add a metric unless you can substantiate it.</li>
+            <li><strong>Compare alternatives (optional):</strong> name what customers use today, what it does well, and your verified difference.</li>
+            <li><strong>Add evidence (optional):</strong> provide a case study, customer quote, measured result, or other proof you can publish.</li>
+            <li><strong>Choose an output:</strong> generate a value proposition, USP, headline, elevator pitch, before-and-after message, value-fit summary, or proof-led draft.</li>
+            <li><strong>Review and refine:</strong> check each statement against customer feedback and product evidence before using it.</li>
           </ol>
 
           <h2>Value Proposition vs. Unique Selling Proposition (USP)</h2>
           <p>A value proposition explains the value a customer can expect: who the offer is for, what problem it addresses, and what benefit it provides. A unique selling proposition (USP) focuses more specifically on the distinctive reason to choose one offer over alternatives. The ideas overlap, but they are not interchangeable: a useful value proposition does not need to claim that a product is completely unique.</p>
-          <p>This generator can help draft either type of message when you supply a real differentiator in the feature or benefit fields. It does not discover that differentiator for you. Compare your draft with competing offers and customer feedback before describing something as unique, faster, cheaper, or better.</p>
+          <p>Choose the USP / differentiation output and provide the main alternative plus a customer-relevant difference. If you also describe what the alternative does well, the generator can frame a more balanced comparison. These are user-supplied inputs—not scraped competitor data—so verify that the comparison is current and fair before making a public claim.</p>
 
           <h2>Value Proposition Statement Examples</h2>
           <p>Consider a hypothetical scheduling service for independent consultants:</p>
@@ -172,10 +177,12 @@ export function render() {
           <p>A value proposition communicates the value an offer provides. A unique selling proposition emphasizes a distinctive reason to choose it over alternatives. A USP should be based on a real, supportable difference.</p>
           <h3>Does this tool use AI?</h3>
           <p>No. It uses predefined sentence templates and simple word substitutions in your browser. It does not call an AI service or research your market.</p>
-          <h3>Does the generator work as a USP statement maker?</h3>
-          <p>It can draft USP-style wording when you enter a genuine differentiating feature or benefit. It does not compare competitors, discover what is unique, or verify that customers value the difference.</p>
-          <h3>Does the generator perform competitor analysis?</h3>
-          <p>No. It cannot see competitor products, compare prices, validate differentiation, or identify market gaps. Conduct that research separately before making comparative claims.</p>
+          <h3>Can I use this as a USP statement generator?</h3>
+          <p>Yes. Enter the alternative customers use and your meaningful difference to generate comparison-led USP drafts. The tool uses your inputs; it does not discover or independently verify a unique selling point.</p>
+          <h3>Does it compare competitors automatically?</h3>
+          <p>No live competitor research or website scraping is performed. You can enter a competitor, substitute, or manual process and describe what it does well; the generator then helps phrase your supplied comparison.</p>
+          <h3>Can it create a Value Proposition Canvas summary?</h3>
+          <p>Yes. Choose the customer jobs, pains, and gains summary and add the optional customer job, pain-reliever, and gain-creator inputs. The result is a positioning hypothesis to validate with customers, not proof of product-market fit.</p>
           <h3>Can I use the output as website or sales copy?</h3>
           <p>Yes, as a starting draft. Edit it for clarity and make sure every factual, performance, pricing, and comparative claim is accurate and supported before publishing.</p>
           <h3>How long should a value proposition be?</h3>
