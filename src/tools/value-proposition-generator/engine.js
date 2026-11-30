@@ -126,6 +126,7 @@ export function generateValuePropositionDrafts(rawInputs, options = {}) {
   for (const type of formats) {
     if (focus !== "all" && !FOCUS[type].includes(focus)) continue;
     if (type === "proofLed" && !inputs.proof) continue;
+    if (type === "usp" && !inputs.differentiator) continue;
 
     if (type === "canvas") {
       const canvas = {
@@ -208,7 +209,7 @@ export function generateValuePropositionDrafts(rawInputs, options = {}) {
   const drafts = rotated.slice(0, count);
 
   const notes = [];
-  if (!inputs.differentiator) notes.push("Add a specific difference customers care about to strengthen USP drafts.");
+  if (!inputs.differentiator) notes.push("Add a meaningful, customer-relevant difference to generate USP-specific drafts.");
   if (inputs.alternative && !inputs.differentiator) notes.push("You named an alternative; add your verified difference before making a comparison.");
   if (inputs.differentiator && !inputs.alternative) notes.push("Add the main alternative customers use for a more specific comparison.");
   if (!inputs.proof) notes.push("Add a customer quote, measured result, case study, or other evidence for proof-led messaging.");
