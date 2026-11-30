@@ -1,17 +1,17 @@
 const FORMULAS = {
   proposition: [
     ({ audience, problem, product, feature, benefit }) =>
-      `For ${audience} who ${problem}, ${product} uses ${feature} to ${benefit || "help address that need"}.`,
+      `For ${audience} dealing with ${problem}, ${product} uses ${feature}${benefit ? ` with a focus on ${benefit}` : " to address that need"}.`,
     ({ audience, problem, product, feature, benefit }) =>
-      `${product} helps ${audience} work on ${problem} with ${feature}${benefit ? `, supporting ${benefit}` : ""}.`,
+      `${product} helps ${audience} address ${problem} with ${feature}${benefit ? `, supporting ${benefit}` : ""}.`,
     ({ audience, problem, product, feature }) =>
-      `A practical option for ${audience}: ${product} brings ${feature} to the challenge of ${problem}.`
+      `A practical option for ${audience} facing ${problem}: ${product} brings ${feature} to the workflow.`
   ],
   canvas: [
     ({ audience, customerJob, problem, product, feature, benefit, painReliever, gainCreator }) =>
-      `For ${audience}, the key job is ${customerJob || problem}. ${product} addresses the pain of ${problem} through ${painReliever || feature}, aiming to create ${benefit || "a more useful outcome"} with ${gainCreator || feature}.`,
+      `For ${audience}: customer job — ${customerJob || problem}; customer pain — ${problem}; offer — ${product}; pain reliever — ${painReliever || feature}; desired gain — ${benefit || "a more useful outcome"}; gain creator — ${gainCreator || feature}.`,
     ({ audience, customerJob, problem, product, feature, benefit, painReliever, gainCreator }) =>
-      `Customer-fit hypothesis: ${audience} want to ${customerJob || problem}; they struggle with ${problem}; ${product} uses ${painReliever || feature} to reduce that friction and ${gainCreator || feature} to support ${benefit || "their desired outcome"}.`,
+      `Customer-fit hypothesis: ${audience} want to ${customerJob || `address ${problem}`}; they struggle with ${problem}; ${product} uses ${painReliever || feature} to reduce that friction and ${gainCreator || feature} to support ${benefit || "their desired outcome"}.`,
     ({ audience, problem, product, feature, benefit, painReliever, gainCreator }) =>
       `Offer-to-need match for ${audience}: ${product} offers ${feature}; pain addressed: ${painReliever || problem}; gain supported: ${gainCreator || benefit || feature}.`
   ],
@@ -21,7 +21,7 @@ const FORMULAS = {
         ? `Compared with ${alternative}, ${product} is designed for ${audience} with ${differentiator}.`
         : differentiator
           ? `${product} gives ${audience} a distinct approach through ${differentiator}.`
-          : `${product} is designed for ${audience} who need ${feature} to address ${problem}.`,
+          : `${product} is designed for ${audience} dealing with ${problem} and looking for ${feature}.`,
     ({ audience, problem, product, feature, differentiator, alternative, competitorStrength }) =>
       alternative && differentiator
         ? competitorStrength
@@ -33,7 +33,7 @@ const FORMULAS = {
         ? `For ${audience}, ${product} offers ${differentiator} as an alternative to ${alternative}.`
         : differentiator
           ? `The difference for ${audience}: ${product} combines ${feature} with ${differentiator}.`
-          : `${product}: ${feature} for ${audience} working through ${problem}.`
+          : `${product}: ${feature} for ${audience} dealing with ${problem}.`
   ],
   headline: [
     ({ audience, product, benefit, feature }) => benefit ? `For ${audience}: ${benefit}, with ${product}.` : `${audience}: ${feature}, built around your needs.`,
@@ -42,7 +42,7 @@ const FORMULAS = {
   ],
   elevator: [
     ({ audience, problem, product, feature, benefit }) =>
-      `We built ${product} for ${audience} who face ${problem}. It uses ${feature}${benefit ? ` to help ${benefit}` : ""}.`,
+      `We built ${product} for ${audience} who face ${problem}. It uses ${feature}${benefit ? ` with a focus on ${benefit}` : ""}.`,
     ({ audience, product, feature, problem }) =>
       `${product} helps ${audience} address ${problem} by bringing ${feature} into their workflow.`,
     ({ audience, product, feature, benefit }) =>
