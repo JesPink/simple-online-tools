@@ -641,6 +641,280 @@ function applyContextFiltering(result, sentence) {
   return result;
 }
 
+// Expand safe rewrites to modal and perfect passives when a single explicit
+// by-agent is present. These forms preserve tense/aspect and never infer an actor.
+function generateExtendedActiveRewrite(sentence) {
+  const adverbs = '(?:(?:not|never|already|still|recently|just|yet|also|carefully|quickly|slowly|successfully|officially|properly|thoroughly|deliberately|widely|regularly|usually|often|frequently|quietly|publicly|privately|directly|independently|closely)\\s+)*';
+  const modalPattern = new RegExp(
+    '^([^,;.!?]+?)\\s+(will|would|shall|should|can|could|may|might|must)\\s+' +
+    adverbs + 'be\\s+' + adverbs + '([\\p{L}]+)\\s+by\\s+([^,;.!?]+)([.!?]*)
+// construction when an explicit by-agent and a supported verb form are present.
+// Ambiguous or compound sentences remain review-only; never invent an actor.
+function generateActiveRewrite(sentence, passiveMatch) {
+  if (!passiveMatch || /\\?\\s*$/.test(sentence)) return null;
+  const extendedRewrite = generateExtendedActiveRewrite(sentence);
+  if (extendedRewrite) return extendedRewrite;
+  if (/\\b(?:been|being|get|got|getting)\\b/i.test(passiveMatch)) return null;
+  const passiveTokens = passiveMatch.toLowerCase().split(/\s+/);
+  const auxiliary = passiveTokens[0];
+  const participle = passiveTokens[passiveTokens.length - 1];
+  if (!['was', 'were', 'is', 'are', 'am'].includes(auxiliary)) return null;
+
+  // Avoid applying a sentence-level by-phrase to the wrong verb in compound sentences.
+  const passiveAuxiliaries = sentence.match(/\b(?:is|am|are|was|were|been|being)\b/gi) || [];
+  if (passiveAuxiliaries.length !== 1) return null;
+
+  const predicatePattern = new RegExp('\\b' + auxiliary + '\\b(?:\\s+\\w+){0,3}\\s+' + participle + '\\b', 'i');
+  const predicateMatch = predicatePattern.exec(sentence);
+  if (!predicateMatch) return null;
+  const byIndex = sentence.toLowerCase().indexOf(' by ', predicateMatch.index + predicateMatch[0].length);
+  if (byIndex < 0) return null;
+  const coordinatedTail = sentence.slice(predicateMatch.index + predicateMatch[0].length, byIndex);
+  if (/\b(?:and|but|or)\s+(?:(?:carefully|quickly|slowly|recently|already|successfully|officially|properly|thoroughly|deliberately|widely|regularly|usually|often|frequently|quietly|publicly|privately|directly|independently|closely)\s+)*[\p{L}]+$/iu.test(coordinatedTail.trim())) return null;
+
+  const object = sentence.slice(0, predicateMatch.index).trim();
+  const intervening = sentence.slice(predicateMatch.index + predicateMatch[0].length, byIndex).trim();
+  const predicateWords = predicateMatch[0].trim().split(/\s+/);
+  const adverbs = predicateWords.slice(1, -1).concat(intervening ? intervening.split(/\s+/) : []);
+  const supportedAdverbs = new Set([
+    'carefully', 'quickly', 'slowly', 'recently', 'already', 'finally',
+    'successfully', 'officially', 'properly', 'thoroughly', 'deliberately',
+    'widely', 'regularly', 'usually', 'often', 'frequently', 'quietly',
+    'publicly', 'privately', 'directly', 'independently', 'closely'
+  ]);
+  if (adverbs.some(adverb => !supportedAdverbs.has(adverb.toLowerCase()))) return null;
+
+  const agent = sentence.slice(byIndex + 4).replace(/[.!?]+$/, '').trim();
+  if (!object || !agent || /[,;:]|\b(?:during|after|before|yesterday|today|tomorrow|because|while|since|through|within|without|under|over|around|in|on|at|from|until)\b/i.test(agent)) return null;
+  const agentObject = agent.toLowerCase().replace(/^(?:the|a|an|this|that|these|those)\s+/, '').split(/\s+/)[0];
+  if (/\bby\b/i.test(agent) || NON_AGENT_BY_OBJECTS.has(agentObject)) return null;
+
+  const irregularPast = {
+    arisen:'arose', beaten:'beat', begun:'began', bitten:'bit', blown:'blew', born:'bore',
+    bought:'bought', brought:'brought', built:'built', caught:'caught', chosen:'chose',
+    come:'came', done:'did', drawn:'drew', driven:'drove', drunk:'drank', eaten:'ate',
+    fallen:'fell', felt:'felt', flown:'flew', forgotten:'forgot', forgiven:'forgave',
+    frozen:'froze', given:'gave', gone:'went', grown:'grew', heard:'heard', held:'held',
+    hidden:'hid', known:'knew', laid:'laid', led:'led', left:'left', lost:'lost',
+    made:'made', met:'met', paid:'paid', proven:'proved', read:'read', ridden:'rode',
+    risen:'rose', run:'ran', said:'said', seen:'saw', sent:'sent', shown:'showed',
+    spoken:'spoke', stolen:'stole', sung:'sang', taken:'took', taught:'taught', thought:'thought',
+    thrown:'threw', told:'told', understood:'understood', worn:'wore', won:'won',
+    written:'wrote', uncovered:'uncovered', cataloged:'cataloged', catalogued:'catalogued',
+    surprised:'surprised', excited:'excited', tired:'tired', bored:'bored'
+  };
+  const presentBases = {
+    written:'write', made:'make', built:'build', chosen:'choose', given:'give',
+    taken:'take', thrown:'throw', stolen:'steal', seen:'see', done:'do',
+    sent:'send', told:'tell', known:'know', shown:'show', broken:'break',
+    found:'find', kept:'keep', taught:'teach', thought:'think', caught:'catch',
+    bought:'buy', brought:'bring', read:'read', understood:'understand',
+    led:'lead', lost:'lose', paid:'pay', said:'say', won:'win', eaten:'eat',
+    driven:'drive', flown:'fly', grown:'grow', fallen:'fall', spoken:'speak',
+    reviewed:'review', created:'create', used:'use', changed:'change', maintained:'maintain', followed:'follow',
+    delivered:'deliver', discovered:'discover', cataloged:'catalog',
+    catalogued:'catalogue', uncovered:'uncover', surprised:'surprise',
+    excited:'excite', cleaned:'clean', tested:'test', completed:'complete',
+    updated:'update', managed:'manage', prepared:'prepare', designed:'design',
+    published:'publish', developed:'develop', processed:'process'
+  };
+  const isPresent = ['is', 'am', 'are'].includes(auxiliary);
+  let activeVerb = isPresent ? presentBases[participle] : irregularPast[participle];
+  if (!isPresent && !activeVerb && participle.endsWith('ed')) activeVerb = participle;
+  if (!activeVerb) return null;
+
+  if (isPresent) {
+    const agentWords = agent.toLowerCase().split(/\s+/);
+    const agentHead = agentWords[agentWords.length - 1];
+    const pluralAgent = /\band\b/i.test(agent) || /^(?:we|you|they)$/i.test(agent) ||
+      (/(?:s|people|men|women|children)$/i.test(agentHead) && !/(?:ss|us|is)$/i.test(agentHead));
+    const thirdPersonSingular = !pluralAgent && !/^i$/i.test(agent);
+    if (thirdPersonSingular) {
+      if (activeVerb.endsWith('y') && !/[aeiou]y$/i.test(activeVerb)) activeVerb = activeVerb.slice(0, -1) + 'ies';
+      else if (/(s|sh|ch|x|z|o)$/i.test(activeVerb)) activeVerb += 'es';
+      else activeVerb += 's';
+    }
+  }
+  const capitalizedAgent = agent.charAt(0).toUpperCase() + agent.slice(1);
+  const adverbPhrase = adverbs.join(' ');
+  const activeSentence = capitalizedAgent + (adverbPhrase ? ' ' + adverbPhrase : '') + ' ' + activeVerb + ' ' + object.charAt(0).toLowerCase() + object.slice(1);
+  const punctuation = /[.!?]+$/.exec(sentence)?.[0] || '';
+  return activeSentence.replace(/[.!?]+$/, '') + punctuation;
+}
+
+// Deterministic, context-specific guidance instead of randomly selected generic prompts.
+function generateActiveSuggestion(sentence, passiveMatch) {
+  if (generateActiveRewrite(sentence, passiveMatch)) {
+    return 'The actor is named and this simple construction can be rewritten. Review the proposed version before applying it.';
+  }
+  if (/\bby\b/i.test(sentence)) {
+    return 'A by-phrase appears, but the tool cannot safely connect it to this verb. Confirm the actor and clause before rewriting.';
+  }
+  return 'The actor is not stated. Identify who performed the action before rewriting; the tool will not invent an actor.';
+}
+
+,
+    'iu'
+  );
+  const perfectPattern = new RegExp(
+    '^([^,;.!?]+?)\\s+(has|have|had)\\s+' + adverbs + 'been\\s+' +
+    adverbs + '([\\p{L}]+)\\s+by\\s+([^,;.!?]+)([.!?]*)
+// construction when an explicit by-agent and a supported verb form are present.
+// Ambiguous or compound sentences remain review-only; never invent an actor.
+function generateActiveRewrite(sentence, passiveMatch) {
+  if (!passiveMatch || /\?\s*$/.test(sentence) || /\b(?:been|being|get|got|getting)\b/i.test(passiveMatch)) return null;
+  const passiveTokens = passiveMatch.toLowerCase().split(/\s+/);
+  const auxiliary = passiveTokens[0];
+  const participle = passiveTokens[passiveTokens.length - 1];
+  if (!['was', 'were', 'is', 'are', 'am'].includes(auxiliary)) return null;
+
+  // Avoid applying a sentence-level by-phrase to the wrong verb in compound sentences.
+  const passiveAuxiliaries = sentence.match(/\b(?:is|am|are|was|were|been|being)\b/gi) || [];
+  if (passiveAuxiliaries.length !== 1) return null;
+
+  const predicatePattern = new RegExp('\\b' + auxiliary + '\\b(?:\\s+\\w+){0,3}\\s+' + participle + '\\b', 'i');
+  const predicateMatch = predicatePattern.exec(sentence);
+  if (!predicateMatch) return null;
+  const byIndex = sentence.toLowerCase().indexOf(' by ', predicateMatch.index + predicateMatch[0].length);
+  if (byIndex < 0) return null;
+  const coordinatedTail = sentence.slice(predicateMatch.index + predicateMatch[0].length, byIndex);
+  if (/\b(?:and|but|or)\s+(?:(?:carefully|quickly|slowly|recently|already|successfully|officially|properly|thoroughly|deliberately|widely|regularly|usually|often|frequently|quietly|publicly|privately|directly|independently|closely)\s+)*[\p{L}]+$/iu.test(coordinatedTail.trim())) return null;
+
+  const object = sentence.slice(0, predicateMatch.index).trim();
+  const intervening = sentence.slice(predicateMatch.index + predicateMatch[0].length, byIndex).trim();
+  const predicateWords = predicateMatch[0].trim().split(/\s+/);
+  const adverbs = predicateWords.slice(1, -1).concat(intervening ? intervening.split(/\s+/) : []);
+  const supportedAdverbs = new Set([
+    'carefully', 'quickly', 'slowly', 'recently', 'already', 'finally',
+    'successfully', 'officially', 'properly', 'thoroughly', 'deliberately',
+    'widely', 'regularly', 'usually', 'often', 'frequently', 'quietly',
+    'publicly', 'privately', 'directly', 'independently', 'closely'
+  ]);
+  if (adverbs.some(adverb => !supportedAdverbs.has(adverb.toLowerCase()))) return null;
+
+  const agent = sentence.slice(byIndex + 4).replace(/[.!?]+$/, '').trim();
+  if (!object || !agent || /[,;:]|\b(?:during|after|before|yesterday|today|tomorrow|because|while|since|through|within|without|under|over|around|in|on|at|from|until)\b/i.test(agent)) return null;
+  const agentObject = agent.toLowerCase().replace(/^(?:the|a|an|this|that|these|those)\s+/, '').split(/\s+/)[0];
+  if (/\bby\b/i.test(agent) || NON_AGENT_BY_OBJECTS.has(agentObject)) return null;
+
+  const irregularPast = {
+    arisen:'arose', beaten:'beat', begun:'began', bitten:'bit', blown:'blew', born:'bore',
+    bought:'bought', brought:'brought', built:'built', caught:'caught', chosen:'chose',
+    come:'came', done:'did', drawn:'drew', driven:'drove', drunk:'drank', eaten:'ate',
+    fallen:'fell', felt:'felt', flown:'flew', forgotten:'forgot', forgiven:'forgave',
+    frozen:'froze', given:'gave', gone:'went', grown:'grew', heard:'heard', held:'held',
+    hidden:'hid', known:'knew', laid:'laid', led:'led', left:'left', lost:'lost',
+    made:'made', met:'met', paid:'paid', proven:'proved', read:'read', ridden:'rode',
+    risen:'rose', run:'ran', said:'said', seen:'saw', sent:'sent', shown:'showed',
+    spoken:'spoke', stolen:'stole', sung:'sang', taken:'took', taught:'taught', thought:'thought',
+    thrown:'threw', told:'told', understood:'understood', worn:'wore', won:'won',
+    written:'wrote', uncovered:'uncovered', cataloged:'cataloged', catalogued:'catalogued',
+    surprised:'surprised', excited:'excited', tired:'tired', bored:'bored'
+  };
+  const presentBases = {
+    written:'write', made:'make', built:'build', chosen:'choose', given:'give',
+    taken:'take', thrown:'throw', stolen:'steal', seen:'see', done:'do',
+    sent:'send', told:'tell', known:'know', shown:'show', broken:'break',
+    found:'find', kept:'keep', taught:'teach', thought:'think', caught:'catch',
+    bought:'buy', brought:'bring', read:'read', understood:'understand',
+    led:'lead', lost:'lose', paid:'pay', said:'say', won:'win', eaten:'eat',
+    driven:'drive', flown:'fly', grown:'grow', fallen:'fall', spoken:'speak',
+    reviewed:'review', created:'create', used:'use', changed:'change', maintained:'maintain', followed:'follow',
+    delivered:'deliver', discovered:'discover', cataloged:'catalog',
+    catalogued:'catalogue', uncovered:'uncover', surprised:'surprise',
+    excited:'excite', cleaned:'clean', tested:'test', completed:'complete',
+    updated:'update', managed:'manage', prepared:'prepare', designed:'design',
+    published:'publish', developed:'develop', processed:'process'
+  };
+  const isPresent = ['is', 'am', 'are'].includes(auxiliary);
+  let activeVerb = isPresent ? presentBases[participle] : irregularPast[participle];
+  if (!isPresent && !activeVerb && participle.endsWith('ed')) activeVerb = participle;
+  if (!activeVerb) return null;
+
+  if (isPresent) {
+    const agentWords = agent.toLowerCase().split(/\s+/);
+    const agentHead = agentWords[agentWords.length - 1];
+    const pluralAgent = /\band\b/i.test(agent) || /^(?:we|you|they)$/i.test(agent) ||
+      (/(?:s|people|men|women|children)$/i.test(agentHead) && !/(?:ss|us|is)$/i.test(agentHead));
+    const thirdPersonSingular = !pluralAgent && !/^i$/i.test(agent);
+    if (thirdPersonSingular) {
+      if (activeVerb.endsWith('y') && !/[aeiou]y$/i.test(activeVerb)) activeVerb = activeVerb.slice(0, -1) + 'ies';
+      else if (/(s|sh|ch|x|z|o)$/i.test(activeVerb)) activeVerb += 'es';
+      else activeVerb += 's';
+    }
+  }
+  const capitalizedAgent = agent.charAt(0).toUpperCase() + agent.slice(1);
+  const adverbPhrase = adverbs.join(' ');
+  const activeSentence = capitalizedAgent + (adverbPhrase ? ' ' + adverbPhrase : '') + ' ' + activeVerb + ' ' + object.charAt(0).toLowerCase() + object.slice(1);
+  const punctuation = /[.!?]+$/.exec(sentence)?.[0] || '';
+  return activeSentence.replace(/[.!?]+$/, '') + punctuation;
+}
+
+// Deterministic, context-specific guidance instead of randomly selected generic prompts.
+function generateActiveSuggestion(sentence, passiveMatch) {
+  if (generateActiveRewrite(sentence, passiveMatch)) {
+    return 'The actor is named and this simple construction can be rewritten. Review the proposed version before applying it.';
+  }
+  if (/\bby\b/i.test(sentence)) {
+    return 'A by-phrase appears, but the tool cannot safely connect it to this verb. Confirm the actor and clause before rewriting.';
+  }
+  return 'The actor is not stated. Identify who performed the action before rewriting; the tool will not invent an actor.';
+}
+
+,
+    'iu'
+  );
+  const source = sentence.trim();
+  const modalMatch = modalPattern.exec(source);
+  const perfectMatch = modalMatch ? null : perfectPattern.exec(source);
+  const match = modalMatch || perfectMatch;
+  if (!match) return null;
+
+  const object = match[1].trim();
+  const auxiliary = match[2].toLowerCase();
+  const participle = match[3].toLowerCase();
+  const agent = match[4].trim();
+  const punctuation = match[5] || '';
+  if (!object || !agent || /\\b(?:and|but|or|because|while|during|after|before|yesterday|today|tomorrow|since|through|within|without|under|over|around|in|on|at|from|until)\\b/i.test(agent)) return null;
+  if (!isPastParticiple(participle) || /\\bby\\b/i.test(agent)) return null;
+
+  const baseVerbs = {
+    reviewed: 'review', published: 'publish', approved: 'approve', completed: 'complete',
+    created: 'create', updated: 'update', prepared: 'prepare', designed: 'design',
+    processed: 'process', delivered: 'deliver', cleaned: 'clean', tested: 'test',
+    fixed: 'fix', signed: 'sign', saved: 'save', shared: 'share', deleted: 'delete',
+    chosen: 'choose', written: 'write', sent: 'send', made: 'make', built: 'build',
+    given: 'give', taken: 'take', found: 'find', seen: 'see', done: 'do',
+    stolen: 'steal', taught: 'teach', told: 'tell', caught: 'catch', bought: 'buy',
+    brought: 'bring', broken: 'break', kept: 'keep', known: 'know', shown: 'show',
+    read: 'read', led: 'lead', lost: 'lose', paid: 'pay', said: 'say', won: 'win',
+    eaten: 'eat', driven: 'drive', flown: 'fly', grown: 'grow', fallen: 'fall',
+    spoken: 'speak', thrown: 'throw', understood: 'understand'
+  };
+  const capitalize = value => value.charAt(0).toUpperCase() + value.slice(1);
+  const lowerFirst = value => value.charAt(0).toLowerCase() + value.slice(1);
+  const agentWords = agent.toLowerCase().split(/\\s+/);
+  const agentHead = agentWords[agentWords.length - 1];
+  const pluralAgent = /\\band\\b/i.test(agent) || /^(?:we|you|they)$/i.test(agent) ||
+    /(?:s|people|men|women|children)$/i.test(agentHead);
+  const lowerAgent = lowerFirst(agent);
+
+  if (modalMatch) {
+    const base = baseVerbs[participle];
+    if (!base) return null;
+    const preBe = source.match(new RegExp('\\\\b' + auxiliary + '\\\\s+(' + adverbs + ')be', 'i'))?.[1] || '';
+    const afterBe = source.match(new RegExp('\\\\bbe\\\\s+(' + adverbs + ')' + participle, 'i'))?.[1] || '';
+    const modifier = (preBe + afterBe).trim();
+    return `${capitalize(lowerAgent)} ${auxiliary}${modifier ? ' ' + modifier : ''} ${base} ${lowerFirst(object)}${punctuation}`;
+  }
+
+  const activeAuxiliary = auxiliary === 'had' ? 'had' : (pluralAgent ? 'have' : 'has');
+  const beforeBeen = source.match(new RegExp('\\\\b' + auxiliary + '\\\\s+(' + adverbs + ')been', 'i'))?.[1] || '';
+  const afterBeen = source.match(new RegExp('\\\\bbeen\\\\s+(' + adverbs + ')' + participle, 'i'))?.[1] || '';
+  const modifier = (beforeBeen + afterBeen).trim();
+  return `${capitalize(lowerAgent)} ${activeAuxiliary}${modifier ? ' ' + modifier : ''} ${participle} ${lowerFirst(object)}${punctuation}`;
+}
+
 // Conservative active-voice rewriting: only rewrite a simple, single-clause
 // construction when an explicit by-agent and a supported verb form are present.
 // Ambiguous or compound sentences remain review-only; never invent an actor.
