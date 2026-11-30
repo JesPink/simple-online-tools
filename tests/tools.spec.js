@@ -98,6 +98,14 @@ test.describe('Word Counter extended E2E', () => {
     await expect(page.locator('#character-limit-status')).toContainText('over the limit');
   });
 
+  test('updates large pasted documents after the performance debounce', async ({ page }) => {
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#text-input').fill('alpha beta gamma delta '.repeat(1500));
+    await expect(page.locator('#word-count')).toHaveText('6,000', { timeout: 10000 });
+    await expect(page.locator('#live-word-count')).toHaveText('6,000');
+  });
+
   test('imports a text file locally and updates its counts', async ({ page }) => {
     await page.goto('/tools/word-counter/');
     await page.waitForLoadState('networkidle');
