@@ -352,8 +352,9 @@
   outline-offset: 2px;
 }
 
-.word-counter-tool .text-input:focus {
-  outline: none;
+.word-counter-tool .text-input:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
 
 /* Word Counter: responsive input, targets, detailed metrics and frequency list */
