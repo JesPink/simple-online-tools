@@ -67,6 +67,81 @@ test.describe('Word Counter Functionality', () => {
   });
 });
 
+test.describe('Word Counter extended E2E', () => {
+  test('updates accurate word, character, sentence and paragraph statistics', async ({ page }) => {
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#text-input').fill('Hello, world! This is a test.\n\nA second paragraph.');
+    await expect(page.locator('#word-count')).toHaveText('10');
+    await expect(page.locator('#sentence-count')).toHaveText('3');
+    await expect(page.locator('#paragraph-count')).toHaveText('2');
+    await expect(page.locator('#unique-words')).toHaveText('9');
+  });
+
+  test('handles punctuation-only input and grapheme character counts', async ({ page }) => {
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#text-input').fill('Hi 😀 !!!');
+    await expect(page.locator('#word-count')).toHaveText('1');
+    await expect(page.locator('#char-count')).toHaveText('8');
+    await expect(page.locator('#char-count-no-spaces')).toHaveText('6');
+  });
+
+  test('tracks word goals and character limits', async ({ page }) => {
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#text-input').fill('one two three four five');
+    await page.locator('#word-goal').fill('10');
+    await expect(page.locator('#word-goal-bar')).toHaveAttribute('aria-valuenow', '50');
+    await expect(page.locator('#word-goal-status')).toContainText('5 word remaining');
+    await page.locator('#character-limit').fill('10');
+    await expect(page.locator('#character-limit-status')).toContainText('over the limit');
+  });
+
+  test('imports a text file locally and updates its counts', async ({ page }) => {
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#text-file').setInputFiles({
+      name: 'draft.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('File import works. Second line.')
+    });
+    await expect(page.locator('#word-count')).toHaveText('5');
+    await expect(page.locator('#wc-feedback')).toContainText('Imported draft.txt');
+  });
+
+  test('copies statistics and downloads a CSV report', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__copiedText = '';
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async text => { window.__copiedText = text; } }
+      });
+    });
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#text-input').fill('alpha beta gamma');
+    await page.locator('#copy-stats-btn').click();
+    await expect.poll(() => page.evaluate(() => window.__copiedText)).toContain('Words: 3');
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download-stats-btn').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('word-count-report.csv');
+  });
+
+  test('clears text, counters and target progress', async ({ page }) => {
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#text-input').fill('one two three');
+    await page.locator('#word-goal').fill('10');
+    await page.locator('#clear-btn').click();
+    await expect(page.locator('#text-input')).toHaveValue('');
+    await expect(page.locator('#word-count')).toHaveText('0');
+    await expect(page.locator('#word-goal-bar')).toHaveAttribute('aria-valuenow', '0');
+    await expect(page.locator('#top-words')).toContainText('Your most frequent words');
+  });
+});
+
 // ============================================================
 // CASE CONVERTER TESTS
 // ============================================================
