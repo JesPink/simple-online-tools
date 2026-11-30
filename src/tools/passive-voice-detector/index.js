@@ -235,7 +235,7 @@ export async function init() {
       `;
     };
 
-    const summary = `<p class="suggestions-summary" role="status">${allConstructions.length} ${constructionLabel} · ${actionableCount} ${rewriteLabel} available · ${reviewCount} ${reviewLabel} manual review.</p>`;
+    const summary = `<div class="suggestions-summary" role="status"><p>${allConstructions.length} ${constructionLabel} · ${actionableCount} ${rewriteLabel} available · ${reviewCount} ${reviewLabel} manual review.</p>${actionableCount > 1 ? `<button type="button" class="btn btn-secondary apply-all-safe-rewrites-btn">Apply all ${actionableCount} safe rewrites</button>` : ''}</div>`;
     const groupsHtml = groups.map(group => `
       <article class="suggestion-item sentence-review-group">
         <div class="sentence-review-heading">
@@ -320,6 +320,39 @@ export async function init() {
     target.focus({ preventScroll: true });
     clearTimeout(highlightTimer);
     highlightTimer = setTimeout(() => target.classList.remove('sentence-targeted'), 1600);
+  });
+
+  // Apply independent safe rewrites from the end of the text backwards so
+  // earlier source offsets remain valid. Overlapping or stale ranges are skipped.
+  suggestionsList.addEventListener('click', (event) => {
+    const button = event.target.closest('.apply-all-safe-rewrites-btn');
+    if (!button) return;
+    const currentText = textInput.value;
+    const rewrites = Array.from(suggestionsList.querySelectorAll('.apply-rewrite-btn'))
+      .map(item => ({
+        start: Number(item.getAttribute('data-start')),
+        original: item.getAttribute('data-original'),
+        rewrite: item.getAttribute('data-rewrite')
+      }))
+      .filter(item => Number.isInteger(item.start) && item.start >= 0 && item.original && item.rewrite)
+      .sort((a, b) => b.start - a.start);
+
+    let updatedText = currentText;
+    let previousStart = Infinity;
+    let appliedCount = 0;
+    for (const item of rewrites) {
+      const end = item.start + item.original.length;
+      if (end > previousStart || currentText.slice(item.start, end) !== item.original) continue;
+      updatedText = updatedText.slice(0, item.start) + item.rewrite.replace(/[.!?]$/, '') + updatedText.slice(end);
+      previousStart = item.start;
+      appliedCount++;
+    }
+    if (!appliedCount) return;
+    previousTextBeforeRewrite = currentText;
+    textInput.value = updatedText;
+    undoRewriteBtn.style.display = 'inline-flex';
+    analyzeText();
+    textInput.focus();
   });
 
   // Apply only the exact rewrite shown to the user, then re-run the analysis.
