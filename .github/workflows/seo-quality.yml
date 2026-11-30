@@ -1,6 +1,7 @@
 name: SEO and tool regression checks
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main, product/passive-voice-v2]
   push:
@@ -32,7 +33,7 @@ jobs:
       - name: Build and validate generated SEO output
         run: npm run build
 
-      - name: Run passive voice engine benchmark
+      - name: Run engine unit tests and passive voice benchmark
         run: npm run test:engine
 
       - name: Install Chromium
@@ -50,3 +51,6 @@ jobs:
 
       - name: Run text and JSON converter mobile regression tests
         run: npx playwright test --project="Mobile Chrome" tests/text-json-converters.spec.js
+
+      - name: Run Word Counter mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/tools.spec.js --grep="Word Counter"
