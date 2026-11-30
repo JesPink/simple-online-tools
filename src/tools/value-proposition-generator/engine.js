@@ -8,19 +8,19 @@ const FORMULAS = {
       `A practical option for ${audience}: ${product} brings ${feature} to the challenge of ${problem}.`
   ],
   usp: [
-    ({ audience, product, feature, differentiator, alternative }) =>
+    ({ audience, problem, product, feature, differentiator, alternative }) =>
       alternative && differentiator
         ? `Compared with ${alternative}, ${product} is designed for ${audience} with ${differentiator}.`
         : differentiator
           ? `${product} gives ${audience} a distinct approach through ${differentiator}.`
           : `${product} is designed for ${audience} who need ${feature} to address ${problem}.`,
-    ({ audience, product, feature, differentiator, alternative }) =>
+    ({ audience, problem, product, feature, differentiator, alternative, competitorStrength }) =>
       alternative && differentiator
         ? competitorStrength
           ? `Compared with ${alternative}, which ${competitorStrength}, ${product} offers ${differentiator} for ${audience}.`
           : `For ${audience} choosing between ${alternative} and other options, ${product} offers ${differentiator}.`
         : `${audience} can use ${product} for ${feature}, focused on ${problem}.`,
-    ({ audience, product, feature, differentiator }) =>
+    ({ audience, problem, product, feature, differentiator }) =>
       differentiator
         ? `The difference for ${audience}: ${product} combines ${feature} with ${differentiator}.`
         : `${product}: ${feature} for ${audience} working through ${problem}.`
