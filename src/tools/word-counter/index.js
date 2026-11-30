@@ -219,7 +219,8 @@ export async function init() {
   }
 
   function updateTargets() {
-    updateTargets();
+    updateTarget(wordGoalInput, document.getElementById("word-goal-fill"), document.getElementById("word-goal-bar"), document.getElementById("word-goal-status"), currentStats.words, "word");
+    updateTarget(characterLimitInput, document.getElementById("character-limit-fill"), document.getElementById("character-limit-bar"), document.getElementById("character-limit-status"), currentStats.characters, "character");
   }
 
   function renderFrequency(items) {
@@ -256,8 +257,7 @@ export async function init() {
     document.getElementById("speaking-time").textContent = formatDuration(currentStats.speakingSeconds);
     document.getElementById("live-word-count").textContent = number(currentStats.words);
     document.getElementById("live-char-count").textContent = number(currentStats.characters);
-    updateTarget(wordGoalInput, document.getElementById("word-goal-fill"), document.getElementById("word-goal-bar"), document.getElementById("word-goal-status"), currentStats.words, "word");
-    updateTarget(characterLimitInput, document.getElementById("character-limit-fill"), document.getElementById("character-limit-bar"), document.getElementById("character-limit-status"), currentStats.characters, "character");
+    updateTargets();
     renderFrequency(currentStats.topWords);
     analysisStatus.textContent = text.trim() ? "Updated just now" : "Ready to count";
     if (text.trim()) window.simpleOnlineToolAnalytics?.trackComplete("analyze");
