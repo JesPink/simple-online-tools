@@ -705,7 +705,7 @@ function generateExtendedActiveRewrite(sentence) {
   if (modalPerfectMatch) {
     const base = baseVerbs[participle];
     if (!base) return null;
-    return `${capitalize(lowerAgent)} ${auxiliary}${modifiersText ? ' ' + modifiersText : ''} have ${base} ${lowerFirst(object)}${punctuation}`;
+    return `${capitalize(lowerAgent)} ${auxiliary}${modifiersText ? ' ' + modifiersText : ''} have ${participle} ${lowerFirst(object)}${punctuation}`;
   }
 
   if (modalMatch) {
