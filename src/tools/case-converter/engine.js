@@ -42,7 +42,7 @@ function sentenceCase(text) {
 
 function titleCase(text) {
   return text.toLocaleLowerCase("en-US").replace(
-    /(^|[^\p{L}\p{N}])([\p{L}])/gu,
+    /(^|[^\p{L}\p{N}'’])([\p{L}])/gu,
     (_, prefix, letter) => prefix + letter.toLocaleUpperCase("en-US")
   );
 }
