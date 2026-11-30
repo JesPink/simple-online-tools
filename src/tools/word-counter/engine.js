@@ -83,8 +83,8 @@ export function analyzeText(text) {
     uniqueWords: normalizedWords.size,
     lines: nonEmptyLines,
     averageWordsPerSentence: sentences ? words.length / sentences : 0,
-    longestSentence: sentenceLengths.length ? Math.max(...sentenceLengths) : 0,
-    shortestSentence: sentenceLengths.length ? Math.min(...sentenceLengths) : 0,
+    longestSentence: sentenceLengths.reduce((max, length) => Math.max(max, length), 0),
+    shortestSentence: sentenceLengths.length ? sentenceLengths.reduce((min, length) => Math.min(min, length), Infinity) : 0,
     readingSeconds: words.length ? Math.ceil(words.length / 238 * 60) : 0,
     speakingSeconds: words.length ? Math.ceil(words.length / 130 * 60) : 0,
     topWords: getWordFrequencies(value, 10)
