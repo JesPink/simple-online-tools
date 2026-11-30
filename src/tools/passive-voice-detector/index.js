@@ -345,7 +345,7 @@ export async function init() {
     for (const item of rewrites) {
       const end = item.start + item.original.length;
       if (end > previousStart || currentText.slice(item.start, end) !== item.original) continue;
-      updatedText = updatedText.slice(0, item.start) + item.rewrite.replace(/[.!?]$/, '') + updatedText.slice(end);
+      updatedText = updatedText.slice(0, item.start) + item.rewrite + updatedText.slice(end);
       previousStart = item.start;
       appliedCount++;
     }
