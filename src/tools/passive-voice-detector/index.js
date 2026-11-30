@@ -166,7 +166,7 @@ export async function init() {
       if (result.isPassive) {
         const confidenceClass = result.confidence >= 0.7 ? 'high-confidence' : 
                                 result.confidence >= 0.5 ? 'medium-confidence' : 'low-confidence';
-        highlightedHtml += `<span class="passive-sentence ${confidenceClass}" data-index="${index}" tabindex="-1" data-confidence="${(result.confidence * 100).toFixed(0)}%" title="Possible passive-voice pattern (${(result.confidence * 100).toFixed(0)} heuristic score): ${escapeHtml(result.pattern || result.passiveMatch)}">${escapeHtml(result.sentence)}${escapeHtml(result.punctuation)}</span> `;
+        highlightedHtml += `<span class="passive-sentence ${confidenceClass}" data-index="${index}" tabindex="-1" data-pattern-strength="${(result.confidence * 100).toFixed(0)}/100" title="Heuristic pattern-strength score, not a probability (${(result.confidence * 100).toFixed(0)}/100): ${escapeHtml(result.pattern || result.passiveMatch)}">${escapeHtml(result.sentence)}${escapeHtml(result.punctuation)}</span> `;
       } else {
         highlightedHtml += `<span class="active-sentence">${escapeHtml(result.sentence)}${escapeHtml(result.punctuation)}</span> `;
       }
@@ -203,8 +203,8 @@ export async function init() {
     const reviewLabel = reviewCount === 1 ? 'detection needs' : 'detections need';
 
     const renderConfidence = result => {
-      const label = result.confidence >= 0.7 ? 'Strong pattern match' :
-        result.confidence >= 0.5 ? 'Possible pattern match' : 'Weak pattern match — review carefully';
+      const label = result.confidence >= 0.7 ? 'Common passive pattern' :
+        result.confidence >= 0.5 ? 'Possible passive pattern' : 'Ambiguous pattern — review carefully';
       const className = result.confidence >= 0.7 ? 'high-confidence' :
         result.confidence >= 0.5 ? 'medium-confidence' : 'low-confidence';
       return { label, className };
