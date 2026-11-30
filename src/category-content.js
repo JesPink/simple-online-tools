@@ -1,7 +1,7 @@
 const CATEGORY_CONTENT = {
   'text-and-writing': {
     seoTitle: 'Free Text & Writing Tools for Clearer, Cleaner Text',
-    lastModified: '2026-11-28',
+    lastModified: '2026-11-30',
     metaDescription: 'Count words, change text case, extract email addresses, and review passive voice with free browser-based text tools.',
     heading: 'Text & Writing Tools',
     decisionHeading: "Choose a tool for your writing task",
