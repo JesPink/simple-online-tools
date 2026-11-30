@@ -1,7 +1,7 @@
 import { analyzeText, formatDuration } from "./engine.js";
 
 export function render() {
-  return \`
+  return `
     <div class="word-counter-tool">
       <div class="tool-container">
         <div class="tool-interface">
@@ -151,7 +151,7 @@ export function render() {
         <p>Use the <a href="/tools/case-converter/">Case Converter</a> to change text capitalization and developer naming formats, or the <a href="/tools/passive-voice-detector/">Passive Voice Detector</a> to review possible passive constructions in your writing.</p>
       </div>
     </div>
-  \`;
+  `;
 }
 
 export async function init() {
