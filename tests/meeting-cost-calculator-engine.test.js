@@ -122,6 +122,9 @@ test('exports CSV with quoted cells and spreadsheet-formula injection protection
   assert.match(csv, /"'=HYPERLINK/);
   assert.match(csv, /Alex, ""A""/);
   assert.match(csv, /ROI \(%\)/);
+  assert.match(csv, /Preparation minutes per person/);
+  assert.match(csv, /Follow-up minutes per person/);
+  assert.match(csv, /Overhead \\(%\\)/);
 });
 
 test('handles unavailable default browser storage without throwing', () => {
