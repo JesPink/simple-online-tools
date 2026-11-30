@@ -91,6 +91,7 @@ export function render() {
           <li><strong>Be passive:</strong> “The proposal was reviewed by the team.” Possible active version: “The team reviewed the proposal.”</li>
           <li><strong>Modal passive:</strong> “The report must be approved by the director.” Possible active version: “The director must approve the report.”</li>
           <li><strong>Perfect passive:</strong> “The files have been organized by the assistant.” Possible active version: “The assistant has organized the files.”</li>
+          <li><strong>Modal-perfect passive:</strong> “The work will have been completed by the engineers.” Possible active version: “The engineers will have completed the work.”</li>
           <li><strong>Get passive:</strong> “The shipment got delayed by the carrier.” Possible active version: “The carrier delayed the shipment.”</li>
           <li><strong>Adjective, not necessarily passive:</strong> “The applicant was interested in the role.” Here, “interested” describes the applicant; it does not say that someone interested the applicant.</li>
         </ul>
@@ -115,7 +116,7 @@ export function render() {
         <h3>Can I use it to check passive voice in Word or Google Docs?</h3>
         <p>Yes. Copy text from Word or Google Docs into the checker, analyze it, and review the results. The tool does not directly integrate with or modify either application.</p>
         <h3>Can it rewrite passive voice into active voice?</h3>
-        <p>Yes. It offers supported rewrites for selected simple present and past, modal, and perfect passive constructions when an explicit “by” agent and a known verb form make the conversion safe. Other patterns remain review-only rather than guessing the actor or verb. Review every suggested sentence to confirm that it preserves your intended meaning.</p>
+        <p>Yes. It offers supported rewrites for selected simple present and past, modal, perfect, and modal-perfect passive constructions when an explicit “by” agent and a known verb form make the conversion safe. Other patterns remain review-only rather than guessing the actor or verb. Review every suggested sentence to confirm that it preserves your intended meaning.</p>
         <h3>Can I apply multiple passive-voice rewrites at once?</h3>
         <p>Yes. When more than one independent safe rewrite is available, select the batch action to apply them together. The original text is kept for a single undo action.</p>
         <h3>Should I remove every passive sentence?</h3>
