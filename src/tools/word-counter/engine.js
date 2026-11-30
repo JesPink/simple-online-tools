@@ -54,7 +54,7 @@ export function countParagraphs(text) {
 function getWordFrequenciesFromWords(words, limit = 10) {
   const counts = new Map();
   for (const word of words) {
-    const normalized = word.toLocaleLowerCase().normalize("NFC");
+    const normalized = word.toLowerCase().normalize("NFC");
     if (ENGLISH_STOP_WORDS.has(normalized)) continue;
     counts.set(normalized, (counts.get(normalized) || 0) + 1);
   }
@@ -76,7 +76,7 @@ export function analyzeText(text) {
   const nonEmptyLines = value.split(/\r\n|\r|\n/u).filter(line => line.trim()).length;
   const characters = countCharacters(value);
   const charactersNoSpaces = countCharacters(value.replace(/\s/gu, ""));
-  const normalizedWords = new Set(words.map(word => word.toLocaleLowerCase().normalize("NFC")));
+  const normalizedWords = new Set(words.map(word => word.toLowerCase().normalize("NFC")));
   const sentenceLengths = sentenceSegments
     .map(part => getWords(part).length)
     .filter(length => length > 0);
