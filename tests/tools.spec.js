@@ -889,8 +889,10 @@ test.describe('SEO content accuracy', () => {
 
     const content = page.locator('#tool-container .seo-content');
     await expect(content).toContainText('Combined hourly rate');
-    await expect(content).toContainText('elapsed time in hours');
-    await expect(content).toContainText('Not measured: Meeting quality, business value');
+    await expect(content).toContainText('meeting minutes ÷ 60');
+    await expect(content).toContainText('does not measure meeting quality');
+    await expect(content).toContainText('does not verify business outcomes');
+    await expect(content).toContainText('does not automatically add employer taxes');
     await expect(content).not.toContainText('37% of their time in meetings');
     await expect(content).not.toContainText('Long-Term Meeting ROI Analysis');
   });
