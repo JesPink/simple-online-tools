@@ -194,7 +194,7 @@ export function render() {
           <p>Use this meeting cost calculator to estimate employee time costs before a meeting or watch the total increase while a meeting runs. Add individual attendees or role groups, enter hourly rates or annual salaries, and choose a currency. The live meeting cost timer tracks elapsed time, while the cost analysis shows the combined hourly rate, cost per minute, and estimated total.</p>
           <p>For a broader estimate, add preparation and follow-up time, an optional employer overhead percentage, and other meeting expenses. You can also forecast a recurring meeting's weekly, monthly-average, and annual cost, save completed meetings in your browser, and export the history as CSV.</p>
 
-          <h2>Meeting Time Cost Formula and Cost per Minute</h2>
+          <h2>Meeting Time Cost Calculator: Formula and Cost per Minute</h2>
           <p>The basic calculation multiplies the combined hourly cost of everyone attending by the meeting duration:</p>
           <p><strong>Combined hourly rate</strong> = the sum of each attendee group's hourly rate multiplied by its headcount.</p>
           <p><strong>Meeting time cost</strong> = combined hourly rate × meeting minutes ÷ 60.</p>
