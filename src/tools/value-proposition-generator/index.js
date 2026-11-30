@@ -1,3 +1,5 @@
+import { generateValuePropositionDrafts } from './engine.js';
+
 export function render() {
   return `
     <div class="value-proposition-generator-tool">
@@ -24,17 +26,50 @@ export function render() {
                 <input type="text" id="key-feature" placeholder="e.g., shared booking page, automated lead tracking" />
               </div>
               <div class="form-group">
-                <label for="key-benefit">Main Benefit <span class="help-text">(Optional: what customers can gain)</span></label>
-                <input type="text" id="key-benefit" placeholder="e.g., reduce manual steps, organize project feedback" />
-                <div class="example-text">Only enter measurable outcomes you can substantiate.</div>
+                <label for="key-benefit">Main Benefit <span class="help-text">(Optional: customer outcome)</span></label>
+                <input type="text" id="key-benefit" placeholder="e.g., fewer scheduling messages, clearer stock visibility" />
+                <div class="example-text">Use an outcome you can support with customer or product evidence.</div>
+              </div>
+              <div class="section-title">Differentiation &amp; Evidence <span class="help-text">(Optional, for stronger USP drafts)</span></div>
+              <div class="form-group">
+                <label for="alternative-input">Main alternative or competitor</label>
+                <input type="text" id="alternative-input" placeholder="e.g., spreadsheets, generic booking tools, manual process" />
+                <div class="example-text">Name what customers currently use instead. This is your input, not an automatic competitor lookup.</div>
               </div>
               <div class="form-group">
-                <label for="message-focus">Message focus</label>
+                <label for="competitor-strength-input">What does that alternative do well?</label>
+                <input type="text" id="competitor-strength-input" placeholder="e.g., familiar workflow, low setup effort" />
+              </div>
+              <div class="form-group">
+                <label for="differentiator-input">Your meaningful difference</label>
+                <input type="text" id="differentiator-input" placeholder="e.g., booking rules tailored to each service" />
+                <div class="example-text">Describe a real difference that matters to the customer—not just “better” or “easier”.</div>
+              </div>
+              <div class="form-group">
+                <label for="proof-input">Evidence or proof point</label>
+                <input type="text" id="proof-input" placeholder="e.g., a case study, measured result, customer quote, certification" />
+                <div class="example-text">Only include evidence you can verify and are allowed to publish.</div>
+              </div>
+              <div class="form-group">
+                <label for="output-format">Output format</label>
+                <select id="output-format" class="form-control">
+                  <option value="all">Explore all formats</option>
+                  <option value="proposition">Value proposition statement</option>
+                  <option value="usp">USP / differentiation statement</option>
+                  <option value="headline">Website headline</option>
+                  <option value="elevator">Elevator pitch</option>
+                  <option value="beforeAfter">Before-and-after message</option>
+                  <option value="proofLed">Proof-led message (requires evidence)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="message-focus">Message angle</label>
                 <select id="message-focus" class="form-control">
                   <option value="all">Explore all angles</option>
                   <option value="problem">Problem-focused</option>
                   <option value="feature">Feature-focused</option>
                   <option value="benefit">Benefit-focused</option>
+                  <option value="differentiation">Differentiation-focused</option>
                 </select>
               </div>
               <div class="form-group">
@@ -46,8 +81,8 @@ export function render() {
                 </select>
               </div>
               <div class="form-actions">
-                <button class="btn btn-primary" id="generate-btn">Generate Value Propositions</button>
-                <button class="btn btn-secondary" id="refine-btn" disabled>Get More Variations</button>
+                <button class="btn btn-primary" id="generate-btn" disabled>Generate Drafts</button>
+                <button class="btn btn-secondary" id="refine-btn" disabled>Explore More Variations</button>
               </div>
             </div>
           </div>
@@ -61,7 +96,9 @@ export function render() {
               <div class="results-actions" id="results-actions" style="display: none;">
                 <button class="btn btn-secondary" id="select-all-btn">Select All Text</button>
                 <button class="btn btn-secondary" id="copy-all-btn">Copy All</button>
+                <button class="btn btn-secondary" id="download-results-btn">Download .txt</button>
               </div>
+              <p id="generation-notes" class="generation-notes" role="status" aria-live="polite"></p>
             </div>
           </div>
         </div>
@@ -140,185 +177,173 @@ export function render() {
 }
 
 export async function init() {
-  // Neutral, input-grounded templates. Avoid unverified performance or uniqueness claims.
-  const formulas = [
-    { focus: 'problem', text: "{product} helps {audience} address {problem} through {feature}." },
-    { focus: 'problem', text: "For {audience} facing {problem}, {product} uses {feature} to support their work." },
-    { focus: 'problem', text: "With {feature}, {product} gives {audience} another way to tackle {problem}." },
-    { focus: 'problem', text: "Designed for {audience}, {product} brings {feature} to work on {problem}." },
-    { focus: 'problem', text: "Use {product} to approach {problem} with {feature} designed for {audience}." },
-    { focus: 'feature', text: "{product} gives {audience} access to {feature} for work on {problem}." },
-    { focus: 'feature', text: "Use {feature} from {product} to help manage {problem}." },
-    { focus: 'feature', text: "{product} puts {feature} to work for {audience} dealing with {problem}." },
-    { focus: 'feature', text: "For {audience}, {product} brings together {feature} and support for {problem}." },
-    { focus: 'feature', text: "{feature} gives {audience} another way to work with {product} on {problem}." },
-    { focus: 'benefit', text: "With {feature}, {product} helps {audience} work toward {benefit}." },
-    { focus: 'benefit', text: "{product} helps {audience} pursue {benefit} by using {feature}." },
-    { focus: 'benefit', text: "Work toward {benefit} with {feature} from {product}, designed for {audience}." },
-    { focus: 'benefit', text: "For {audience}, {product} combines {feature} with a focus on {benefit}." },
-    { focus: 'benefit', text: "{product} uses {feature} to help {audience} pursue {benefit}." }
-  ];
+  const byId = id => document.getElementById(id);
+  const fields = {
+    audience: byId('target-audience'),
+    problem: byId('main-problem'),
+    product: byId('product-name'),
+    feature: byId('key-feature'),
+    benefit: byId('key-benefit'),
+    alternative: byId('alternative-input'),
+    competitorStrength: byId('competitor-strength-input'),
+    differentiator: byId('differentiator-input'),
+    proof: byId('proof-input')
+  };
+  const generateBtn = byId('generate-btn');
+  const refineBtn = byId('refine-btn');
+  const resultsContainer = byId('results-container');
+  const resultsActions = byId('results-actions');
+  const generationNotes = byId('generation-notes');
+  const resultsCounter = byId('results-counter');
+  let latestDrafts = [];
+  let nextOffset = 0;
 
-  const generateBtn = document.getElementById('generate-btn');
-  const resultsContainer = document.getElementById('results-container');
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
 
-  // Form inputs
-  const targetAudienceInput = document.getElementById('target-audience');
-  const mainProblemInput = document.getElementById('main-problem');
-  const productNameInput = document.getElementById('product-name');
-  const keyFeatureInput = document.getElementById('key-feature');
-  const keyBenefitInput = document.getElementById('key-benefit');
+  const readInputs = () => Object.fromEntries(
+    Object.entries(fields).map(([key, field]) => [key, field.value.trim()])
+  );
 
-    function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>\"']/g, character => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '\"': '&quot;',
-      "'": '&#39;'
-    })[character]);
+  function checkFormValidity() {
+    generateBtn.disabled = !['audience', 'problem', 'product', 'feature']
+      .every(key => fields[key].value.trim());
   }
 
-  function generateValueProposition(formula, inputs) {
-    const safeInputs = Object.fromEntries(Object.entries(inputs).map(([key, value]) => [key, escapeHtml(value)]));
-    return formula.text.replace(/\{(audience|problem|product|feature|benefit)\}/g, (_, key) => safeInputs[key] || '');
-  }
-
-  function copyToClipboard(text, button) {
-    navigator.clipboard.writeText(text).then(() => {
+  async function copyText(text, button) {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const temporary = document.createElement('textarea');
+        temporary.value = text;
+        temporary.setAttribute('readonly', '');
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        document.body.appendChild(temporary);
+        temporary.select();
+        const copied = document.execCommand('copy');
+        temporary.remove();
+        if (!copied) throw new Error('Clipboard access is unavailable');
+      }
       window.simpleOnlineToolAnalytics?.trackAction('copy');
-      const originalText = button.textContent;
-      button.textContent = 'Copied!';
-      button.style.background = 'var(--success-color)';
-      
-      setTimeout(() => {
-        button.textContent = originalText;
-        button.style.background = '';
-      }, 2000);
-    }).catch(err => {
-      console.error('Failed to copy text: ', err);
-    });
+      if (button) {
+        const previous = button.textContent;
+        button.textContent = 'Copied!';
+        button.disabled = true;
+        window.setTimeout(() => {
+          button.textContent = previous;
+          button.disabled = false;
+        }, 1400);
+      }
+    } catch (error) {
+      generationNotes.textContent = 'Copy was blocked by the browser. Select the draft text and copy it manually.';
+    }
   }
 
-  function displayResults(propositions) {
-    if (propositions.length === 0) {
-      resultsContainer.innerHTML = '<p class="error-message">Please fill in all required fields to generate value propositions.</p>';
+  function renderDrafts(result) {
+    latestDrafts = result.drafts;
+    if (!latestDrafts.length) {
+      resultsContainer.innerHTML = '<p class="error-message">Add the four required details to generate drafts. Proof-led messages also require an evidence input.</p>';
       resultsCounter.textContent = '';
-      resultsActionsDiv.style.display = 'none';
+      resultsActions.style.display = 'none';
       refineBtn.disabled = true;
+      generationNotes.textContent = result.notes.join(' ');
       return;
     }
 
-    const resultsHtml = propositions.map((proposition, index) => `
-      <div class="result-item">
+    resultsContainer.innerHTML = latestDrafts.map((draft, index) => `
+      <article class="result-item">
         <div class="result-number">${index + 1}.</div>
-        <div class="result-text">${proposition}</div>
-        <div class="result-actions">
-          <button class="btn btn-secondary copy-btn" data-text="${proposition}">Copy</button>
+        <div class="result-content">
+          <div class="result-label">${escapeHtml(draft.label)}</div>
+          <p class="result-text">${escapeHtml(draft.text)}</p>
+          ${draft.reviewNotes.length ? `<ul class="draft-review-notes">${draft.reviewNotes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul>` : ''}
         </div>
-      </div>
+        <div class="result-actions">
+          <button type="button" class="btn btn-secondary copy-btn" data-index="${index}">Copy</button>
+        </div>
+      </article>
     `).join('');
 
-    resultsContainer.innerHTML = `
-      <div class="results-grid">
-        ${resultsHtml}
-      </div>
-    `;
-
-    // Update counter and show action buttons
-    resultsCounter.textContent = `(${propositions.length} variations)`;
-    resultsActionsDiv.style.display = 'flex';
+    resultsCounter.textContent = `(${latestDrafts.length} drafts)`;
+    resultsActions.style.display = 'flex';
     refineBtn.disabled = false;
+    generationNotes.textContent = result.notes.join(' ');
     window.simpleOnlineToolAnalytics?.trackComplete('generate');
+  }
 
-    // Add event listeners to copy buttons
-    const copyButtons = resultsContainer.querySelectorAll('.copy-btn');
-    copyButtons.forEach(button => {
-      button.addEventListener('click', (e) => {
-        const text = e.target.getAttribute('data-text');
-        copyToClipboard(text, e.target);
-      });
+  function runGeneration(offset = 0) {
+    const result = generateValuePropositionDrafts(readInputs(), {
+      format: byId('output-format').value,
+      focus: byId('message-focus').value,
+      count: Number(byId('variation-count').value),
+      offset
     });
+    renderDrafts(result);
+    nextOffset = offset + result.drafts.length;
   }
 
-  generateBtn.addEventListener('click', () => {
-    const inputs = {
-      audience: targetAudienceInput.value.trim(),
-      problem: mainProblemInput.value.trim(),
-      product: productNameInput.value.trim(),
-      feature: keyFeatureInput.value.trim(),
-      benefit: keyBenefitInput.value.trim()
-    };
+  generateBtn.addEventListener('click', () => runGeneration(0));
+  refineBtn.addEventListener('click', () => runGeneration(nextOffset));
 
-    // Validate inputs (benefit is optional)
-    if (!inputs.audience || !inputs.problem || !inputs.product || !inputs.feature) {
-      displayResults([]); // This will show error message
-      return;
-    }
-
-      if (!inputs.benefit) inputs.benefit = 'your intended outcome';
-
-    const focus = document.getElementById('message-focus').value;
-    const count = Number(document.getElementById('variation-count').value);
-    const eligibleFormulas = focus === 'all' ? formulas : formulas.filter(formula => formula.focus === focus);
-    const shuffled = [...eligibleFormulas].sort(() => Math.random() - 0.5);
-    const propositions = shuffled.slice(0, Math.min(count, shuffled.length))
-      .map(formula => generateValueProposition(formula, inputs));
-
-    displayResults(propositions);
-  });
-
-  // Enable generate button when required fields are filled
-  function checkFormValidity() {
-    const requiredFields = [targetAudienceInput, mainProblemInput, productNameInput, keyFeatureInput];
-    const allFilled = requiredFields.every(field => field.value.trim() !== '');
-    generateBtn.disabled = !allFilled;
-  }
-
-  // Add input event listeners to all form fields
-  [targetAudienceInput, mainProblemInput, productNameInput, keyFeatureInput, keyBenefitInput].forEach(input => {
-    input.addEventListener('input', checkFormValidity);
-    
-    // Add Enter key support
-    input.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter' && !generateBtn.disabled) {
-        generateBtn.click();
+  Object.values(fields).forEach(field => {
+    field.addEventListener('input', () => {
+      nextOffset = 0;
+      refineBtn.disabled = true;
+      checkFormValidity();
+    });
+    field.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !generateBtn.disabled) {
+        event.preventDefault();
+        runGeneration(0);
       }
     });
   });
-
-  // Add "Get More Variations" button functionality
-  const refineBtn = document.getElementById('refine-btn');
-  refineBtn.addEventListener('click', () => {
-    // Re-run generation with different random selections
-    generateBtn.click();
+  ['output-format', 'message-focus', 'variation-count'].forEach(id => {
+    byId(id).addEventListener('change', () => {
+      nextOffset = 0;
+      refineBtn.disabled = true;
+    });
   });
 
-  // Add Select All and Copy All functionality
-  const selectAllBtn = document.getElementById('select-all-btn');
-  const copyAllBtn = document.getElementById('copy-all-btn');
-  const resultsActionsDiv = document.getElementById('results-actions');
-  const resultsCounter = document.getElementById('results-counter');
-
-  selectAllBtn.addEventListener('click', () => {
-    const resultTexts = document.querySelectorAll('.result-item .result-text');
-    if (window.getSelection) {
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      resultTexts.forEach(textEl => {
-        const range = document.createRange();
-        range.selectNodeContents(textEl);
-        selection.addRange(range);
-      });
-    }
+  resultsContainer.addEventListener('click', event => {
+    const button = event.target.closest('.copy-btn');
+    if (!button) return;
+    const draft = latestDrafts[Number(button.dataset.index)];
+    if (draft) copyText(draft.text, button);
   });
 
-  copyAllBtn.addEventListener('click', () => {
-    const resultTexts = document.querySelectorAll('.result-item .result-text');
-    const allText = Array.from(resultTexts).map(el => el.textContent).join('\n\n');
-    copyToClipboard(allText, copyAllBtn);
+  byId('copy-all-btn').addEventListener('click', event => {
+    const text = latestDrafts.map((draft, index) => `${index + 1}. ${draft.label}\n${draft.text}`).join('\n\n');
+    if (text) copyText(text, event.currentTarget);
   });
 
-  // Initial form validation check
+  byId('select-all-btn').addEventListener('click', () => {
+    const selection = window.getSelection?.();
+    if (!selection) return;
+    selection.removeAllRanges();
+    const range = document.createRange();
+    range.selectNodeContents(resultsContainer);
+    selection.addRange(range);
+  });
+
+  byId('download-results-btn').addEventListener('click', () => {
+    if (!latestDrafts.length) return;
+    const text = latestDrafts.map((draft, index) =>
+      `${index + 1}. ${draft.label}\n${draft.text}${draft.reviewNotes.length ? `\nReview: ${draft.reviewNotes.join(' ')}` : ''}`
+    ).join('\n\n');
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'value-proposition-drafts.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    window.simpleOnlineToolAnalytics?.trackAction('download');
+  });
+
   checkFormValidity();
 }
