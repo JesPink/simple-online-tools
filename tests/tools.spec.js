@@ -670,6 +670,7 @@ test.describe('Value Proposition Generator Functionality', () => {
     await page.locator('#competitor-strength-input').fill('are familiar to most clients');
     await page.locator('#differentiator-input').fill('appointment rules tailored to each service');
     await page.locator('#output-format').selectOption('usp');
+    await page.locator('#variation-count').selectOption('3');
     await page.locator('#generate-btn').click();
 
     const results = page.locator('#results-container');
@@ -694,6 +695,7 @@ test.describe('Value Proposition Generator Functionality', () => {
     await expect(page.locator('#results-container')).toContainText('meaningful, customer-relevant difference');
 
     await page.locator('#differentiator-input').fill('appointment rules tailored to each service');
+    await page.locator('#variation-count').selectOption('3');
     await page.locator('#generate-btn').click();
     await expect(page.locator('#results-container .result-item')).toHaveCount(3);
   });
@@ -732,6 +734,7 @@ test.describe('Value Proposition Generator Functionality', () => {
     await page.locator('#key-feature').fill('shared inventory updates');
     await page.locator('#proof-input').fill('a published case study based on 18 customer interviews');
     await page.locator('#output-format').selectOption('proofLed');
+    await page.locator('#variation-count').selectOption('3');
     await page.locator('#generate-btn').click();
 
     const results = page.locator('#results-container');
