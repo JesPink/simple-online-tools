@@ -40,6 +40,7 @@ export function render() {
               </div>
               <div class="form-actions">
                 <button type="button" id="copy-btn" class="btn btn-primary">Copy selected result</button>
+                <button type="button" id="download-btn" class="btn btn-secondary">Download selected .txt</button>
                 <button type="button" id="clear-btn" class="btn btn-secondary">Clear all</button>
               </div>
               <p id="case-status" class="case-status" role="status" aria-live="polite"></p>
@@ -118,6 +119,7 @@ export function init() {
   const status = document.getElementById("case-status");
   const copyButton = document.getElementById("copy-btn");
   const clearButton = document.getElementById("clear-btn");
+  const downloadButton = document.getElementById("download-btn");
   let selectedFormat = "sentence";
   let debounceTimer = null;
   let hasStarted = false;
@@ -127,7 +129,7 @@ export function init() {
       status.textContent = "Enter text before copying a result.";
       return Promise.resolve(false);
     }
-    return navigator.clipboard.writeText(value).then(() => true).catch(() => {
+    const fallback = () => {
       const helper = document.createElement("textarea");
       helper.value = value;
       helper.setAttribute("readonly", "");
@@ -138,7 +140,15 @@ export function init() {
       const copied = document.execCommand("copy");
       helper.remove();
       return copied;
-    });
+    };
+    try {
+      if (navigator.clipboard?.writeText) {
+        return navigator.clipboard.writeText(value).then(() => true).catch(fallback);
+      }
+    } catch {
+      return Promise.resolve(fallback());
+    }
+    return Promise.resolve(fallback());
   }
 
   function updateSelectedOutput() {
@@ -246,6 +256,24 @@ export function init() {
     } else {
       status.textContent = "Copy was not available in this browser. Select the result and copy it manually.";
     }
+  });
+
+  downloadButton.addEventListener("click", () => {
+    if (!output.value) {
+      status.textContent = "Enter text before downloading a result.";
+      return;
+    }
+    const blob = new Blob([output.value], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "case-conversion-" + selectedFormat + ".txt";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = "Selected result downloaded.";
+    window.simpleOnlineToolAnalytics?.trackAction("download");
   });
 
   clearButton.addEventListener("click", () => {
