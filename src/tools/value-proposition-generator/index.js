@@ -30,6 +30,19 @@ export function render() {
                 <input type="text" id="key-benefit" placeholder="e.g., fewer scheduling messages, clearer stock visibility" />
                 <div class="example-text">Use an outcome you can support with customer or product evidence.</div>
               </div>
+              <div class="section-title">Customer Jobs, Pains &amp; Gains <span class="help-text">(Optional, for deeper positioning)</span></div>
+              <div class="form-group">
+                <label for="customer-job-input">What is the customer trying to accomplish?</label>
+                <input type="text" id="customer-job-input" placeholder="e.g., book client appointments without back-and-forth" />
+              </div>
+              <div class="form-group">
+                <label for="pain-reliever-input">How does your offer reduce that pain?</label>
+                <input type="text" id="pain-reliever-input" placeholder="e.g., clients choose from real-time available slots" />
+              </div>
+              <div class="form-group">
+                <label for="gain-creator-input">How does it create the desired gain?</label>
+                <input type="text" id="gain-creator-input" placeholder="e.g., automatic confirmations and reminders" />
+              </div>
               <div class="section-title">Differentiation &amp; Evidence <span class="help-text">(Optional, for stronger USP drafts)</span></div>
               <div class="form-group">
                 <label for="alternative-input">Main alternative or competitor</label>
@@ -59,6 +72,7 @@ export function render() {
                   <option value="headline">Website headline</option>
                   <option value="elevator">Elevator pitch</option>
                   <option value="beforeAfter">Before-and-after message</option>
+                  <option value="canvas">Customer jobs, pains &amp; gains summary</option>
                   <option value="proofLed">Proof-led message (requires evidence)</option>
                 </select>
               </div>
@@ -184,6 +198,9 @@ export async function init() {
     product: byId('product-name'),
     feature: byId('key-feature'),
     benefit: byId('key-benefit'),
+    customerJob: byId('customer-job-input'),
+    painReliever: byId('pain-reliever-input'),
+    gainCreator: byId('gain-creator-input'),
     alternative: byId('alternative-input'),
     competitorStrength: byId('competitor-strength-input'),
     differentiator: byId('differentiator-input'),
