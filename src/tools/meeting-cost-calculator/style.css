@@ -213,3 +213,166 @@
     font-size: var(--font-size-lg);
   }
 }
+
+/* Expanded meeting planning, history, and ROI interface */
+.meeting-cost-calculator-tool [hidden] {
+  display: none !important;
+}
+
+.meeting-cost-calculator-tool .optional-label,
+.meeting-cost-calculator-tool .section-help,
+.meeting-cost-calculator-tool .timer-caption,
+.meeting-cost-calculator-tool .participant-rate {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.meeting-cost-calculator-tool .section-help {
+  margin: 0 0 var(--space-4);
+  line-height: var(--line-height-relaxed);
+}
+
+.meeting-cost-calculator-tool .meeting-input-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+
+.meeting-cost-calculator-tool .meeting-input-grid .form-group {
+  min-width: 0;
+}
+
+.meeting-cost-calculator-tool .participant-section {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-color);
+}
+
+.meeting-cost-calculator-tool .timer-caption {
+  margin-top: var(--space-2);
+}
+
+.meeting-cost-calculator-tool .meeting-timer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.meeting-cost-calculator-tool .meeting-status {
+  min-height: 1.4em;
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.meeting-cost-calculator-tool .cost-detail-panel,
+.meeting-cost-calculator-tool .recurring-panel,
+.meeting-cost-calculator-tool .roi-panel,
+.meeting-cost-calculator-tool .meeting-history-section {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+}
+
+.meeting-cost-calculator-tool .cost-detail-panel h3,
+.meeting-cost-calculator-tool .recurring-panel h3,
+.meeting-cost-calculator-tool .roi-panel h3 {
+  margin: 0 0 var(--space-3);
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+}
+
+.meeting-cost-calculator-tool .projection-item.total {
+  border-color: var(--primary-color);
+  font-weight: var(--font-weight-semibold);
+}
+
+.meeting-cost-calculator-tool .roi-panel p,
+.meeting-cost-calculator-tool .recurring-panel p {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+}
+
+.meeting-cost-calculator-tool .roi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-3);
+}
+
+.meeting-cost-calculator-tool .roi-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.meeting-cost-calculator-tool .roi-grid span {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.meeting-cost-calculator-tool .roi-grid strong {
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+}
+
+.meeting-cost-calculator-tool .meeting-summary-actions,
+.meeting-cost-calculator-tool .history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.meeting-cost-calculator-tool .meeting-history-item {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.meeting-cost-calculator-tool .meeting-history-item:last-child {
+  border-bottom: 0;
+}
+
+.meeting-cost-calculator-tool .meeting-history-heading,
+.meeting-cost-calculator-tool .meeting-history-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.meeting-cost-calculator-tool .meeting-history-heading strong {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.meeting-cost-calculator-tool .meeting-history-heading span,
+.meeting-cost-calculator-tool .meeting-history-details {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.meeting-cost-calculator-tool .meeting-history-details {
+  margin-top: var(--space-1);
+}
+
+@media (max-width: 600px) {
+  .meeting-cost-calculator-tool .meeting-input-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .meeting-cost-calculator-tool .meeting-timer-actions > button,
+  .meeting-cost-calculator-tool .history-actions > button,
+  .meeting-cost-calculator-tool .meeting-summary-actions > button {
+    flex: 1 1 100%;
+  }
+
+  .meeting-cost-calculator-tool .meeting-history-heading,
+  .meeting-cost-calculator-tool .meeting-history-details {
+    flex-direction: column;
+  }
+}
