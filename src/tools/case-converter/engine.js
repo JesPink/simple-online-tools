@@ -15,35 +15,34 @@ const FORMAT_LABELS = {
 
 function upperFirst(word) {
   const chars = Array.from(word);
-  if (!chars.length) return "";
-  return chars[0].toLocaleUpperCase("en-US") + chars.slice(1).join("");
+  return chars.length ? chars[0].toLocaleUpperCase("en-US") + chars.slice(1).join("") : "";
 }
 
 export function splitIdentifierWords(value) {
   const text = String(value ?? "").normalize("NFC")
-    .replace(/([\\p{Ll}\\p{N}])([\\p{Lu}])/gu, "$1 $2")
-    .replace(/([\\p{Lu}])([\\p{Lu}][\\p{Ll}])/gu, "$1 $2");
-  return text.match(/[\\p{L}\\p{N}]+/gu) || [];
+    .replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu, "$1 $2")
+    .replace(/([\p{Lu}])([\p{Lu}][\p{Ll}])/gu, "$1 $2");
+  return text.match(/[\p{L}\p{N}]+/gu) || [];
 }
 
 function mapLines(text, transform) {
-  return String(text ?? "").split(/(\\r\\n|\\n|\\r)/).map((part, index) =>
+  return String(text ?? "").split(/(\r\n|\n|\r)/).map((part, index) =>
     index % 2 ? part : transform(part)
   ).join("");
 }
 
 function sentenceCase(text) {
   return text.toLocaleLowerCase("en-US").replace(
-    /(^|[.!?](?:["'”’)]*)\\s+)(\\p{L})/gu,
+    /(^|[.!?](?:["'”’)]*)\s+)(\p{L})/gu,
     (_, prefix, letter) => prefix + letter.toLocaleUpperCase("en-US")
-  ).replace(/^(\\s*)(\\p{L})/u, (_, space, letter) =>
+  ).replace(/^(\s*)(\p{L})/u, (_, space, letter) =>
     space + letter.toLocaleUpperCase("en-US")
   );
 }
 
 function titleCase(text) {
   return text.toLocaleLowerCase("en-US").replace(
-    /(^|[^\\p{L}\\p{N}])([\\p{L}])/gu,
+    /(^|[^\p{L}\p{N}])([\p{L}])/gu,
     (_, prefix, letter) => prefix + letter.toLocaleUpperCase("en-US")
   );
 }
@@ -72,8 +71,7 @@ export function convertCase(text, format) {
     case "title": return mapLines(value, titleCase);
     case "inverted": return Array.from(value, char => {
       const upper = char.toLocaleUpperCase("en-US");
-      const lower = char.toLocaleLowerCase("en-US");
-      return char === upper ? lower : upper;
+      return char === upper ? char.toLocaleLowerCase("en-US") : upper;
     }).join("");
     case "camel":
     case "pascal":
@@ -89,9 +87,7 @@ export function convertCase(text, format) {
 
 export function convertAllCases(text) {
   return Object.entries(FORMAT_LABELS).map(([id, label]) => ({
-    id,
-    label,
-    value: convertCase(text, id)
+    id, label, value: convertCase(text, id)
   }));
 }
 
