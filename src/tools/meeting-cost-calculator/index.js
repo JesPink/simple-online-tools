@@ -8,7 +8,7 @@ import {
 } from './engine.js';
 
 export function render() {
-  return \`
+  return `
     <div class="meeting-cost-calculator-tool">
       <div class="tool-container">
         <div class="tool-interface">
@@ -253,7 +253,7 @@ export function render() {
         </div>
       </div>
     </div>
-  \`;
+  `;
 }
 
 export async function init() {
@@ -379,34 +379,34 @@ export async function init() {
     }
 
     participantsSection.hidden = false;
-    participantsList.innerHTML = participants.map(person => \`
+    participantsList.innerHTML = participants.map(person => `
       <div class="participant-item">
         <div class="participant-info">
-          <span class="participant-name">\${escapeHtml(person.name)}</span>
-          <span class="participant-rate">\${person.count} \${person.count === 1 ? 'person' : 'people'} · \${formatCurrency(person.hourlyRate)}/hour per person</span>
-          \${person.rateBasis === 'annual' ? '<span class="participant-rate">Converted from annual salary</span>' : ''}
+          <span class="participant-name">${escapeHtml(person.name)}</span>
+          <span class="participant-rate">${person.count} ${person.count === 1 ? 'person' : 'people'} · ${formatCurrency(person.hourlyRate)}/hour per person</span>
+          ${person.rateBasis === 'annual' ? '<span class="participant-rate">Converted from annual salary</span>' : ''}
         </div>
-        <button class="btn btn-secondary remove-btn" type="button" data-id="\${person.id}" \${locked ? 'disabled' : ''} aria-label="Remove \${escapeHtml(person.name)}">Remove</button>
+        <button class="btn btn-secondary remove-btn" type="button" data-id="${person.id}" ${locked ? 'disabled' : ''} aria-label="Remove ${escapeHtml(person.name)}">Remove</button>
       </div>
-    \`).join('');
+    `).join('');
   }
 
   function renderHistory() {
     if (history.length === 0) {
       historyContainer.innerHTML = '<p class="placeholder-text">Finished meetings you save will appear here.</p>';
     } else {
-      historyContainer.innerHTML = history.map(item => \`
+      historyContainer.innerHTML = history.map(item => `
         <article class="meeting-history-item">
           <div class="meeting-history-heading">
-            <strong>\${escapeHtml(item.title || 'Untitled meeting')}</strong>
-            <span>\${escapeHtml(new Date(item.savedAt).toLocaleString())}</span>
+            <strong>${escapeHtml(item.title || 'Untitled meeting')}</strong>
+            <span>${escapeHtml(new Date(item.savedAt).toLocaleString())}</span>
           </div>
           <div class="meeting-history-details">
-            <span>\${formatTime(Number(item.durationMinutes || 0) * 60000)}</span>
-            <span>\${escapeHtml(item.currency || 'USD')} \${formatCurrency(Number(item.totalCost || 0))}</span>
+            <span>${formatTime(Number(item.durationMinutes || 0) * 60000)}</span>
+            <span>${escapeHtml(item.currency || 'USD')} ${formatCurrency(Number(item.totalCost || 0))}</span>
           </div>
         </article>
-      \`).join('');
+      `).join('');
     }
     exportHistoryBtn.disabled = history.length === 0;
     clearHistoryBtn.disabled = history.length === 0;
@@ -446,71 +446,71 @@ export async function init() {
 
     const projections = [15, 30, 60, 90, 120].map(minutes => {
       const projection = calculateForDuration(minutes);
-      return \`<div class="projection-item"><span>\${minutes} min</span><strong>\${formatCurrency(projection.totalCost)}</strong></div>\`;
+      return `<div class="projection-item"><span>${minutes} min</span><strong>${formatCurrency(projection.totalCost)}</strong></div>`;
     }).join('');
 
     const roiHtml = roi
-      ? \`
+      ? `
         <div class="roi-panel">
           <h3>Estimated Meeting ROI</h3>
           <div class="roi-grid">
-            <div><span>Value entered</span><strong>\${formatCurrency(roi.estimatedValue)}</strong></div>
-            <div><span>Net value</span><strong>\${formatCurrency(roi.netValue)}</strong></div>
-            <div><span>Estimated ROI</span><strong>\${roi.roiPercent.toFixed(1)}%</strong></div>
+            <div><span>Value entered</span><strong>${formatCurrency(roi.estimatedValue)}</strong></div>
+            <div><span>Net value</span><strong>${formatCurrency(roi.netValue)}</strong></div>
+            <div><span>Estimated ROI</span><strong>${roi.roiPercent.toFixed(1)}%</strong></div>
           </div>
           <p>Based only on the value and cost assumptions entered. This is not a verified business outcome.</p>
-        </div>\`
-      : \`
+        </div>`
+      : `
         <div class="roi-panel">
           <h3>Estimated Meeting ROI</h3>
-          <p>Enter an estimated meeting value to compare it with the \${isLiveEstimate ? 'current' : 'planned'} cost. ROI is not calculated when total cost is zero.</p>
-        </div>\`;
+          <p>Enter an estimated meeting value to compare it with the ${isLiveEstimate ? 'current' : 'planned'} cost. ROI is not calculated when total cost is zero.</p>
+        </div>`;
 
-    resultsContainer.innerHTML = \`
+    resultsContainer.innerHTML = `
       <div class="cost-breakdown">
         <div class="cost-stat">
           <div class="stat-label">Attendees</div>
-          <div class="stat-value">\${metrics.participantCount}</div>
+          <div class="stat-value">${metrics.participantCount}</div>
         </div>
         <div class="cost-stat">
           <div class="stat-label">Combined hourly rate</div>
-          <div class="stat-value">\${formatCurrency(metrics.combinedHourlyRate)}</div>
+          <div class="stat-value">${formatCurrency(metrics.combinedHourlyRate)}</div>
         </div>
         <div class="cost-stat">
           <div class="stat-label">Cost per minute</div>
-          <div class="stat-value">\${formatCurrency(metrics.costPerMinute)}</div>
+          <div class="stat-value">${formatCurrency(metrics.costPerMinute)}</div>
         </div>
         <div class="cost-stat primary">
-          <div class="stat-label">\${costLabel}</div>
-          <div class="stat-value">\${formatCurrency(metrics.totalCost)}</div>
+          <div class="stat-label">${costLabel}</div>
+          <div class="stat-value">${formatCurrency(metrics.totalCost)}</div>
         </div>
       </div>
       <div class="cost-detail-panel">
         <h3>Cost Breakdown</h3>
         <div class="projection-grid">
-          <div class="projection-item"><span>Meeting time</span><strong>\${formatCurrency(metrics.meetingTimeCost)}</strong></div>
-          <div class="projection-item"><span>Prep and follow-up</span><strong>\${formatCurrency(metrics.extraTimeCost)}</strong></div>
-          <div class="projection-item"><span>Employer overhead (\${metrics.overheadPercent}%)</span><strong>\${formatCurrency(metrics.overheadCost)}</strong></div>
-          <div class="projection-item"><span>Other expenses</span><strong>\${formatCurrency(metrics.additionalExpenses)}</strong></div>
-          <div class="projection-item total"><span>Total estimated cost</span><strong>\${formatCurrency(metrics.totalCost)}</strong></div>
+          <div class="projection-item"><span>Meeting time</span><strong>${formatCurrency(metrics.meetingTimeCost)}</strong></div>
+          <div class="projection-item"><span>Prep and follow-up</span><strong>${formatCurrency(metrics.extraTimeCost)}</strong></div>
+          <div class="projection-item"><span>Employer overhead (${metrics.overheadPercent}%)</span><strong>${formatCurrency(metrics.overheadCost)}</strong></div>
+          <div class="projection-item"><span>Other expenses</span><strong>${formatCurrency(metrics.additionalExpenses)}</strong></div>
+          <div class="projection-item total"><span>Total estimated cost</span><strong>${formatCurrency(metrics.totalCost)}</strong></div>
         </div>
       </div>
       <div class="projections">
         <h3>Duration Cost Projections</h3>
-        <div class="projection-grid">\${projections}</div>
+        <div class="projection-grid">${projections}</div>
       </div>
       <div class="recurring-panel">
         <h3>Recurring Meeting Forecast</h3>
-        <p>Based on \${plannedDuration} minutes per meeting, \${recurring.occurrencesPerWeek} meetings per week, and \${recurring.weeksPerYear} weeks per year.</p>
+        <p>Based on ${plannedDuration} minutes per meeting, ${recurring.occurrencesPerWeek} meetings per week, and ${recurring.weeksPerYear} weeks per year.</p>
         <div class="projection-grid">
-          <div class="projection-item"><span>Per meeting</span><strong>\${formatCurrency(recurring.perMeetingCost)}</strong></div>
-          <div class="projection-item"><span>Per week</span><strong>\${formatCurrency(recurring.weeklyCost)}</strong></div>
-          <div class="projection-item"><span>Average per month</span><strong>\${formatCurrency(recurring.monthlyAverageCost)}</strong></div>
-          <div class="projection-item"><span>Per year</span><strong>\${formatCurrency(recurring.annualCost)}</strong></div>
+          <div class="projection-item"><span>Per meeting</span><strong>${formatCurrency(recurring.perMeetingCost)}</strong></div>
+          <div class="projection-item"><span>Per week</span><strong>${formatCurrency(recurring.weeklyCost)}</strong></div>
+          <div class="projection-item"><span>Average per month</span><strong>${formatCurrency(recurring.monthlyAverageCost)}</strong></div>
+          <div class="projection-item"><span>Per year</span><strong>${formatCurrency(recurring.annualCost)}</strong></div>
         </div>
       </div>
-      \${roiHtml}
-    \`;
+      ${roiHtml}
+    `;
     copySummaryBtn.disabled = false;
   }
 
