@@ -693,7 +693,10 @@ test.describe('Value Proposition Generator Functionality', () => {
     await page.locator('#generate-btn').click();
 
     const results = page.locator('#results-container');
-    await expect(results.locator('.result-item')).toHaveCount(3);
+    await expect(results.locator('.result-item')).toHaveCount(1);
+    await expect(results.locator('.value-canvas-columns')).toBeVisible();
+    await expect(results).toContainText('Customer profile');
+    await expect(results).toContainText('Value map');
     await expect(results).toContainText('book client appointments without back-and-forth');
     await expect(results).toContainText('automatic confirmations and reminders');
     await expect(results).toContainText('Validate the customer job');
