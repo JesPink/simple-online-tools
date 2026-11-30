@@ -358,7 +358,20 @@ export async function init() {
       if (/\.html?$/i.test(file.name)) {
         const parsed = new DOMParser().parseFromString(text, "text/html");
         parsed.querySelectorAll("script,style,noscript,template").forEach(node => node.remove());
-        text = parsed.body.innerText || parsed.body.textContent || "";
+        const blockTags = new Set(["ADDRESS", "ARTICLE", "ASIDE", "BLOCKQUOTE", "DIV", "DL", "DT", "DD", "FIELDSET", "FIGCAPTION", "FIGURE", "FOOTER", "FORM", "H1", "H2", "H3", "H4", "H5", "H6", "HEADER", "HR", "LI", "MAIN", "NAV", "OL", "P", "PRE", "SECTION", "TABLE", "TD", "TH", "TR", "UL"]);
+        function extractHtmlText(node) {
+          if (node.nodeType === 3) return node.nodeValue || "";
+          if (node.nodeType !== 1) return "";
+          const tag = node.tagName.toUpperCase();
+          if (["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"].includes(tag)) return "";
+          if (tag === "BR") return "\n";
+          const content = Array.from(node.childNodes).map(extractHtmlText).join("");
+          return blockTags.has(tag) ? "\n\n" + content + "\n\n" : content;
+        }
+        text = extractHtmlText(parsed.body)
+          .replace(/[ \t]+\n/gu, "\n")
+          .replace(/\n{3,}/gu, "\n\n")
+          .trim();
       } else if (/\.xml$/i.test(file.name)) {
         const parsed = new DOMParser().parseFromString(text, "application/xml");
         if (parsed.querySelector("parsererror")) throw new Error("Invalid XML");
