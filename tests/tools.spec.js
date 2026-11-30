@@ -1152,6 +1152,32 @@ test.describe('Meeting Cost Calculator expanded workflows', () => {
     expect(await page.evaluate(() => window.__participantInjected)).toBeUndefined();
   });
 
+
+
+  test('retains visible history when browser storage refuses a clear request', async ({ page }) => {
+    await page.goto('/tools/meeting-cost-calculator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#participant-name').fill('Analyst');
+    await page.locator('#hourly-rate').fill('40');
+    await page.locator('#add-participant-btn').click();
+    await page.locator('#start-timer-btn').click();
+    await page.waitForTimeout(1100);
+    await page.locator('#finish-meeting-btn').click();
+    await expect(page.locator('.meeting-history-item')).toHaveCount(1);
+
+    await page.evaluate(() => {
+      Storage.prototype.removeItem = function () {
+        throw new DOMException('Storage is unavailable', 'SecurityError');
+      };
+    });
+    page.on('dialog', dialog => dialog.accept());
+    await page.locator('#clear-history-btn').click();
+
+    await expect(page.locator('.meeting-history-item')).toHaveCount(1);
+    await expect(page.locator('#meeting-status')).toContainText('still available');
+  });
+
   test('uses currency-specific precision for zero-decimal currencies', async ({ page }) => {
     await page.goto('/tools/meeting-cost-calculator/');
     await page.waitForLoadState('networkidle');
