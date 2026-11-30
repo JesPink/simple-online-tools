@@ -35,6 +35,12 @@ else {
   const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
   const toolSlugs = new Set(registry.map(tool => tool.slug));
   for (const tool of registry) {
+    if (!tool.seo?.metaTitle || tool.seo.metaTitle.length > 60) {
+      errors.push(`Tool ${tool.slug} must have a concise SEO title of 60 characters or fewer`);
+    }
+    if (!tool.seo?.metaDescription || tool.seo.metaDescription.length < 100 || tool.seo.metaDescription.length >= 165) {
+      errors.push(`Tool ${tool.slug} must have a complete SEO meta description between 100 and 164 characters`);
+    }
     const related = tool.relatedTools || [];
     const relatedSlugs = related.map(item => typeof item === 'string' ? item : item?.slug);
     if (relatedSlugs.some(slug => !slug || !toolSlugs.has(slug))) {
