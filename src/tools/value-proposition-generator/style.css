@@ -298,3 +298,39 @@
     margin-bottom: var(--space-4);
   }
 }
+
+/* Structured positioning output and evidence review */
+.value-proposition-generator-tool .result-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.value-proposition-generator-tool .result-label {
+  color: var(--primary-color);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-2);
+}
+
+.value-proposition-generator-tool .result-text {
+  margin: 0;
+}
+
+.value-proposition-generator-tool .draft-review-notes {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-5);
+}
+
+.value-proposition-generator-tool .generation-notes {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  margin-top: var(--space-3);
+}
+
+.value-proposition-generator-tool #generation-notes:empty {
+  display: none;
+}
