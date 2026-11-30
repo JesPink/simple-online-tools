@@ -141,7 +141,7 @@ export function generateValuePropositionDrafts(rawInputs, options = {}) {
     if (focus !== "all" && !FOCUS[type].includes(focus)) continue;
     if (type === "proofLed" && !inputs.proof) continue;
     formulas.forEach((build, index) => {
-      const text = build(inputs).replace(/\\s+/g, " ").trim();
+      const text = build(inputs).replace(/\s+/g, " ").trim();
       if (text && !candidates.some(item => item.text.toLowerCase() === text.toLowerCase())) {
         candidates.push({
           id: `${type}-${index + 1}`,
