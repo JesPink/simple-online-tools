@@ -191,6 +191,20 @@ test.describe('Word Counter extended E2E', () => {
     expect(csv).toContain('"alpha","1"');
   });
 
+  test('keeps the editor, statistics and actions within a narrow mobile viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    const hasHorizontalOverflow = await page.evaluate(() =>
+      document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(hasHorizontalOverflow).toBe(false);
+    await expect(page.locator('#text-input')).toBeVisible();
+    await expect(page.locator('#word-goal')).toBeVisible();
+    await expect(page.locator('#copy-stats-btn')).toBeVisible();
+    await expect(page.locator('#download-stats-btn')).toBeVisible();
+  });
+
   test('clears text, counters and target progress', async ({ page }) => {
     await page.goto('/tools/word-counter/');
     await page.waitForLoadState('networkidle');
