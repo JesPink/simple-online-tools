@@ -42,6 +42,9 @@ jobs:
       - name: Run desktop regression tests
         run: npx playwright test --project="Desktop Chrome"
 
+      - name: Run meeting cost calculator mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/tools.spec.js --grep="Meeting Cost Calculator"
+
       - name: Run passive detector mobile regression tests
         run: npx playwright test --project="Mobile Chrome" tests/foundation.spec.js tests/tools.spec.js --grep="passive-voice-detector|Passive Voice Detector"
 
