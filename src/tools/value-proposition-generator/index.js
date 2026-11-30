@@ -269,11 +269,14 @@ export async function init() {
   function renderDrafts(result) {
     latestDrafts = result.drafts;
     if (!latestDrafts.length) {
-      resultsContainer.innerHTML = '<p class="error-message">Add the four required details to generate drafts. Proof-led messages also require an evidence input.</p>';
+      const emptyMessage = result.missing.length
+        ? 'Add the four required details to generate drafts.'
+        : (result.notes.join(' ') || 'No drafts are available for the selected format and message angle.');
+      resultsContainer.innerHTML = `<p class="error-message">${escapeHtml(emptyMessage)}</p>`;
       resultsCounter.textContent = '';
       resultsActions.style.display = 'none';
       refineBtn.disabled = true;
-      generationNotes.textContent = result.notes.join(' ');
+      generationNotes.textContent = '';
       return;
     }
 
