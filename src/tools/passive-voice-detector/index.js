@@ -62,7 +62,7 @@ export function render() {
         </div>
       
       <div class="seo-content">
-        <h2>Free Passive Voice Checker and Detector</h2>
+        <h2>Free Online Passive Voice Checker and Detector</h2>
         <p>Use this free passive voice checker to review English text for common passive-voice patterns. Paste or type your writing, select <strong>Analyze Text</strong>, and review highlighted sentences, construction counts, and explanations. For supported simple constructions with a clear actor, preview and apply an active-voice rewrite. Ambiguous cases remain review-only so the tool does not invent an actor or silently change your meaning.</p>
         <p>The summary separates sentences containing passive voice from the passive constructions detected within them. A sentence is counted once if it contains one or more passive constructions, so the sentence rate is not a measure of how much of the text is passive.</p>
         <p>The detector is a quick first-pass editing aid, not a complete grammar checker. It uses browser-based word and pattern matching, so it can miss passive constructions and flag phrases that are not passive in context. Treat each highlight as a prompt to review the sentence—not an instruction to remove every passive construction.</p>
@@ -84,6 +84,17 @@ export function render() {
           <li><strong>Passive with no named actor:</strong> “The report was revised.” The sentence does not say who revised it.</li>
         </ul>
         <p>To revise a passive sentence, identify who or what performed the action, make that actor the subject when it is known and relevant, and adjust the verb. Do not invent an actor when the original sentence intentionally leaves it unknown.</p>
+
+        <h2>Passive Voice Examples: Be, Get, Modal, and Perfect Forms</h2>
+        <p>Passive constructions can use different verb forms. These examples show how to recognize the structure and, when the actor is known, make a possible active revision:</p>
+        <ul>
+          <li><strong>Be passive:</strong> “The proposal was reviewed by the team.” Possible active version: “The team reviewed the proposal.”</li>
+          <li><strong>Modal passive:</strong> “The report must be approved by the director.” Possible active version: “The director must approve the report.”</li>
+          <li><strong>Perfect passive:</strong> “The files have been organized by the assistant.” Possible active version: “The assistant has organized the files.”</li>
+          <li><strong>Get passive:</strong> “The shipment got delayed by the carrier.” Possible active version: “The carrier delayed the shipment.”</li>
+          <li><strong>Adjective, not necessarily passive:</strong> “The applicant was interested in the role.” Here, “interested” describes the applicant; it does not say that someone interested the applicant.</li>
+        </ul>
+        <p>The examples illustrate common grammar patterns, not a guarantee that every variation will be detected or safely rewritten. This checker uses conservative pattern rules, so review each highlighted sentence in context and keep the original when an active version would change the emphasis.</p>
 
         <h2>How This Passive Voice Detector Works</h2>
         <p>The checker uses JavaScript pattern matching rather than a full syntactic or semantic grammar model. It looks for selected forms of <em>be</em> or <em>get</em> near words in an included past-participle list, plus selected modal and perfect constructions. It filters several common adjective-like words, but context can still be ambiguous.</p>
@@ -112,7 +123,7 @@ export function render() {
         <p>There is no reason to rewrite every passive sentence for SEO. Prioritize useful, accurate, easy-to-understand content. Use active voice when it improves clarity for readers.</p>
 
         <h2>Related Writing Tools</h2>
-        <p>After reviewing sentence structure, you can use the <a href="/tools/word-counter/">Word Counter</a> to check document length or the <a href="/tools/case-converter/">Case Converter</a> to change text capitalization. These tools address different editing tasks and can be used alongside a manual review.</p>
+        <p>After reviewing sentence structure, use the <a href="/tools/word-counter/">Word Counter</a> to check document length, the <a href="/tools/case-converter/">Case Converter</a> to format headings, or the <a href="/tools/meta-description-generator/">Meta Description Generator</a> to draft a search snippet for an edited article. Each tool supports a separate step in the writing workflow.</p>
       </div>
           </div>
         </div>
