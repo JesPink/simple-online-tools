@@ -162,6 +162,34 @@ test.describe('Case Converter Functionality', () => {
     await expect(page.locator('#case-results .case-result-card')).toHaveCount(0);
   });
 
+  test('should copy the selected result and individual format previews', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__copiedText = '';
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async text => { window.__copiedText = text; } }
+      });
+    });
+    await page.goto('/tools/case-converter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#case-input').fill('hello world');
+    await page.locator('#copy-btn').click();
+    await expect.poll(() => page.evaluate(() => window.__copiedText)).toBe('Hello world');
+    await page.locator('.case-result-card[data-format="snake"] .case-copy-btn').click();
+    await expect.poll(() => page.evaluate(() => window.__copiedText)).toBe('hello_world');
+  });
+
+  test('should download the selected conversion as a text file', async ({ page }) => {
+    await page.goto('/tools/case-converter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#case-input').fill('hello world');
+    await page.locator('button[data-case="kebab"]').click();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download-btn').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('case-conversion-kebab.txt');
+  });
+
   test('should have copy button', async ({ page }) => {
     await page.goto('/tools/case-converter/');
     await page.waitForLoadState('networkidle');
