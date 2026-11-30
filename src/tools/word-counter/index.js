@@ -103,6 +103,19 @@ export function render() {
           <li><strong>Word frequency:</strong> highlights the most repeated meaningful words to help review repetition and content emphasis.</li>
         </ul>
 
+        <h2>Online Character Counter: Count Characters With or Without Spaces</h2>
+        <p>Use the character counter to measure the exact length of a title, caption, message, description, or paragraph. Characters includes letters, numbers, punctuation, spaces, and line breaks. Characters (no spaces) excludes all whitespace, including tabs and new lines. This makes it easier to compare a form's total character allowance with a rule that counts only non-space characters.</p>
+        <p>Emoji and combined accented letters are counted as visible grapheme characters in browsers that support international grapheme segmentation. This is more representative of what a reader sees than counting UTF-16 code units, although some publishing platforms apply their own rules for emoji, links, and special symbols.</p>
+
+        <h2>Sentence Counter and Paragraph Counter</h2>
+        <p>The sentence counter estimates how many sentences are in the text, while the paragraph counter counts non-empty blocks separated by blank lines. Review average sentence length to spot dense passages, and compare the longest and shortest sentences when editing an essay, article, or report. Automatic sentence boundaries can still be affected by abbreviations, lists, headings, and technical writing.</p>
+
+        <h2>Reading Time Calculator and Speaking Time Estimate</h2>
+        <p>Estimate how long a reader may need to finish an article or how long a script may take to deliver aloud. Reading time uses 238 words per minute and speaking time uses 130 words per minute as general reference rates. Use the estimates to plan article length, presentations, speeches, lessons, and video scripts; your actual pace will vary.</p>
+
+        <h2>Unique Word Counter and Word Frequency</h2>
+        <p>The unique word count shows how many distinct terms appear in your text, treating uppercase and lowercase forms as the same word. The frequent-word list highlights repeated terms and excludes common English function words from that list. Use these results to notice repetition and review topic vocabulary, not as a substitute for a full keyword-density or semantic SEO analysis.</p>
+
         <h2>Check Word Limits and Character Limits</h2>
         <p>Use the word goal field to set an essay, assignment, article, or report target. The progress indicator updates as you edit and shows how many words remain or how far you are over the limit. Use the character limit field for short-form writing, captions, titles, descriptions, messages, and other text with a fixed character allowance. Both checks update live and can be used together.</p>
         <p>For social platforms and publishing systems, confirm the current limit in the destination platform before posting. Limits can change, and some services count links, emoji, or special characters differently. This counter reports the text you provide using its displayed character-count rules.</p>
