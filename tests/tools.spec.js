@@ -635,7 +635,7 @@ test.describe('Value Proposition Generator Functionality', () => {
     const content = page.locator('body');
     await expect(content).toContainText('predefined sentence templates');
     await expect(content).toContainText('does not call an AI service');
-    await expect(content).toContainText('cannot see competitor products');
+    await expect(content).toContainText('does not browse competitor websites');
   });
 
   test('should generate useful drafts without inventing evidence-based claims', async ({ page }) => {
@@ -676,6 +676,27 @@ test.describe('Value Proposition Generator Functionality', () => {
     await expect(results).toContainText('generic calendar links');
     await expect(results).toContainText('appointment rules tailored to each service');
     await expect(results).toContainText('Verify the comparison');
+  });
+
+  test('should generate a customer jobs, pains, and gains summary', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('independent consultants');
+    await page.locator('#main-problem').fill('coordinating appointments by email');
+    await page.locator('#product-name').fill('ClearSlot');
+    await page.locator('#key-feature').fill('a shared booking page');
+    await page.locator('#customer-job-input').fill('book client appointments without back-and-forth');
+    await page.locator('#pain-reliever-input').fill('clients choose from live available time slots');
+    await page.locator('#gain-creator-input').fill('automatic confirmations and reminders');
+    await page.locator('#output-format').selectOption('canvas');
+    await page.locator('#generate-btn').click();
+
+    const results = page.locator('#results-container');
+    await expect(results.locator('.result-item')).toHaveCount(3);
+    await expect(results).toContainText('book client appointments without back-and-forth');
+    await expect(results).toContainText('automatic confirmations and reminders');
+    await expect(results).toContainText('Validate the customer job');
   });
 
   test('should generate proof-led messages only when evidence is supplied', async ({ page }) => {
