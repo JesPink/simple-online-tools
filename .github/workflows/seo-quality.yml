@@ -32,7 +32,7 @@ jobs:
       - name: Build and validate generated SEO output
         run: npm run build
 
-      - name: Run passive voice engine benchmark
+      - name: Run engine unit tests and passive voice benchmark
         run: npm run test:engine
 
       - name: Install Chromium
