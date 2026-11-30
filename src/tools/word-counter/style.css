@@ -355,3 +355,199 @@
 .word-counter-tool .text-input:focus {
   outline: none;
 }
+
+/* Word Counter: responsive input, targets, detailed metrics and frequency list */
+.word-counter-tool .wc-input-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+.word-counter-tool .wc-file-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+.word-counter-tool #text-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+.word-counter-tool #text-file:focus-visible + .wc-file-help {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 3px;
+}
+.word-counter-tool .wc-file-help {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+.word-counter-tool .wc-targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+}
+.word-counter-tool .wc-target {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+.word-counter-tool .wc-target label {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.word-counter-tool .wc-target input {
+  width: 100%;
+  min-height: 42px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+.word-counter-tool .wc-progress-track {
+  height: 9px;
+  margin-top: var(--space-3);
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--border-color);
+}
+.word-counter-tool .wc-progress-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary-color);
+  transition: width 120ms ease-out;
+}
+.word-counter-tool .wc-target-status,
+.word-counter-tool .wc-feedback {
+  min-height: 1.4em;
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+.word-counter-tool .wc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.word-counter-tool .wc-time-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+.word-counter-tool .wc-time-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+.word-counter-tool .wc-time-label {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+.word-counter-tool .wc-time-card strong {
+  color: var(--text-primary);
+  font-size: var(--font-size-2xl);
+  font-variant-numeric: tabular-nums;
+}
+.word-counter-tool .wc-time-card > span:last-child {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+}
+.word-counter-tool .wc-frequency {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+.word-counter-tool .wc-frequency h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+}
+.word-counter-tool .wc-frequency > p {
+  margin: 0 0 var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+.word-counter-tool .wc-frequency-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.word-counter-tool .wc-frequency-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-color);
+  overflow-wrap: anywhere;
+}
+.word-counter-tool .wc-frequency-list li:last-child {
+  border-bottom: 0;
+}
+.word-counter-tool .wc-frequency-list strong {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.word-counter-tool .wc-frequency-list .wc-empty {
+  color: var(--text-secondary);
+}
+.word-counter-tool .wc-stats-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 640px) {
+  .word-counter-tool .wc-targets,
+  .word-counter-tool .wc-time-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .word-counter-tool .wc-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .word-counter-tool .wc-actions .btn {
+    width: 100%;
+    max-width: none;
+  }
+  .word-counter-tool .wc-file-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .word-counter-tool .wc-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .word-counter-tool .stat-card {
+    min-width: 0;
+    padding: var(--space-3);
+  }
+  .word-counter-tool .stat-number {
+    overflow-wrap: anywhere;
+    font-size: var(--font-size-xl);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-counter-tool .wc-progress-track span {
+    transition: none;
+  }
+}
