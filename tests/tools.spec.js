@@ -110,6 +110,17 @@ test.describe('Word Counter extended E2E', () => {
     await expect(page.locator('#wc-feedback')).toContainText('Imported draft.txt');
   });
 
+  test('imports XML as document text rather than counting markup tags', async ({ page }) => {
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#text-file').setInputFiles({
+      name: 'document.xml',
+      mimeType: 'application/xml',
+      buffer: Buffer.from('<root><title>Count these words</title><item>more text</item></root>')
+    });
+    await expect(page.locator('#word-count')).toHaveText('5');
+  });
+
   test('copies statistics and downloads a CSV report', async ({ page }) => {
     await page.addInitScript(() => {
       window.__copiedText = '';
@@ -123,6 +134,7 @@ test.describe('Word Counter extended E2E', () => {
     await page.locator('#text-input').fill('alpha beta gamma');
     await page.locator('#copy-stats-btn').click();
     await expect.poll(() => page.evaluate(() => window.__copiedText)).toContain('Words: 3');
+    await expect.poll(() => page.evaluate(() => window.__copiedText)).toContain('Most Frequent Words');
     const downloadPromise = page.waitForEvent('download');
     await page.locator('#download-stats-btn').click();
     const download = await downloadPromise;
