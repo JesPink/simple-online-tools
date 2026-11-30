@@ -316,7 +316,9 @@ export async function init() {
   }
 
   function csvCell(value) {
-    return '"' + String(value).replace(/"/g, '""') + '"';
+    let text = String(value);
+    if (typeof value === "string" && /^[\\s]*[=+@-]/u.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
   }
 
   textInput.addEventListener("input", () => {
@@ -338,16 +340,27 @@ export async function init() {
       fileInput.value = "";
       return;
     }
+    if (!/\.(txt|md|csv|json|html?|xml|log)$/i.test(file.name)) {
+      feedback.textContent = "Unsupported file type. Import TXT, Markdown, CSV, JSON, HTML, XML or LOG.";
+      fileInput.value = "";
+      return;
+    }
     try {
       let text = await file.text();
       if (/\.html?$/i.test(file.name)) {
         const parsed = new DOMParser().parseFromString(text, "text/html");
         parsed.querySelectorAll("script,style,noscript,template").forEach(node => node.remove());
-        text = parsed.body.textContent || "";
+        text = parsed.body.innerText || parsed.body.textContent || "";
       } else if (/\.xml$/i.test(file.name)) {
         const parsed = new DOMParser().parseFromString(text, "application/xml");
         if (parsed.querySelector("parsererror")) throw new Error("Invalid XML");
-        text = parsed.documentElement?.textContent || "";
+        const walker = parsed.createTreeWalker(parsed.documentElement, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        while (walker.nextNode()) {
+          const value = walker.currentNode.nodeValue?.trim();
+          if (value) textNodes.push(value);
+        }
+        text = textNodes.join(" ");
       }
       textInput.value = text;
       if (text.trim() && !hasStarted) {
