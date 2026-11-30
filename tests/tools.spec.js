@@ -87,6 +87,18 @@ test.describe('Word Counter extended E2E', () => {
     await expect(page.locator('#char-count-no-spaces')).toHaveText('6');
   });
 
+  test('shows an accurate letter, number, punctuation, symbol and whitespace breakdown', async ({ page }) => {
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#text-input').fill('A1 !😀');
+    await expect(page.locator('#letter-count')).toHaveText('1');
+    await expect(page.locator('#number-count')).toHaveText('1');
+    await expect(page.locator('#punctuation-count')).toHaveText('1');
+    await expect(page.locator('#symbol-count')).toHaveText('1');
+    await expect(page.locator('#whitespace-count')).toHaveText('1');
+    await expect(page.locator('#other-character-count')).toHaveText('0');
+  });
+
   test('tracks word goals and character limits', async ({ page }) => {
     await page.goto('/tools/word-counter/');
     await page.waitForLoadState('networkidle');
@@ -188,6 +200,8 @@ test.describe('Word Counter extended E2E', () => {
     let csv = '';
     for await (const chunk of stream) csv += chunk.toString();
     expect(csv).toContain('"Words","3"');
+    expect(csv).toContain('"Letters","14"');
+    expect(csv).toContain('"Whitespace","2"');
     expect(csv).toContain('"alpha","1"');
   });
 
