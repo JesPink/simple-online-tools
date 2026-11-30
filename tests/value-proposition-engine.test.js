@@ -28,7 +28,7 @@ test("comparison-led USP uses only user-supplied alternative and differentiator"
   const result = generateValuePropositionDrafts({
     ...base,
     alternative: "generic calendar links",
-    competitorStrength: "are familiar to most clients",
+    competitorStrength: "a familiar workflow and low setup effort",
     differentiator: "appointment rules tailored to each service"
   }, { format: "usp", count: 3 });
   assert.equal(result.drafts.length, 3);
