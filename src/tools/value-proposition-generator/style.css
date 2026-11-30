@@ -298,3 +298,103 @@
     margin-bottom: var(--space-4);
   }
 }
+
+/* Structured positioning output and evidence review */
+.value-proposition-generator-tool .result-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.value-proposition-generator-tool .result-label {
+  color: var(--primary-color);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-2);
+}
+
+.value-proposition-generator-tool .result-text {
+  margin: 0;
+}
+
+.value-proposition-generator-tool .draft-review-notes {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-5);
+}
+
+.value-proposition-generator-tool .generation-notes {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  margin-top: var(--space-3);
+}
+
+.value-proposition-generator-tool #generation-notes:empty {
+  display: none;
+}
+
+
+/* A two-sided, six-block canvas keeps customer needs separate from the offer. */
+.value-proposition-generator-tool .value-canvas {
+  width: 100%;
+}
+
+.value-proposition-generator-tool .value-canvas-heading {
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+}
+
+.value-proposition-generator-tool .value-canvas-heading p,
+.value-proposition-generator-tool .value-canvas-cell p {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.value-proposition-generator-tool .value-canvas-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.value-proposition-generator-tool .value-canvas-column {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.value-proposition-generator-tool .value-canvas-column h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-base);
+}
+
+.value-proposition-generator-tool .value-canvas-cell {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--surface-primary);
+}
+
+.value-proposition-generator-tool .value-canvas-cell h4 {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.value-proposition-generator-tool .value-canvas-result {
+  align-items: flex-start;
+}
+
+@media (max-width: 640px) {
+  .value-proposition-generator-tool .value-canvas-columns {
+    grid-template-columns: 1fr;
+  }
+}
