@@ -299,7 +299,7 @@ export async function init() {
             </section>
           </div>
         </div>` : `
-        <div class="result-content">
+        <div class="result-body">
           <div class="result-label">${escapeHtml(draft.label)}</div>
           <p class="result-text">${escapeHtml(draft.text)}</p>
         </div>`;
