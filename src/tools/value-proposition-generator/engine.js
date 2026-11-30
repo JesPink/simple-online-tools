@@ -16,7 +16,9 @@ const FORMULAS = {
           : `${product} is designed for ${audience} who need ${feature} to address ${problem}.`,
     ({ audience, product, feature, differentiator, alternative }) =>
       alternative && differentiator
-        ? `For ${audience} choosing between ${alternative} and other options, ${product} offers ${differentiator}.`
+        ? competitorStrength
+          ? `Compared with ${alternative}, which ${competitorStrength}, ${product} offers ${differentiator} for ${audience}.`
+          : `For ${audience} choosing between ${alternative} and other options, ${product} offers ${differentiator}.`
         : `${audience} can use ${product} for ${feature}, focused on ${problem}.`,
     ({ audience, product, feature, differentiator }) =>
       differentiator
@@ -64,12 +66,12 @@ const LABELS = {
 };
 
 const FOCUS = {
-  proposition: "all",
-  usp: "differentiation",
-  headline: "benefit",
-  elevator: "all",
-  beforeAfter: "problem",
-  proofLed: "differentiation"
+  proposition: ["problem", "feature", "benefit"],
+  usp: ["differentiation"],
+  headline: ["benefit"],
+  elevator: ["problem", "feature", "benefit"],
+  beforeAfter: ["problem"],
+  proofLed: ["differentiation"]
 };
 
 function clean(value) {
@@ -94,7 +96,7 @@ export function generateValuePropositionDrafts(rawInputs, options = {}) {
   for (const type of formats) {
     const formulas = FORMULAS[type];
     if (!formulas) continue;
-    if (focus !== "all" && FOCUS[type] !== "all" && FOCUS[type] !== focus) continue;
+    if (focus !== "all" && !FOCUS[type].includes(focus)) continue;
     if (type === "proofLed" && !inputs.proof) continue;
     formulas.forEach((build, index) => {
       const text = build(inputs).replace(/\\s+/g, " ").trim();
