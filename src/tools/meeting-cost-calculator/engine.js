@@ -84,9 +84,10 @@ export function calculateMeetingROI(totalCost, estimatedValue) {
   };
 }
 
-export function readMeetingHistory(storage = globalThis.localStorage) {
+export function readMeetingHistory(storage) {
   try {
-    const raw = storage?.getItem(MEETING_HISTORY_KEY);
+    const targetStorage = storage === undefined ? globalThis.localStorage : storage;
+    const raw = targetStorage?.getItem(MEETING_HISTORY_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -98,10 +99,11 @@ export function readMeetingHistory(storage = globalThis.localStorage) {
   }
 }
 
-export function writeMeetingHistory(history, storage = globalThis.localStorage) {
+export function writeMeetingHistory(history, storage) {
   try {
+    const targetStorage = storage === undefined ? globalThis.localStorage : storage;
     const safeHistory = Array.isArray(history) ? history.slice(0, MAX_HISTORY_ITEMS) : [];
-    storage?.setItem(MEETING_HISTORY_KEY, JSON.stringify(safeHistory));
+    targetStorage?.setItem(MEETING_HISTORY_KEY, JSON.stringify(safeHistory));
     return true;
   } catch {
     return false;
