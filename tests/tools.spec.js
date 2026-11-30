@@ -925,6 +925,7 @@ test.describe('Meeting Cost Calculator behavior', () => {
     const pausedTime = await page.locator('#timer-display').innerText();
     const pausedCost = await page.locator('#cost-display').innerText();
     await expect(page.locator('#participant-name')).toBeDisabled();
+    await expect(page.locator('#overhead-percent')).toBeDisabled();
 
     await page.waitForTimeout(1100);
     await expect(page.locator('#timer-display')).toHaveText(pausedTime);
@@ -939,6 +940,7 @@ test.describe('Meeting Cost Calculator behavior', () => {
     await expect(page.locator('#timer-display')).toHaveText('00:00:00');
     await expect(page.locator('#cost-display')).toContainText('0.00');
     await expect(page.locator('#participant-name')).toBeEnabled();
+    await expect(page.locator('#overhead-percent')).toBeEnabled();
   });
 
   test('reset formats zero cost in the selected currency', async ({ page }) => {
