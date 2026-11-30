@@ -345,7 +345,7 @@ export async function init() {
     for (const item of rewrites) {
       const end = item.start + item.original.length;
       if (end > previousStart || currentText.slice(item.start, end) !== item.original) continue;
-      updatedText = updatedText.slice(0, item.start) + item.rewrite + updatedText.slice(end);
+      updatedText = updatedText.slice(0, item.start) + item.rewrite.replace(/[.!?]$/, '') + updatedText.slice(end);
       previousStart = item.start;
       appliedCount++;
     }
@@ -369,7 +369,7 @@ export async function init() {
     const end = start + original.length;
     if (currentText.slice(start, end) !== original) return;
     previousTextBeforeRewrite = currentText;
-    textInput.value = currentText.slice(0, start) + rewrite + currentText.slice(end);
+    textInput.value = currentText.slice(0, start) + rewrite.replace(/[.!?]$/, '') + currentText.slice(end);
     undoRewriteBtn.style.display = 'inline-flex';
     analyzeText();
     textInput.focus();
