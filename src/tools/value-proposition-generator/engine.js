@@ -20,13 +20,15 @@ const FORMULAS = {
           ? `Compared with ${alternative}, which ${competitorStrength}, ${product} offers ${differentiator} for ${audience}.`
           : `For ${audience} choosing between ${alternative} and other options, ${product} offers ${differentiator}.`
         : `${audience} can use ${product} for ${feature}, focused on ${problem}.`,
-    ({ audience, problem, product, feature, differentiator }) =>
-      differentiator
-        ? `The difference for ${audience}: ${product} combines ${feature} with ${differentiator}.`
-        : `${product}: ${feature} for ${audience} working through ${problem}.`
+    ({ audience, problem, product, feature, differentiator, alternative }) =>
+      alternative && differentiator
+        ? `For ${audience}, ${product} offers ${differentiator} as an alternative to ${alternative}.`
+        : differentiator
+          ? `The difference for ${audience}: ${product} combines ${feature} with ${differentiator}.`
+          : `${product}: ${feature} for ${audience} working through ${problem}.`
   ],
   headline: [
-    ({ product, benefit, feature }) => benefit ? `${benefit}, with ${product}.` : `${feature}, built around your needs.`,
+    ({ audience, product, benefit, feature }) => benefit ? `For ${audience}: ${benefit}, with ${product}.` : `${audience}: ${feature}, built around your needs.`,
     ({ audience, product, problem }) => `${product} for ${audience}: a clearer way to approach ${problem}.`,
     ({ product, feature }) => `Make more of ${feature} with ${product}.`
   ],
