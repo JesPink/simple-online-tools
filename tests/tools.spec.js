@@ -678,6 +678,25 @@ test.describe('Value Proposition Generator Functionality', () => {
     await expect(results).toContainText('Verify the comparison');
   });
 
+  test('should not label generic drafts as a USP without a supplied differentiator', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('independent consultants');
+    await page.locator('#main-problem').fill('coordinating appointments by email');
+    await page.locator('#product-name').fill('ClearSlot');
+    await page.locator('#key-feature').fill('a shared booking page');
+    await page.locator('#output-format').selectOption('usp');
+    await page.locator('#generate-btn').click();
+
+    await expect(page.locator('#results-container .result-item')).toHaveCount(0);
+    await expect(page.locator('#results-container')).toContainText('meaningful, customer-relevant difference');
+
+    await page.locator('#differentiator-input').fill('appointment rules tailored to each service');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('#results-container .result-item')).toHaveCount(3);
+  });
+
   test('should generate a customer jobs, pains, and gains summary', async ({ page }) => {
     await page.goto('/tools/value-proposition-generator/');
     await page.waitForLoadState('networkidle');
