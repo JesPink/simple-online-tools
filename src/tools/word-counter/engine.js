@@ -48,7 +48,7 @@ export function countSentences(text) {
 
 export function countParagraphs(text) {
   const value = String(text ?? "").trim();
-  return value ? value.split(/\r?\n[\t \f\v]*\r?\n+/u).filter(part => part.trim()).length : 0;
+  return value ? value.split(/(?:\r\n|\r|\n)[\t \f\v]*(?:\r\n|\r|\n)+/u).filter(part => part.trim()).length : 0;
 }
 
 function getWordFrequenciesFromWords(words, limit = 10) {
