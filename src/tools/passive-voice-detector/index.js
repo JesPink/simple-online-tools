@@ -63,7 +63,7 @@ export function render() {
       
       <div class="seo-content">
         <h2>Free Online Passive Voice Checker and Detector</h2>
-        <p>Use this free passive voice checker to review English text for common passive-voice patterns. Paste or type your writing, select <strong>Analyze Text</strong>, and review highlighted sentences, construction counts, and explanations. For supported simple constructions with a clear actor, preview and apply an active-voice rewrite. Ambiguous cases remain review-only so the tool does not invent an actor or silently change your meaning.</p>
+        <p>Use this free passive voice checker to review English text for common passive-voice patterns. Paste or type your writing, select <strong>Analyze Text</strong>, and review highlighted sentences, construction counts, and explanations. For supported simple, modal, and perfect passive constructions with an explicit actor, preview and apply an active-voice rewrite. When several safe rewrites are available, you can apply them together and undo the entire batch.</p>
         <p>The summary separates sentences containing passive voice from the passive constructions detected within them. A sentence is counted once if it contains one or more passive constructions, so the sentence rate is not a measure of how much of the text is passive.</p>
         <p>The detector is a quick first-pass editing aid, not a complete grammar checker. It uses browser-based word and pattern matching, so it can miss passive constructions and flag phrases that are not passive in context. Treat each highlight as a prompt to review the sentence—not an instruction to remove every passive construction.</p>
 
@@ -115,7 +115,9 @@ export function render() {
         <h3>Can I use it to check passive voice in Word or Google Docs?</h3>
         <p>Yes. Copy text from Word or Google Docs into the checker, analyze it, and review the results. The tool does not directly integrate with or modify either application.</p>
         <h3>Can it rewrite passive voice into active voice?</h3>
-        <p>For a limited set of simple constructions with an explicit “by” agent, the checker offers a draft active rewrite you can apply. It does not rewrite every passive construction. Compound sentences, ambiguous agents, and unsupported verb forms remain review-only. Always check that a suggested rewrite preserves the original meaning.</p>
+        <p>Yes. It offers supported rewrites for selected simple present and past, modal, and perfect passive constructions when an explicit “by” agent and a known verb form make the conversion safe. Other patterns remain review-only rather than guessing the actor or verb. Review every suggested sentence to confirm that it preserves your intended meaning.</p>
+        <h3>Can I apply multiple passive-voice rewrites at once?</h3>
+        <p>Yes. When more than one independent safe rewrite is available, select the batch action to apply them together. The original text is kept for a single undo action.</p>
         <h3>Should I remove every passive sentence?</h3>
         <p>No. Passive voice is appropriate when the actor is unknown, unimportant, or less relevant than the action or its recipient. Revise only when an active construction makes the sentence clearer.</p>
         <h3>Is my text uploaded for analysis?</h3>
