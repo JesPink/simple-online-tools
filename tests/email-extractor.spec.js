@@ -176,6 +176,64 @@ test.describe('Email Extractor', () => {
     await expect(page.getByText(/does not scan websites or discover new contacts/i)).toBeVisible();
     await expect(page.locator('input[type="url"]')).toHaveCount(0);
   });
+  test('invalidates old results and exports when pasted text or selected files change', async ({ page }) => {
+    await page.goto('/tools/email-extractor/');
+    await page.locator('#email-input').fill('old@example.com');
+    await page.locator('#extract-emails-btn').click();
+    await expect(page.locator('#email-unique-count')).toHaveText('1');
+
+    await page.locator('#email-input').fill('new@example.org');
+    await expect(page.locator('#email-unique-count')).toHaveText('0');
+    await expect(page.locator('#email-results-list')).not.toContainText('old@example.com');
+    await expect(page.locator('#download-json-btn')).toBeDisabled();
+
+    await page.locator('#extract-emails-btn').click();
+    await expect(page.locator('#email-results-list')).toContainText('new@example.org');
+    await page.locator('#email-input').fill('');
+    await page.locator('#email-files').setInputFiles({
+      name: 'fresh.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('file@example.net')
+    });
+    await expect(page.locator('#email-unique-count')).toHaveText('0');
+    await expect(page.locator('#download-csv-btn')).toBeDisabled();
+
+    await page.locator('#extract-emails-btn').click();
+    await expect(page.locator('#email-results-list')).toContainText('file@example.net');
+    await expect(page.locator('#email-results-list')).not.toContainText('new@example.org');
+  });
+
+  test('invalidates extracted matches when the obfuscation option changes', async ({ page }) => {
+    await page.goto('/tools/email-extractor/');
+    await page.locator('#email-input').fill('Contact sales [at] example [dot] com.');
+    await page.locator('#extract-emails-btn').click();
+    await expect(page.locator('#email-unique-count')).toHaveText('1');
+
+    await page.locator('#include-obfuscated').uncheck();
+    await expect(page.locator('#email-unique-count')).toHaveText('0');
+    await expect(page.locator('#download-txt-btn')).toBeDisabled();
+    await page.locator('#extract-emails-btn').click();
+    await expect(page.locator('#email-unique-count')).toHaveText('0');
+    await expect(page.locator('#email-results-list')).not.toContainText('sales@example.com');
+  });
+
+  test('invalidates cleaned text when its replacement value changes', async ({ page }) => {
+    await page.goto('/tools/email-extractor/');
+    await page.locator('#email-input').fill('Contact jane@example.com.');
+    await page.locator('#extract-emails-btn').click();
+    await page.locator('#email-removal-text').fill('[old]');
+    await page.locator('#create-clean-text-btn').click();
+    await expect(page.locator('#email-clean-output')).toContainText('[old]');
+
+    await page.locator('#email-removal-text').fill('[new]');
+    await expect(page.locator('#email-clean-output')).toHaveValue('');
+    await expect(page.locator('#copy-clean-text-btn')).toBeDisabled();
+    await expect(page.locator('#download-clean-text-btn')).toBeDisabled();
+
+    await page.locator('#create-clean-text-btn').click();
+    await expect(page.locator('#email-clean-output')).toContainText('[new]');
+  });
+
   test('downloads JSON with the selected addresses and source locations', async ({ page }) => {
     await page.goto('/tools/email-extractor/');
     await page.locator('#email-input').fill('Contact jane@example.com.\nContact help@example.org.');
