@@ -926,6 +926,7 @@ test.describe('Meeting Cost Calculator behavior', () => {
     const pausedCost = await page.locator('#cost-display').innerText();
     await expect(page.locator('#participant-name')).toBeDisabled();
     await expect(page.locator('#overhead-percent')).toBeDisabled();
+    await expect(page.locator('#estimated-value')).toBeEnabled();
 
     await page.waitForTimeout(1100);
     await expect(page.locator('#timer-display')).toHaveText(pausedTime);
@@ -941,6 +942,7 @@ test.describe('Meeting Cost Calculator behavior', () => {
     await expect(page.locator('#cost-display')).toContainText('0.00');
     await expect(page.locator('#participant-name')).toBeEnabled();
     await expect(page.locator('#overhead-percent')).toBeEnabled();
+    await expect(page.locator('#estimated-value')).toBeEnabled();
   });
 
   test('reset formats zero cost in the selected currency', async ({ page }) => {
@@ -1096,6 +1098,7 @@ test.describe('Meeting Cost Calculator expanded workflows', () => {
     await expect(page.locator('#history-container')).toContainText('Weekly product review');
     await expect(page.locator('#meeting-status')).toContainText('saved in this browser');
     await expect(page.locator('#finish-meeting-btn')).toBeDisabled();
+    await expect(page.locator('#estimated-value')).toBeDisabled();
 
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('simple-online-tools:meeting-cost-history:v1')));
     expect(stored).toHaveLength(1);
