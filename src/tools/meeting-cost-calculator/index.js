@@ -4,7 +4,8 @@ import {
   calculateMeetingROI,
   readMeetingHistory,
   writeMeetingHistory,
-  buildMeetingHistoryCsv
+  buildMeetingHistoryCsv,
+  MEETING_HISTORY_KEY
 } from './engine.js';
 
 export function render() {
@@ -437,12 +438,12 @@ export async function init() {
     const isLiveEstimate = hasStarted;
     const costLabel = isFinished ? 'Final meeting cost' : isLiveEstimate ? 'Current meeting cost' : 'Estimated meeting cost';
 
-    costDisplay.textContent = formatCurrency(metrics.totalCost);
+    costDisplay.textContent = hasStarted ? formatCurrency(metrics.totalCost) : formatCurrency(0);
     timerCaption.textContent = isRunning
       ? 'Live estimate · updates every second'
       : isPaused ? 'Timer paused · cost is held at the paused duration'
       : isFinished ? 'Meeting finished · saved to local history'
-      : 'Estimate based on the planned duration and current assumptions';
+      : 'Timer is ready · planned cost is shown in the analysis below';
 
     const projections = [15, 30, 60, 90, 120].map(minutes => {
       const projection = calculateForDuration(minutes);
@@ -477,7 +478,7 @@ export async function init() {
           <div class="stat-value">${formatCurrency(metrics.combinedHourlyRate)}</div>
         </div>
         <div class="cost-stat">
-          <div class="stat-label">Cost per minute</div>
+          <div class="stat-label">Base labor cost per minute</div>
           <div class="stat-value">${formatCurrency(metrics.costPerMinute)}</div>
         </div>
         <div class="cost-stat primary">
@@ -697,7 +698,7 @@ export async function init() {
     if (!window.confirm('Clear all meeting history saved in this browser? This cannot be undone.')) return;
     history = [];
     try {
-      localStorage.removeItem('simple-online-tools:meeting-cost-history:v1');
+      localStorage.removeItem(MEETING_HISTORY_KEY);
       meetingStatus.textContent = 'Saved meeting history cleared from this browser.';
     } catch {
       meetingStatus.textContent = 'Browser storage could not be cleared. Reload the page and try again.';
