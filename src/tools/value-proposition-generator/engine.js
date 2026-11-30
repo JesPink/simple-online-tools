@@ -30,7 +30,7 @@ const FORMULAS = {
   headline: [
     ({ audience, product, benefit, feature }) => benefit ? `For ${audience}: ${benefit}, with ${product}.` : `${audience}: ${feature}, built around your needs.`,
     ({ audience, product, problem }) => `${product} for ${audience}: a clearer way to approach ${problem}.`,
-    ({ product, feature }) => `Make more of ${feature} with ${product}.`
+    ({ audience, product, feature }) => `For ${audience}, make more of ${feature} with ${product}.`
   ],
   elevator: [
     ({ audience, problem, product, feature, benefit }) =>
