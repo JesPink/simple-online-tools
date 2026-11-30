@@ -120,3 +120,8 @@ test('exports CSV with quoted cells and spreadsheet-formula injection protection
   assert.match(csv, /Alex, ""A""/);
   assert.match(csv, /ROI \(%\)/);
 });
+
+test('handles unavailable default browser storage without throwing', () => {
+  assert.deepEqual(readMeetingHistory(), []);
+  assert.equal(writeMeetingHistory([]), typeof globalThis.localStorage === 'undefined' ? false : true);
+});
