@@ -1,3 +1,5 @@
+import { generateValuePropositionDrafts } from './engine.js';
+
 export function render() {
   return `
     <div class="value-proposition-generator-tool">
@@ -24,17 +26,64 @@ export function render() {
                 <input type="text" id="key-feature" placeholder="e.g., shared booking page, automated lead tracking" />
               </div>
               <div class="form-group">
-                <label for="key-benefit">Main Benefit <span class="help-text">(Optional: what customers can gain)</span></label>
-                <input type="text" id="key-benefit" placeholder="e.g., reduce manual steps, organize project feedback" />
-                <div class="example-text">Only enter measurable outcomes you can substantiate.</div>
+                <label for="key-benefit">Main Benefit <span class="help-text">(Optional: customer outcome)</span></label>
+                <input type="text" id="key-benefit" placeholder="e.g., fewer scheduling messages, clearer stock visibility" />
+                <div class="example-text">Use an outcome you can support with customer or product evidence.</div>
+              </div>
+              <div class="section-title">Customer Jobs, Pains &amp; Gains <span class="help-text">(Optional, for deeper positioning)</span></div>
+              <div class="form-group">
+                <label for="customer-job-input">What is the customer trying to accomplish?</label>
+                <input type="text" id="customer-job-input" placeholder="e.g., book client appointments without back-and-forth" />
               </div>
               <div class="form-group">
-                <label for="message-focus">Message focus</label>
+                <label for="pain-reliever-input">How does your offer reduce that pain?</label>
+                <input type="text" id="pain-reliever-input" placeholder="e.g., live availability and customer-selected time slots" />
+              </div>
+              <div class="form-group">
+                <label for="gain-creator-input">How does it create the desired gain?</label>
+                <input type="text" id="gain-creator-input" placeholder="e.g., automatic confirmations and reminders" />
+              </div>
+              <div class="section-title">Differentiation &amp; Evidence <span class="help-text">(Optional, for stronger USP drafts)</span></div>
+              <div class="form-group">
+                <label for="alternative-input">Main alternative or competitor</label>
+                <input type="text" id="alternative-input" placeholder="e.g., spreadsheets, generic booking tools, manual process" />
+                <div class="example-text">Name what customers currently use instead. This is your input, not an automatic competitor lookup.</div>
+              </div>
+              <div class="form-group">
+                <label for="competitor-strength-input">What does that alternative do well?</label>
+                <input type="text" id="competitor-strength-input" placeholder="e.g., a familiar workflow and low setup effort" />
+              </div>
+              <div class="form-group">
+                <label for="differentiator-input">Your meaningful difference</label>
+                <input type="text" id="differentiator-input" placeholder="e.g., booking rules tailored to each service" />
+                <div class="example-text">Describe a real difference that matters to the customer—not just “better” or “easier”.</div>
+              </div>
+              <div class="form-group">
+                <label for="proof-input">Evidence or proof point</label>
+                <input type="text" id="proof-input" placeholder="e.g., a case study, measured result, customer quote, certification" />
+                <div class="example-text">Only include evidence you can verify and are allowed to publish.</div>
+              </div>
+              <div class="form-group">
+                <label for="output-format">Output format</label>
+                <select id="output-format" class="form-control">
+                  <option value="all">Explore all formats</option>
+                  <option value="proposition">Value proposition statement</option>
+                  <option value="usp">USP / differentiation statement</option>
+                  <option value="headline">Website headline</option>
+                  <option value="elevator">Elevator pitch</option>
+                  <option value="beforeAfter">Before-and-after message</option>
+                  <option value="canvas">Customer jobs, pains &amp; gains summary</option>
+                  <option value="proofLed">Proof-led message (requires evidence)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="message-focus">Message angle</label>
                 <select id="message-focus" class="form-control">
                   <option value="all">Explore all angles</option>
                   <option value="problem">Problem-focused</option>
                   <option value="feature">Feature-focused</option>
                   <option value="benefit">Benefit-focused</option>
+                  <option value="differentiation">Differentiation-focused</option>
                 </select>
               </div>
               <div class="form-group">
@@ -46,8 +95,8 @@ export function render() {
                 </select>
               </div>
               <div class="form-actions">
-                <button class="btn btn-primary" id="generate-btn">Generate Value Propositions</button>
-                <button class="btn btn-secondary" id="refine-btn" disabled>Get More Variations</button>
+                <button class="btn btn-primary" id="generate-btn" disabled>Generate Drafts</button>
+                <button class="btn btn-secondary" id="refine-btn" disabled>Explore More Variations</button>
               </div>
             </div>
           </div>
@@ -55,21 +104,23 @@ export function render() {
           <div class="tool-results">
             <h2>Generated Value Propositions <span id="results-counter"></span></h2>
             <div class="results-content">
-              <div id="results-container">
+              <div id="results-container" aria-live="polite" aria-atomic="false">
                 <p class="placeholder-text">Fill in the form and click "Generate Value Propositions" to see your results.</p>
               </div>
               <div class="results-actions" id="results-actions" style="display: none;">
                 <button class="btn btn-secondary" id="select-all-btn">Select All Text</button>
                 <button class="btn btn-secondary" id="copy-all-btn">Copy All</button>
+                <button class="btn btn-secondary" id="download-results-btn">Download .txt</button>
               </div>
+              <p id="generation-notes" class="generation-notes" role="status" aria-live="polite"></p>
             </div>
           </div>
         </div>
         
         <div class="seo-content">
           <h2>Free Value Proposition and USP Generator</h2>
-          <p>Use this value proposition generator to draft customer-focused messages from your audience, the problem they face, your product or service, a key feature, and an optional benefit. Choose a problem-, feature-, or benefit-focused angle, then generate 3, 5, or 8 template-based drafts to review and adapt for a website headline, sales introduction, product description, or elevator pitch.</p>
-          <p>It is a writing aid, not an AI model, market-research tool, or competitor-analysis system. It does not verify whether a benefit is true, whether a claim is unique, or whether customers will respond to a message. Treat every generated statement as a draft and validate factual claims with your own product evidence and customer research.</p>
+          <p>Use this free value proposition generator to create customer-focused positioning, USP statements, website headlines, elevator pitches, before-and-after messages, proof-led copy, and a structured Value Proposition Canvas. Enter your audience, the problem they face, your product or service, its key feature, and an optional benefit. Add customer-job, pain-reliever, and gain-creator details to build a more complete value-fit hypothesis.</p>
+          <p>For differentiation, enter the alternative customers use, what that alternative does well, your meaningful difference, and supporting evidence. The generator turns those inputs into comparison-led drafts instead of inventing competitor claims. It runs locally with predefined templates; it does not browse competitor websites, validate market demand, or independently verify claims. Review every comparison and proof point before publishing.</p>
 
           <h2>How to Use the Value Proposition Maker</h2>
           <ol>
@@ -77,13 +128,22 @@ export function render() {
             <li><strong>State the problem:</strong> describe one need, frustration, or task that matters to that audience.</li>
             <li><strong>Enter your product or service:</strong> use the name customers recognize.</li>
             <li><strong>Add a feature:</strong> describe what the product actually does.</li>
-            <li><strong>Enter a benefit (optional):</strong> explain the outcome customers can reasonably expect. If omitted, the drafts use the neutral phrase “your intended outcome” rather than inventing a result.</li>
-            <li><strong>Generate and refine:</strong> compare the draft variations, rewrite awkward wording, and keep only statements supported by evidence.</li>
+            <li><strong>Describe the customer job (optional):</strong> explain what the audience is trying to accomplish, not just the product feature they might use.</li>
+            <li><strong>Map pain and gain (optional):</strong> describe how the offer relieves the problem and how it creates the desired outcome.</li>
+            <li><strong>Enter a benefit (optional):</strong> explain the outcome customers can reasonably expect. Do not add a metric unless you can substantiate it.</li>
+            <li><strong>Compare alternatives (optional):</strong> name what customers use today, what it does well, and your verified difference.</li>
+            <li><strong>Add evidence (optional):</strong> provide a case study, customer quote, measured result, or other proof you can publish.</li>
+            <li><strong>Choose an output:</strong> generate a value proposition, USP, headline, elevator pitch, before-and-after message, six-block Value Proposition Canvas, or proof-led draft.</li>
+            <li><strong>Review and refine:</strong> check each statement against customer feedback and product evidence before using it.</li>
           </ol>
+
+          <h2>Value Proposition Canvas: Customer Profile and Value Map</h2>
+          <p>The Canvas output separates six inputs into two sides. The <strong>customer profile</strong> contains customer jobs (what people are trying to get done), pains (frustrations, risks, or obstacles), and gains (outcomes they want). The <strong>value map</strong> contains products and services, pain relievers (how the offer addresses those pains), and gain creators (how it supports the desired gains).</p>
+          <p>Enter each item explicitly where possible. Missing details remain marked as “Not provided yet” rather than being guessed from a product feature. The canvas helps organize a fit hypothesis; it does not establish that the offer solves the most important customer problem. Validate the matches through customer conversations and real-world testing.</p>
 
           <h2>Value Proposition vs. Unique Selling Proposition (USP)</h2>
           <p>A value proposition explains the value a customer can expect: who the offer is for, what problem it addresses, and what benefit it provides. A unique selling proposition (USP) focuses more specifically on the distinctive reason to choose one offer over alternatives. The ideas overlap, but they are not interchangeable: a useful value proposition does not need to claim that a product is completely unique.</p>
-          <p>This generator can help draft either type of message when you supply a real differentiator in the feature or benefit fields. It does not discover that differentiator for you. Compare your draft with competing offers and customer feedback before describing something as unique, faster, cheaper, or better.</p>
+          <p>Choose the USP / differentiation output and provide the main alternative plus a customer-relevant difference. If you also describe what the alternative does well, the generator can frame a more balanced comparison. These are user-supplied inputs—not scraped competitor data—so verify that the comparison is current and fair before making a public claim.</p>
 
           <h2>Value Proposition Statement Examples</h2>
           <p>Consider a hypothetical scheduling service for independent consultants:</p>
@@ -95,6 +155,14 @@ export function render() {
             <li><strong>Benefit:</strong> fewer scheduling messages</li>
           </ul>
           <p>A clear draft could be: “ClearSlot helps independent consultants reduce appointment back-and-forth with a shared booking page.” This is an illustrative example, not a claim about a real product or measured result. Notice that it identifies an audience, a problem, a feature, and a plausible benefit without inventing customer numbers or guaranteed outcomes.</p>
+
+          <h2>Value Statement Generator: Formula and Examples</h2>
+          <p>A useful value statement connects a defined audience with a problem, a solution, and a credible outcome. A simple starting formula is: “For [audience] who [problem], [product] uses [feature] to help [benefit].” The generator offers several template variations around those inputs; it does not research the customer or prove the benefit.</p>
+          <ul>
+            <li><strong>Example for a service:</strong> “For independent consultants who spend too much time arranging appointments, ClearSlot uses a shared booking page to reduce scheduling messages.”</li>
+            <li><strong>Example for a software product:</strong> “For small online retailers who struggle to keep stock records current, StockTrack uses shared inventory updates to make product levels easier to review.”</li>
+          </ul>
+          <p>These are hypothetical examples, not customer results. A stronger USP-style statement may name a real difference from an alternative, but only include that comparison when you have evidence that customers notice and value it. The generator cannot identify competitors or verify a unique selling point for you.</p>
 
           <h2>What Makes a Strong Value Proposition?</h2>
           <ul>
@@ -113,15 +181,20 @@ export function render() {
           <p>A value proposition communicates the value an offer provides. A unique selling proposition emphasizes a distinctive reason to choose it over alternatives. A USP should be based on a real, supportable difference.</p>
           <h3>Does this tool use AI?</h3>
           <p>No. It uses predefined sentence templates and simple word substitutions in your browser. It does not call an AI service or research your market.</p>
-          <h3>Does the generator perform competitor analysis?</h3>
-          <p>No. It cannot see competitor products, compare prices, validate differentiation, or identify market gaps. Conduct that research separately before making comparative claims.</p>
+          <h3>Can I use this as a USP statement generator?</h3>
+          <p>Yes. Enter the alternative customers use and your meaningful difference to generate comparison-led USP drafts. The tool uses your inputs; it does not discover or independently verify a unique selling point.</p>
+          <h3>Does it compare competitors automatically?</h3>
+          <p>No live competitor research or website scraping is performed. You can enter a competitor, substitute, or manual process and describe what it does well; the generator then helps phrase your supplied comparison.</p>
+          <h3>Can it create a Value Proposition Canvas?</h3>
+          <p>Yes. Choose the Value Proposition Canvas output to see the customer profile (jobs, pains, and gains) beside the value map (products and services, pain relievers, and gain creators). The result is a structured hypothesis to validate with customers, not proof of product-market fit.</p>
           <h3>Can I use the output as website or sales copy?</h3>
           <p>Yes, as a starting draft. Edit it for clarity and make sure every factual, performance, pricing, and comparative claim is accurate and supported before publishing.</p>
           <h3>How long should a value proposition be?</h3>
           <p>Start with one clear sentence. Include only the audience, problem, solution, and most relevant benefit; add detail only when it helps a customer understand the offer.</p>
 
           <h2>Related Business and Writing Tools</h2>
-          <p>Use the <a href="/tools/word-counter/">Word Counter</a> to keep a draft concise or the <a href="/tools/case-converter/">Case Converter</a> to format headings and supporting copy. These tools support editing; they do not validate your business claims.</p>
+          <p>Use the <a href="/tools/meta-description-generator/">Meta Description Generator</a> to draft a search snippet from your positioning, then use the <a href="/tools/word-counter/">Word Counter</a> to keep the copy concise. These tools support publishing and editing; they do not validate your business claims.</p>
+          <p>For a deeper customer-research framework, see <a href="https://www.strategyzer.com/library/the-value-proposition-canvas" target="_blank" rel="noopener">Strategyzer’s Value Proposition Canvas</a>, which helps map customer jobs, pains, and gains before you write the message.</p>
         </div></div>
       </div>
     </div>
@@ -129,185 +202,217 @@ export function render() {
 }
 
 export async function init() {
-  // Neutral, input-grounded templates. Avoid unverified performance or uniqueness claims.
-  const formulas = [
-    { focus: 'problem', text: "{product} helps {audience} address {problem} through {feature}." },
-    { focus: 'problem', text: "For {audience} facing {problem}, {product} uses {feature} to support their work." },
-    { focus: 'problem', text: "With {feature}, {product} gives {audience} another way to tackle {problem}." },
-    { focus: 'problem', text: "Designed for {audience}, {product} brings {feature} to work on {problem}." },
-    { focus: 'problem', text: "Use {product} to approach {problem} with {feature} designed for {audience}." },
-    { focus: 'feature', text: "{product} gives {audience} access to {feature} for work on {problem}." },
-    { focus: 'feature', text: "Use {feature} from {product} to help manage {problem}." },
-    { focus: 'feature', text: "{product} puts {feature} to work for {audience} dealing with {problem}." },
-    { focus: 'feature', text: "For {audience}, {product} brings together {feature} and support for {problem}." },
-    { focus: 'feature', text: "{feature} gives {audience} another way to work with {product} on {problem}." },
-    { focus: 'benefit', text: "With {feature}, {product} helps {audience} work toward {benefit}." },
-    { focus: 'benefit', text: "{product} helps {audience} pursue {benefit} by using {feature}." },
-    { focus: 'benefit', text: "Work toward {benefit} with {feature} from {product}, designed for {audience}." },
-    { focus: 'benefit', text: "For {audience}, {product} combines {feature} with a focus on {benefit}." },
-    { focus: 'benefit', text: "{product} uses {feature} to help {audience} pursue {benefit}." }
-  ];
+  const byId = id => document.getElementById(id);
+  const fields = {
+    audience: byId('target-audience'),
+    problem: byId('main-problem'),
+    product: byId('product-name'),
+    feature: byId('key-feature'),
+    benefit: byId('key-benefit'),
+    customerJob: byId('customer-job-input'),
+    painReliever: byId('pain-reliever-input'),
+    gainCreator: byId('gain-creator-input'),
+    alternative: byId('alternative-input'),
+    competitorStrength: byId('competitor-strength-input'),
+    differentiator: byId('differentiator-input'),
+    proof: byId('proof-input')
+  };
+  const generateBtn = byId('generate-btn');
+  const refineBtn = byId('refine-btn');
+  const resultsContainer = byId('results-container');
+  const resultsActions = byId('results-actions');
+  const generationNotes = byId('generation-notes');
+  const resultsCounter = byId('results-counter');
+  let latestDrafts = [];
+  let nextOffset = 0;
 
-  const generateBtn = document.getElementById('generate-btn');
-  const resultsContainer = document.getElementById('results-container');
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
 
-  // Form inputs
-  const targetAudienceInput = document.getElementById('target-audience');
-  const mainProblemInput = document.getElementById('main-problem');
-  const productNameInput = document.getElementById('product-name');
-  const keyFeatureInput = document.getElementById('key-feature');
-  const keyBenefitInput = document.getElementById('key-benefit');
+  const readInputs = () => Object.fromEntries(
+    Object.entries(fields).map(([key, field]) => [key, field.value.trim()])
+  );
 
-    function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>\"']/g, character => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '\"': '&quot;',
-      "'": '&#39;'
-    })[character]);
+  function invalidateResults() {
+    if (!latestDrafts.length) return;
+    latestDrafts = [];
+    resultsContainer.innerHTML = '<p class="placeholder-text">Your inputs changed. Generate new drafts to refresh these results.</p>';
+    resultsCounter.textContent = '';
+    resultsActions.style.display = 'none';
+    refineBtn.disabled = true;
+    generationNotes.textContent = '';
   }
 
-  function generateValueProposition(formula, inputs) {
-    const safeInputs = Object.fromEntries(Object.entries(inputs).map(([key, value]) => [key, escapeHtml(value)]));
-    return formula.text.replace(/\{(audience|problem|product|feature|benefit)\}/g, (_, key) => safeInputs[key] || '');
-  }
-
-  function copyToClipboard(text, button) {
-    navigator.clipboard.writeText(text).then(() => {
-      window.simpleOnlineToolAnalytics?.trackAction('copy');
-      const originalText = button.textContent;
-      button.textContent = 'Copied!';
-      button.style.background = 'var(--success-color)';
-      
-      setTimeout(() => {
-        button.textContent = originalText;
-        button.style.background = '';
-      }, 2000);
-    }).catch(err => {
-      console.error('Failed to copy text: ', err);
-    });
-  }
-
-  function displayResults(propositions) {
-    if (propositions.length === 0) {
-      resultsContainer.innerHTML = '<p class="error-message">Please fill in all required fields to generate value propositions.</p>';
-      resultsCounter.textContent = '';
-      resultsActionsDiv.style.display = 'none';
-      refineBtn.disabled = true;
-      return;
-    }
-
-    const resultsHtml = propositions.map((proposition, index) => `
-      <div class="result-item">
-        <div class="result-number">${index + 1}.</div>
-        <div class="result-text">${proposition}</div>
-        <div class="result-actions">
-          <button class="btn btn-secondary copy-btn" data-text="${proposition}">Copy</button>
-        </div>
-      </div>
-    `).join('');
-
-    resultsContainer.innerHTML = `
-      <div class="results-grid">
-        ${resultsHtml}
-      </div>
-    `;
-
-    // Update counter and show action buttons
-    resultsCounter.textContent = `(${propositions.length} variations)`;
-    resultsActionsDiv.style.display = 'flex';
-    refineBtn.disabled = false;
-    window.simpleOnlineToolAnalytics?.trackComplete('generate');
-
-    // Add event listeners to copy buttons
-    const copyButtons = resultsContainer.querySelectorAll('.copy-btn');
-    copyButtons.forEach(button => {
-      button.addEventListener('click', (e) => {
-        const text = e.target.getAttribute('data-text');
-        copyToClipboard(text, e.target);
-      });
-    });
-  }
-
-  generateBtn.addEventListener('click', () => {
-    const inputs = {
-      audience: targetAudienceInput.value.trim(),
-      problem: mainProblemInput.value.trim(),
-      product: productNameInput.value.trim(),
-      feature: keyFeatureInput.value.trim(),
-      benefit: keyBenefitInput.value.trim()
-    };
-
-    // Validate inputs (benefit is optional)
-    if (!inputs.audience || !inputs.problem || !inputs.product || !inputs.feature) {
-      displayResults([]); // This will show error message
-      return;
-    }
-
-      if (!inputs.benefit) inputs.benefit = 'your intended outcome';
-
-    const focus = document.getElementById('message-focus').value;
-    const count = Number(document.getElementById('variation-count').value);
-    const eligibleFormulas = focus === 'all' ? formulas : formulas.filter(formula => formula.focus === focus);
-    const shuffled = [...eligibleFormulas].sort(() => Math.random() - 0.5);
-    const propositions = shuffled.slice(0, Math.min(count, shuffled.length))
-      .map(formula => generateValueProposition(formula, inputs));
-
-    displayResults(propositions);
-  });
-
-  // Enable generate button when required fields are filled
   function checkFormValidity() {
-    const requiredFields = [targetAudienceInput, mainProblemInput, productNameInput, keyFeatureInput];
-    const allFilled = requiredFields.every(field => field.value.trim() !== '');
-    generateBtn.disabled = !allFilled;
+    generateBtn.disabled = !['audience', 'problem', 'product', 'feature']
+      .every(key => fields[key].value.trim());
   }
 
-  // Add input event listeners to all form fields
-  [targetAudienceInput, mainProblemInput, productNameInput, keyFeatureInput, keyBenefitInput].forEach(input => {
-    input.addEventListener('input', checkFormValidity);
-    
-    // Add Enter key support
-    input.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter' && !generateBtn.disabled) {
-        generateBtn.click();
+  async function copyText(text, button) {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const temporary = document.createElement('textarea');
+        temporary.value = text;
+        temporary.setAttribute('readonly', '');
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        document.body.appendChild(temporary);
+        temporary.select();
+        const copied = document.execCommand('copy');
+        temporary.remove();
+        if (!copied) throw new Error('Clipboard access is unavailable');
+      }
+      window.simpleOnlineToolAnalytics?.trackAction('copy');
+      if (button) {
+        const previous = button.textContent;
+        button.textContent = 'Copied!';
+        button.disabled = true;
+        window.setTimeout(() => {
+          button.textContent = previous;
+          button.disabled = false;
+        }, 1400);
+      }
+    } catch (error) {
+      generationNotes.textContent = 'Copy was blocked by the browser. Select the draft text and copy it manually.';
+    }
+  }
+
+  function renderDrafts(result) {
+    latestDrafts = result.drafts;
+    if (!latestDrafts.length) {
+      const emptyMessage = result.missing.length
+        ? 'Add the four required details to generate drafts.'
+        : (result.notes.join(' ') || 'No drafts are available for the selected format and message angle.');
+      resultsContainer.innerHTML = `<p class="error-message">${escapeHtml(emptyMessage)}</p>`;
+      resultsCounter.textContent = '';
+      resultsActions.style.display = 'none';
+      refineBtn.disabled = true;
+      generationNotes.textContent = '';
+      return;
+    }
+
+    resultsContainer.innerHTML = latestDrafts.map((draft, index) => {
+      const canvasMarkup = draft.canvas ? `
+        <div class="value-canvas">
+          <div class="value-canvas-heading">
+            <div class="result-label">Customer segment</div>
+            <p>${escapeHtml(fields.audience.value.trim())}</p>
+          </div>
+          <div class="value-canvas-columns">
+            <section class="value-canvas-column customer-profile" aria-label="Customer profile">
+              <h3>Customer profile</h3>
+              <div class="value-canvas-cell"><h4>Customer jobs</h4><p>${escapeHtml(draft.canvas.customerJobs)}</p></div>
+              <div class="value-canvas-cell"><h4>Customer pains</h4><p>${escapeHtml(draft.canvas.customerPains)}</p></div>
+              <div class="value-canvas-cell"><h4>Customer gains</h4><p>${escapeHtml(draft.canvas.customerGains)}</p></div>
+            </section>
+            <section class="value-canvas-column value-map" aria-label="Value map">
+              <h3>Value map</h3>
+              <div class="value-canvas-cell"><h4>Products &amp; services</h4><p>${escapeHtml(draft.canvas.productsServices)}</p></div>
+              <div class="value-canvas-cell"><h4>Pain relievers</h4><p>${escapeHtml(draft.canvas.painRelievers)}</p></div>
+              <div class="value-canvas-cell"><h4>Gain creators</h4><p>${escapeHtml(draft.canvas.gainCreators)}</p></div>
+            </section>
+          </div>
+        </div>` : `
+        <div class="result-body">
+          <div class="result-label">${escapeHtml(draft.label)}</div>
+          <p class="result-text">${escapeHtml(draft.text)}</p>
+        </div>`;
+      return `
+        <article class="result-item ${draft.canvas ? 'value-canvas-result' : ''}">
+          ${draft.canvas ? '' : `<div class="result-number">${index + 1}.</div>`}
+          <div class="result-content">
+            ${canvasMarkup}
+            ${draft.reviewNotes.length ? `<ul class="draft-review-notes">${draft.reviewNotes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul>` : ''}
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn btn-secondary copy-btn" data-index="${index}">Copy</button>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    resultsCounter.textContent = `(${latestDrafts.length} drafts)`;
+    resultsActions.style.display = 'flex';
+    refineBtn.disabled = false;
+    generationNotes.textContent = result.notes.join(' ');
+    window.simpleOnlineToolAnalytics?.trackComplete('generate');
+  }
+
+  function runGeneration(offset = 0) {
+    const result = generateValuePropositionDrafts(readInputs(), {
+      format: byId('output-format').value,
+      focus: byId('message-focus').value,
+      count: Number(byId('variation-count').value),
+      offset
+    });
+    renderDrafts(result);
+    nextOffset = offset + result.drafts.length;
+    refineBtn.disabled = !result.drafts.length || nextOffset >= result.totalAvailable;
+  }
+
+  generateBtn.addEventListener('click', () => runGeneration(0));
+  refineBtn.addEventListener('click', () => runGeneration(nextOffset));
+
+  Object.values(fields).forEach(field => {
+    field.addEventListener('input', () => {
+      nextOffset = 0;
+      invalidateResults();
+      checkFormValidity();
+    });
+    field.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !generateBtn.disabled) {
+        event.preventDefault();
+        runGeneration(0);
       }
     });
   });
-
-  // Add "Get More Variations" button functionality
-  const refineBtn = document.getElementById('refine-btn');
-  refineBtn.addEventListener('click', () => {
-    // Re-run generation with different random selections
-    generateBtn.click();
+  ['output-format', 'message-focus', 'variation-count'].forEach(id => {
+    byId(id).addEventListener('change', () => {
+      nextOffset = 0;
+      invalidateResults();
+      refineBtn.disabled = true;
+    });
   });
 
-  // Add Select All and Copy All functionality
-  const selectAllBtn = document.getElementById('select-all-btn');
-  const copyAllBtn = document.getElementById('copy-all-btn');
-  const resultsActionsDiv = document.getElementById('results-actions');
-  const resultsCounter = document.getElementById('results-counter');
-
-  selectAllBtn.addEventListener('click', () => {
-    const resultTexts = document.querySelectorAll('.result-item .result-text');
-    if (window.getSelection) {
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      resultTexts.forEach(textEl => {
-        const range = document.createRange();
-        range.selectNodeContents(textEl);
-        selection.addRange(range);
-      });
-    }
+  resultsContainer.addEventListener('click', event => {
+    const button = event.target.closest('.copy-btn');
+    if (!button) return;
+    const draft = latestDrafts[Number(button.dataset.index)];
+    if (draft) copyText(draft.text, button);
   });
 
-  copyAllBtn.addEventListener('click', () => {
-    const resultTexts = document.querySelectorAll('.result-item .result-text');
-    const allText = Array.from(resultTexts).map(el => el.textContent).join('\n\n');
-    copyToClipboard(allText, copyAllBtn);
+  byId('copy-all-btn').addEventListener('click', event => {
+    const text = latestDrafts.map((draft, index) => `${index + 1}. ${draft.label}\n${draft.text}`).join('\n\n');
+    if (text) copyText(text, event.currentTarget);
   });
 
-  // Initial form validation check
+  byId('select-all-btn').addEventListener('click', () => {
+    const selection = window.getSelection?.();
+    if (!selection) return;
+    selection.removeAllRanges();
+    const range = document.createRange();
+    range.selectNodeContents(resultsContainer);
+    selection.addRange(range);
+  });
+
+  byId('download-results-btn').addEventListener('click', () => {
+    if (!latestDrafts.length) return;
+    const text = latestDrafts.map((draft, index) =>
+      `${index + 1}. ${draft.label}\n${draft.text}${draft.reviewNotes.length ? `\nReview: ${draft.reviewNotes.join(' ')}` : ''}`
+    ).join('\n\n');
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'value-proposition-drafts.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.simpleOnlineToolAnalytics?.trackAction('download');
+  });
+
   checkFormValidity();
 }
