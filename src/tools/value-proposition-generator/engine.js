@@ -144,7 +144,7 @@ export function generateValuePropositionDrafts(rawInputs, options = {}) {
         `Products and services: ${canvas.productsServices}`,
         `Pain relievers: ${canvas.painRelievers}`,
         `Gain creators: ${canvas.gainCreators}`
-      ].join("\\n");
+      ].join("\n");
       candidates.push({
         id: "canvas-1",
         type: "canvas",
