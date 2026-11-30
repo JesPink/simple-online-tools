@@ -551,9 +551,10 @@ export async function init() {
     startTimerBtn.textContent = isFinished ? 'Start new meeting' : isPaused ? 'Resume meeting' : 'Start meeting';
     renderParticipants();
     const sessionLocked = hasStarted;
-    [meetingTitleInput, currencySelect, $('prep-minutes'), $('followup-minutes'), $('overhead-percent'), $('additional-expenses'), $('estimated-value')].forEach(input => {
+    [meetingTitleInput, currencySelect, $('prep-minutes'), $('followup-minutes'), $('overhead-percent'), $('additional-expenses')].forEach(input => {
       input.disabled = sessionLocked;
     });
+    $('estimated-value').disabled = isFinished;
   }
 
   function updateTimerDisplay() {
