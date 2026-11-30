@@ -95,6 +95,7 @@ export function render() {
               </div>
 
               <div class="section-title">Live Meeting Timer</div>
+              <p class="section-help">Set attendee rates and cost assumptions before starting. These inputs lock during a timed meeting so its saved calculation uses one consistent set of values; reset the timer to change them.</p>
               <div class="meeting-controls">
                 <div class="timer-display" aria-live="off">
                   <div class="timer-time" id="timer-display">00:00:00</div>
@@ -365,7 +366,7 @@ export async function init() {
   }
 
   function renderParticipants() {
-    const locked = isRunning || isPaused;
+    const locked = hasStarted;
     participantNameInput.disabled = locked;
     rateBasisSelect.disabled = locked;
     rateInput.disabled = locked;
@@ -549,6 +550,10 @@ export async function init() {
     resetTimerBtn.disabled = !hasStarted && !isFinished;
     startTimerBtn.textContent = isFinished ? 'Start new meeting' : isPaused ? 'Resume meeting' : 'Start meeting';
     renderParticipants();
+    const sessionLocked = hasStarted;
+    [meetingTitleInput, currencySelect, $('prep-minutes'), $('followup-minutes'), $('overhead-percent'), $('additional-expenses'), $('estimated-value')].forEach(input => {
+      input.disabled = sessionLocked;
+    });
   }
 
   function updateTimerDisplay() {
@@ -768,7 +773,7 @@ export async function init() {
   addParticipantBtn.addEventListener('click', addParticipant);
   participantsList.addEventListener('click', event => {
     const button = event.target.closest('.remove-btn');
-    if (!button || isRunning || isPaused) return;
+    if (!button || hasStarted) return;
     const id = Number(button.dataset.id);
     participants = participants.filter(person => person.id !== id);
     meetingStatus.textContent = 'Attendee group removed.';
