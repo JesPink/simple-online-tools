@@ -277,19 +277,45 @@ export async function init() {
       return;
     }
 
-    resultsContainer.innerHTML = latestDrafts.map((draft, index) => `
-      <article class="result-item">
-        <div class="result-number">${index + 1}.</div>
+    resultsContainer.innerHTML = latestDrafts.map((draft, index) => {
+      const canvasMarkup = draft.canvas ? `
+        <div class="value-canvas">
+          <div class="value-canvas-heading">
+            <div class="result-label">Customer segment</div>
+            <p>${escapeHtml(fields.audience.value.trim())}</p>
+          </div>
+          <div class="value-canvas-columns">
+            <section class="value-canvas-column customer-profile" aria-label="Customer profile">
+              <h3>Customer profile</h3>
+              <div class="value-canvas-cell"><h4>Customer jobs</h4><p>${escapeHtml(draft.canvas.customerJobs)}</p></div>
+              <div class="value-canvas-cell"><h4>Customer pains</h4><p>${escapeHtml(draft.canvas.customerPains)}</p></div>
+              <div class="value-canvas-cell"><h4>Customer gains</h4><p>${escapeHtml(draft.canvas.customerGains)}</p></div>
+            </section>
+            <section class="value-canvas-column value-map" aria-label="Value map">
+              <h3>Value map</h3>
+              <div class="value-canvas-cell"><h4>Products &amp; services</h4><p>${escapeHtml(draft.canvas.productsServices)}</p></div>
+              <div class="value-canvas-cell"><h4>Pain relievers</h4><p>${escapeHtml(draft.canvas.painRelievers)}</p></div>
+              <div class="value-canvas-cell"><h4>Gain creators</h4><p>${escapeHtml(draft.canvas.gainCreators)}</p></div>
+            </section>
+          </div>
+        </div>` : `
         <div class="result-content">
           <div class="result-label">${escapeHtml(draft.label)}</div>
           <p class="result-text">${escapeHtml(draft.text)}</p>
-          ${draft.reviewNotes.length ? `<ul class="draft-review-notes">${draft.reviewNotes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul>` : ''}
-        </div>
-        <div class="result-actions">
-          <button type="button" class="btn btn-secondary copy-btn" data-index="${index}">Copy</button>
-        </div>
-      </article>
-    `).join('');
+        </div>`;
+      return `
+        <article class="result-item ${draft.canvas ? 'value-canvas-result' : ''}">
+          ${draft.canvas ? '' : `<div class="result-number">${index + 1}.</div>`}
+          <div class="result-content">
+            ${canvasMarkup}
+            ${draft.reviewNotes.length ? `<ul class="draft-review-notes">${draft.reviewNotes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul>` : ''}
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn btn-secondary copy-btn" data-index="${index}">Copy</button>
+          </div>
+        </article>
+      `;
+    }).join('');
 
     resultsCounter.textContent = `(${latestDrafts.length} drafts)`;
     resultsActions.style.display = 'flex';
