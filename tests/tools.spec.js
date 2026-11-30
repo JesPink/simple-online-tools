@@ -343,22 +343,23 @@ test.describe('Passive Voice Detector Functionality', () => {
     await page.waitForLoadState('networkidle');
 
     await page.locator('#text-input').fill(
-      'The report must be carefully reviewed by the editor. The application has already been approved by the manager.'
+      'The report must be carefully reviewed by the editor. The application has already been approved by the manager. The work will have been completed by the engineers.'
     );
     await page.locator('#analyze-btn').click();
 
     await expect(page.locator('.suggestions-list')).toContainText('The editor must carefully review the report.');
     await expect(page.locator('.suggestions-list')).toContainText('The manager has already approved the application.');
+    await expect(page.locator('.suggestions-list')).toContainText('The engineers will have completed the work.');
     await expect(page.locator('.apply-all-safe-rewrites-btn')).toBeVisible();
     await page.locator('.apply-all-safe-rewrites-btn').click();
 
     await expect(page.locator('#text-input')).toHaveValue(
-      'The editor must carefully review the report. The manager has already approved the application.'
+      'The editor must carefully review the report. The manager has already approved the application. The engineers will have completed the work.'
     );
     await expect(page.locator('#undo-rewrite-btn')).toBeVisible();
     await page.locator('#undo-rewrite-btn').click();
     await expect(page.locator('#text-input')).toHaveValue(
-      'The report must be carefully reviewed by the editor. The application has already been approved by the manager.'
+      'The report must be carefully reviewed by the editor. The application has already been approved by the manager. The work will have been completed by the engineers.'
     );
   });
 
