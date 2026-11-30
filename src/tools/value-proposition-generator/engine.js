@@ -1,0 +1,138 @@
+const FORMULAS = {
+  proposition: [
+    ({ audience, problem, product, feature, benefit }) =>
+      `For ${audience} who ${problem}, ${product} uses ${feature} to ${benefit || "help address that need"}.`,
+    ({ audience, problem, product, feature, benefit }) =>
+      `${product} helps ${audience} work on ${problem} with ${feature}${benefit ? `, supporting ${benefit}` : ""}.`,
+    ({ audience, problem, product, feature }) =>
+      `A practical option for ${audience}: ${product} brings ${feature} to the challenge of ${problem}.`
+  ],
+  usp: [
+    ({ audience, product, feature, differentiator, alternative }) =>
+      alternative && differentiator
+        ? `Compared with ${alternative}, ${product} is designed for ${audience} with ${differentiator}.`
+        : differentiator
+          ? `${product} gives ${audience} a distinct approach through ${differentiator}.`
+          : `${product} is designed for ${audience} who need ${feature} to address ${problem}.`,
+    ({ audience, product, feature, differentiator, alternative }) =>
+      alternative && differentiator
+        ? `For ${audience} choosing between ${alternative} and other options, ${product} offers ${differentiator}.`
+        : `${audience} can use ${product} for ${feature}, focused on ${problem}.`,
+    ({ audience, product, feature, differentiator }) =>
+      differentiator
+        ? `The difference for ${audience}: ${product} combines ${feature} with ${differentiator}.`
+        : `${product}: ${feature} for ${audience} working through ${problem}.`
+  ],
+  headline: [
+    ({ product, benefit, feature }) => benefit ? `${benefit}, with ${product}.` : `${feature}, built around your needs.`,
+    ({ audience, product, problem }) => `${product} for ${audience}: a clearer way to approach ${problem}.`,
+    ({ product, feature }) => `Make more of ${feature} with ${product}.`
+  ],
+  elevator: [
+    ({ audience, problem, product, feature, benefit }) =>
+      `We built ${product} for ${audience} who face ${problem}. It uses ${feature}${benefit ? ` to help ${benefit}` : ""}.`,
+    ({ audience, product, feature, problem }) =>
+      `${product} helps ${audience} address ${problem} by bringing ${feature} into their workflow.`,
+    ({ audience, product, feature, benefit }) =>
+      `If you are ${audience}, ${product} gives you ${feature}${benefit ? ` to support ${benefit}` : ""}.`
+  ],
+  beforeAfter: [
+    ({ audience, problem, product, feature, benefit }) =>
+      `Before: ${problem}. With ${product}, ${audience} can use ${feature}${benefit ? ` to work toward ${benefit}` : ""}.`,
+    ({ audience, problem, product, feature }) =>
+      `From ${problem} to a more structured approach: ${product} gives ${audience} ${feature}.`,
+    ({ audience, problem, product, feature, benefit }) =>
+      `${audience} dealing with ${problem} can turn to ${product} for ${feature}${benefit ? `, with ${benefit} as the intended outcome` : ""}.`
+  ],
+  proofLed: [
+    ({ audience, product, feature, proof }) =>
+      `${product} supports ${audience} with ${feature}. Evidence: ${proof}.`,
+    ({ audience, product, benefit, proof }) =>
+      `For ${audience}, ${product} is built around ${benefit || "a defined customer need"}—supported by ${proof}.`,
+    ({ product, differentiator, proof }) =>
+      `${product}${differentiator ? ` is differentiated by ${differentiator}` : " is shaped around a specific customer need"}; supporting evidence: ${proof}.`
+  ]
+};
+
+const LABELS = {
+  proposition: "Value proposition",
+  usp: "USP / differentiation",
+  headline: "Website headline",
+  elevator: "Elevator pitch",
+  beforeAfter: "Before & after",
+  proofLed: "Proof-led message"
+};
+
+const FOCUS = {
+  proposition: "all",
+  usp: "differentiation",
+  headline: "benefit",
+  elevator: "all",
+  beforeAfter: "problem",
+  proofLed: "differentiation"
+};
+
+function clean(value) {
+  return String(value ?? "").trim().replace(/\\s+/g, " ");
+}
+
+export function generateValuePropositionDrafts(rawInputs, options = {}) {
+  const inputs = Object.fromEntries(
+    ["audience", "problem", "product", "feature", "benefit", "alternative", "competitorStrength", "differentiator", "proof"]
+      .map(key => [key, clean(rawInputs[key])])
+  );
+
+  const missing = ["audience", "problem", "product", "feature"].filter(key => !inputs[key]);
+  if (missing.length) return { drafts: [], missing, notes: [] };
+
+  const format = options.format || "all";
+  const focus = options.focus || "all";
+  const count = Math.max(1, Math.min(8, Number(options.count) || 5));
+  const formats = format === "all" ? Object.keys(FORMULAS) : [format];
+  const candidates = [];
+
+  for (const type of formats) {
+    const formulas = FORMULAS[type];
+    if (!formulas) continue;
+    if (focus !== "all" && FOCUS[type] !== "all" && FOCUS[type] !== focus) continue;
+    if (type === "proofLed" && !inputs.proof) continue;
+    formulas.forEach((build, index) => {
+      const text = build(inputs).replace(/\\s+/g, " ").trim();
+      if (text && !candidates.some(item => item.text.toLowerCase() === text.toLowerCase())) {
+        candidates.push({
+          id: `${type}-${index + 1}`,
+          type,
+          label: LABELS[type],
+          focus: FOCUS[type],
+          text,
+          reviewNotes: [
+            ...(type === "usp" && inputs.alternative && inputs.differentiator
+              ? ["Verify the comparison against the alternative's current offer before publishing."]
+              : []),
+            ...(type === "proofLed"
+              ? ["Confirm the supplied evidence is current, representative, and supports the exact claim."]
+              : []),
+            ...(!inputs.benefit && ["Add a specific customer outcome if you can substantiate one."]),
+            ...(!inputs.differentiator && type === "usp"
+              ? ["Add a meaningful, customer-relevant difference to make this a stronger USP."]
+              : [])
+          ]
+        });
+      }
+    });
+  }
+
+  // Deterministic rotation: "more variations" can request the next batch without
+  // repeating a draft from the previous batch until the available set is exhausted.
+  const offset = Math.max(0, Number(options.offset) || 0) % Math.max(candidates.length, 1);
+  const rotated = candidates.slice(offset).concat(candidates.slice(0, offset));
+  const drafts = rotated.slice(0, count);
+
+  const notes = [];
+  if (!inputs.differentiator) notes.push("Add a specific difference customers care about to strengthen USP drafts.");
+  if (inputs.alternative && !inputs.differentiator) notes.push("You named an alternative; add your verified difference before making a comparison.");
+  if (inputs.differentiator && !inputs.alternative) notes.push("Add the main alternative customers use for a more specific comparison.");
+  if (!inputs.proof) notes.push("Add a customer quote, measured result, case study, or other evidence for proof-led messaging.");
+
+  return { drafts, missing: [], notes, totalAvailable: candidates.length };
+}
