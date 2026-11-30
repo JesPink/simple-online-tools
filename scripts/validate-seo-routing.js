@@ -79,7 +79,7 @@ else {
         'meta-description-generator': 'Draft meta description ideas from a page title and summary. Compare template-based variations, check character counts, and edit before publishing.',
         'meeting-cost-calculator': 'Track a meeting\'s live cost from participant hourly rates and elapsed time. Add attendees, pause or reset the timer, and view cost projections.',
         'email-extractor': 'Extract email addresses from text or files. Group duplicates, filter domains, review source matches, and export results privately in your browser.',
-        'word-counter': 'Count words, characters, sentences, paragraphs, and reading time instantly. Set word and character limits, review word frequency, and export a CSV report.'
+        'word-counter': 'Count words, letters, characters, numbers, and symbols online. Check sentences, paragraphs, reading time, word limits, and export a detailed report.'
       };
       for (const tool of categoryTools) {
         if (requiredShortDescriptions[tool.slug] && tool.seo?.metaDescription !== requiredShortDescriptions[tool.slug]) {
