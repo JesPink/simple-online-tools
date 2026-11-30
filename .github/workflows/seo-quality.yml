@@ -50,3 +50,6 @@ jobs:
 
       - name: Run text and JSON converter mobile regression tests
         run: npx playwright test --project="Mobile Chrome" tests/text-json-converters.spec.js
+
+      - name: Run Case Converter mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/foundation.spec.js tests/tools.spec.js --grep="case-converter|Case Converter"
