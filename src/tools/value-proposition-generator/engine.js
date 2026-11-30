@@ -117,7 +117,7 @@ const FOCUS = {
 };
 
 function clean(value) {
-  return String(value ?? "").trim().replace(/\\s+/g, " ");
+  return String(value ?? "").trim().replace(/\s+/g, " ");
 }
 
 export function generateValuePropositionDrafts(rawInputs, options = {}) {
