@@ -184,6 +184,11 @@ test.describe('Word Counter extended E2E', () => {
     await page.locator('#download-stats-btn').click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe('word-count-report.csv');
+    const stream = await download.createReadStream();
+    let csv = '';
+    for await (const chunk of stream) csv += chunk.toString();
+    expect(csv).toContain('"Words","3"');
+    expect(csv).toContain('"alpha","1"');
   });
 
   test('clears text, counters and target progress', async ({ page }) => {
