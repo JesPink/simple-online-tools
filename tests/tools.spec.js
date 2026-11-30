@@ -893,6 +893,7 @@ test.describe('SEO content accuracy', () => {
     await expect(content).toContainText('does not measure meeting quality');
     await expect(content).toContainText('does not verify business outcomes');
     await expect(content).toContainText('does not automatically add employer taxes');
+    await expect(content).toContainText('attendee or role names, pay rates, headcounts');
     await expect(content).not.toContainText('37% of their time in meetings');
     await expect(content).not.toContainText('Long-Term Meeting ROI Analysis');
   });
