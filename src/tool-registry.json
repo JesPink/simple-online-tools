@@ -113,9 +113,9 @@
   },
   {
     "slug": "passive-voice-detector",
-    "title": "Passive Voice Checker & Detector | Free Online Tool",
-    "description": "Detect common passive-voice patterns, review highlighted sentences, and apply active rewrites for supported constructions. Free online checker.",
-    "keywords": "passive voice detector, passive voice checker, free passive voice checker, passive sentence checker, passive voice examples, passive to active voice",
+    "title": "Passive Voice Checker & Detector | Free Tool",
+    "description": "Detect common passive-voice patterns, review sentence-level explanations, and apply supported active rewrites individually or in batches.",
+    "keywords": "passive voice detector, passive voice checker, passive sentence checker, passive to active voice converter, active voice rewrite, passive voice examples",
     "category": "text-tools",
     "primaryCategory": "text-and-writing",
     "tags": [
@@ -136,8 +136,8 @@
     ],
     "seo": {
       "focusKeyword": "passive voice detector",
-      "metaTitle": "Passive Voice Checker & Detector – Free Online Tool",
-      "metaDescription": "Check text for passive voice, review highlighted sentences and explanations, and apply active rewrites when the actor is clear. Free online tool.",
+      "metaTitle": "Passive Voice Checker & Detector | Free Tool",
+      "metaDescription": "Detect passive voice, review sentence-level explanations, and apply safe rewrites for supported simple, modal, and perfect constructions. Free tool.",
       "canonicalUrl": "/tools/passive-voice-detector/",
       "lastModified": "2026-11-30",
       "author": "Simple Online Tools",
@@ -147,8 +147,8 @@
   {
     "slug": "value-proposition-generator",
     "title": "Value Proposition Generator | Free USP Statement Maker",
-    "description": "Create 3, 5, or 8 template-based value proposition and USP drafts from your audience, customer problem, product, feature, and benefit.",
-    "keywords": "value proposition generator, value proposition maker, value proposition statement, value statement generator, unique selling proposition generator, USP statement maker",
+    "description": "Generate value propositions, USP statements, headlines, elevator pitches, customer jobs-pains-gains summaries, and proof-led drafts.",
+    "keywords": "value proposition generator, value proposition maker, value proposition statement, unique selling proposition generator, USP statement maker, value statement generator, competitor comparison",
     "category": "productivity-tools",
     "primaryCategory": "productivity-and-business",
     "tags": [
@@ -171,8 +171,8 @@
     ],
     "seo": {
       "focusKeyword": "value proposition generator",
-      "metaTitle": "Free Value Proposition Generator & USP Statement Maker",
-      "metaDescription": "Create 3, 5, or 8 value proposition and USP drafts from your audience, problem, product, feature, and benefit. Free template-based tool.",
+      "metaTitle": "Value Proposition Generator & USP Maker | Free",
+      "metaDescription": "Create value propositions, USP statements, headlines, and customer-fit summaries. Compare alternatives using your inputs and add evidence-led proof points.",
       "canonicalUrl": "/tools/value-proposition-generator/",
       "lastModified": "2026-11-30",
       "author": "Simple Online Tools",
