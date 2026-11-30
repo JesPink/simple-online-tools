@@ -218,6 +218,10 @@ export async function init() {
         : "You reached your " + unit + " goal.";
   }
 
+  function updateTargets() {
+    updateTargets();
+  }
+
   function renderFrequency(items) {
     const list = document.getElementById("top-words");
     list.replaceChildren();
@@ -323,8 +327,8 @@ export async function init() {
     scheduleUpdate();
   });
 
-  wordGoalInput.addEventListener("input", updateStats);
-  characterLimitInput.addEventListener("input", updateStats);
+  wordGoalInput.addEventListener("input", updateTargets);
+  characterLimitInput.addEventListener("input", updateTargets);
 
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files?.[0];
