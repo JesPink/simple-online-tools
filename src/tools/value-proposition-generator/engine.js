@@ -114,7 +114,7 @@ export function generateValuePropositionDrafts(rawInputs, options = {}) {
             ...(type === "proofLed"
               ? ["Confirm the supplied evidence is current, representative, and supports the exact claim."]
               : []),
-            ...(!inputs.benefit && ["Add a specific customer outcome if you can substantiate one."]),
+            ...(!inputs.benefit ? ["Add a specific customer outcome if you can substantiate one."] : []),
             ...(!inputs.differentiator && type === "usp"
               ? ["Add a meaningful, customer-relevant difference to make this a stronger USP."]
               : [])
