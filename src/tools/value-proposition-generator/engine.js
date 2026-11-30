@@ -11,18 +11,6 @@ const FORMULAS = {
     ({ audience, problem, product, feature }) =>
       `A focused way for ${audience} to address ${problem}: ${product} and ${feature}.`
   ],
-  canvas: [
-    ({ audience, customerJob, problem, product, feature, benefit, painReliever, gainCreator }) =>
-      `For ${audience}: customer job — ${customerJob || problem}; customer pain — ${problem}; offer — ${product}; pain reliever — ${painReliever || feature}; desired gain — ${benefit || "a more useful outcome"}; gain creator — ${gainCreator || feature}.`,
-    ({ audience, customerJob, problem, product, feature, benefit, painReliever, gainCreator }) =>
-      `Customer-fit hypothesis: ${audience} want to ${customerJob || `address ${problem}`}; they struggle with ${problem}; ${product} uses ${painReliever || feature} to reduce that friction and ${gainCreator || feature} to support ${benefit || "their desired outcome"}.`,
-    ({ audience, problem, product, feature, benefit, painReliever, gainCreator }) =>
-      `Offer-to-need match for ${audience}: ${product} offers ${feature}; pain addressed: ${painReliever || problem}; gain supported: ${gainCreator || benefit || feature}.`,
-    ({ audience, customerJob, problem, product, feature, painReliever, gainCreator }) =>
-      `Value-fit map — segment: ${audience}; job: ${customerJob || problem}; pain: ${problem}; product/service: ${product} (${feature}); pain relief: ${painReliever || feature}; gain creation: ${gainCreator || feature}.`,
-    ({ audience, customerJob, problem, product, benefit, painReliever, gainCreator }) =>
-      `Fit to validate: ${audience} need to ${customerJob || `address ${problem}`}; the offer reduces ${problem} through ${painReliever || product}; the intended gain is ${benefit || gainCreator || "a better customer outcome"}.`
-  ],
   usp: [
     ({ audience, problem, product, feature, differentiator, alternative }) =>
       alternative && differentiator
@@ -132,14 +120,45 @@ export function generateValuePropositionDrafts(rawInputs, options = {}) {
   const format = options.format || "all";
   const focus = options.focus || "all";
   const count = Math.max(1, Math.min(8, Number(options.count) || 5));
-  const formats = format === "all" ? Object.keys(FORMULAS) : [format];
+  const formats = format === "all" ? [...Object.keys(FORMULAS), "canvas"] : [format];
   const candidates = [];
 
   for (const type of formats) {
-    const formulas = FORMULAS[type];
-    if (!formulas) continue;
     if (focus !== "all" && !FOCUS[type].includes(focus)) continue;
     if (type === "proofLed" && !inputs.proof) continue;
+
+    if (type === "canvas") {
+      const canvas = {
+        customerJobs: inputs.customerJob || "Not provided yet",
+        customerPains: inputs.problem || "Not provided yet",
+        customerGains: inputs.benefit || "Not provided yet",
+        productsServices: [inputs.product, inputs.feature].filter(Boolean).join(" — ") || "Not provided yet",
+        painRelievers: inputs.painReliever || "Not provided yet",
+        gainCreators: inputs.gainCreator || "Not provided yet"
+      };
+      const text = [
+        `Customer segment: ${inputs.audience}`,
+        `Customer jobs: ${canvas.customerJobs}`,
+        `Customer pains: ${canvas.customerPains}`,
+        `Customer gains: ${canvas.customerGains}`,
+        `Products and services: ${canvas.productsServices}`,
+        `Pain relievers: ${canvas.painRelievers}`,
+        `Gain creators: ${canvas.gainCreators}`
+      ].join("\\n");
+      candidates.push({
+        id: "canvas-1",
+        type: "canvas",
+        label: LABELS.canvas,
+        focus: FOCUS.canvas,
+        text,
+        canvas,
+        reviewNotes: ["Treat this as a fit hypothesis. Validate the customer job, pain, and desired gain with real customer evidence."]
+      });
+      continue;
+    }
+
+    const formulas = FORMULAS[type];
+    if (!formulas) continue;
     formulas.forEach((build, index) => {
       const text = build(inputs).replace(/\s+/g, " ").trim();
       if (text && !candidates.some(item => item.text.toLowerCase() === text.toLowerCase())) {
