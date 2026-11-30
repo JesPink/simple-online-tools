@@ -193,6 +193,7 @@ export async function init() {
   const elements = Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, document.getElementById(id)]));
   let currentStats = analyzeText("");
   let updateTimer = null;
+  let completionTimer = null;
   let hasStarted = false;
 
   function number(value) {
@@ -260,10 +261,17 @@ export async function init() {
     updateTargets();
     renderFrequency(currentStats.topWords);
     analysisStatus.textContent = text.trim() ? "Updated just now" : "Ready to count";
-    if (text.trim()) window.simpleOnlineToolAnalytics?.trackComplete("analyze");
+  }
+
+  function scheduleCompletion() {
+    if (completionTimer) clearTimeout(completionTimer);
+    completionTimer = setTimeout(() => {
+      if (textInput.value.trim()) window.simpleOnlineToolAnalytics?.trackComplete("analyze");
+    }, 800);
   }
 
   function scheduleUpdate() {
+    scheduleCompletion();
     if (updateTimer) clearTimeout(updateTimer);
     if (textInput.value.length > 20000) {
       analysisStatus.textContent = "Updating statistics…";
@@ -368,6 +376,7 @@ export async function init() {
         window.simpleOnlineToolAnalytics?.trackStart();
       }
       updateStats();
+      scheduleCompletion();
       feedback.textContent = "Imported " + file.name + ".";
       window.simpleOnlineToolAnalytics?.trackAction("import");
     } catch {
@@ -420,5 +429,6 @@ export async function init() {
   updateStats();
   return () => {
     if (updateTimer) clearTimeout(updateTimer);
+    if (completionTimer) clearTimeout(completionTimer);
   };
 }
