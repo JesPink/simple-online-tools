@@ -7,6 +7,14 @@ const FORMULAS = {
     ({ audience, problem, product, feature }) =>
       `A practical option for ${audience}: ${product} brings ${feature} to the challenge of ${problem}.`
   ],
+  canvas: [
+    ({ audience, customerJob, problem, product, feature, benefit, painReliever, gainCreator }) =>
+      `For ${audience}, the key job is ${customerJob || problem}. ${product} addresses the pain of ${problem} through ${painReliever || feature}, aiming to create ${benefit || "a more useful outcome"} with ${gainCreator || feature}.`,
+    ({ audience, customerJob, problem, product, feature, benefit, painReliever, gainCreator }) =>
+      `Customer-fit hypothesis: ${audience} want to ${customerJob || problem}; they struggle with ${problem}; ${product} uses ${painReliever || feature} to reduce that friction and ${gainCreator || feature} to support ${benefit || "their desired outcome"}.`,
+    ({ audience, problem, product, feature, benefit, painReliever, gainCreator }) =>
+      `Offer-to-need match for ${audience}: ${product} offers ${feature}; pain addressed: ${painReliever || problem}; gain supported: ${gainCreator || benefit || feature}.`
+  ],
   usp: [
     ({ audience, problem, product, feature, differentiator, alternative }) =>
       alternative && differentiator
@@ -61,6 +69,7 @@ const FORMULAS = {
 const LABELS = {
   proposition: "Value proposition",
   usp: "USP / differentiation",
+  canvas: "Customer fit / value canvas",
   headline: "Website headline",
   elevator: "Elevator pitch",
   beforeAfter: "Before & after",
@@ -70,6 +79,7 @@ const LABELS = {
 const FOCUS = {
   proposition: ["problem", "feature", "benefit"],
   usp: ["differentiation"],
+  canvas: ["problem", "feature", "benefit"],
   headline: ["benefit"],
   elevator: ["problem", "feature", "benefit"],
   beforeAfter: ["problem"],
@@ -82,7 +92,7 @@ function clean(value) {
 
 export function generateValuePropositionDrafts(rawInputs, options = {}) {
   const inputs = Object.fromEntries(
-    ["audience", "problem", "product", "feature", "benefit", "alternative", "competitorStrength", "differentiator", "proof"]
+    ["audience", "customerJob", "problem", "product", "feature", "benefit", "painReliever", "gainCreator", "alternative", "competitorStrength", "differentiator", "proof"]
       .map(key => [key, clean(rawInputs[key])])
   );
 
@@ -115,6 +125,9 @@ export function generateValuePropositionDrafts(rawInputs, options = {}) {
               : []),
             ...(type === "proofLed"
               ? ["Confirm the supplied evidence is current, representative, and supports the exact claim."]
+              : []),
+            ...(type === "canvas"
+              ? ["Treat this as a fit hypothesis. Validate the customer job, pain, and desired gain with real customer evidence."]
               : []),
             ...(!inputs.benefit ? ["Add a specific customer outcome if you can substantiate one."] : []),
             ...(!inputs.differentiator && type === "usp"
