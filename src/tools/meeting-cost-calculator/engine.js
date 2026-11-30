@@ -102,8 +102,9 @@ export function readMeetingHistory(storage) {
 export function writeMeetingHistory(history, storage) {
   try {
     const targetStorage = storage === undefined ? globalThis.localStorage : storage;
+    if (!targetStorage || typeof targetStorage.setItem !== 'function') return false;
     const safeHistory = Array.isArray(history) ? history.slice(0, MAX_HISTORY_ITEMS) : [];
-    targetStorage?.setItem(MEETING_HISTORY_KEY, JSON.stringify(safeHistory));
+    targetStorage.setItem(MEETING_HISTORY_KEY, JSON.stringify(safeHistory));
     return true;
   } catch {
     return false;
