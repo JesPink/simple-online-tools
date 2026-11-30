@@ -177,7 +177,7 @@ export function render() {
             </div>
             <section class="meeting-history-section">
               <div class="section-title">Saved Meeting History</div>
-              <p class="section-help">Saved records stay in this browser on this device. They are not synced to an account.</p>
+              <p class="section-help">Saved records include meeting names, attendee labels, pay rates, and costs. They stay in this browser on this device; clear history on shared devices.</p>
               <div id="history-container">
                 <p class="placeholder-text">Finished meetings you save will appear here.</p>
               </div>
@@ -245,7 +245,7 @@ export function render() {
           <h3>Can I calculate meeting ROI?</h3>
           <p>Yes. Enter your own estimate of the value created or costs avoided. The calculator compares that amount with meeting cost to show estimated net value and ROI; it does not verify the value input.</p>
           <h3>Where is meeting history stored?</h3>
-          <p>Saved meetings are stored in local browser storage on the device you are using. They are not uploaded to an account or synchronized to another device. You can export or clear the history from the tool.</p>
+          <p>Saved records include meeting titles, attendee or role names, pay rates, headcounts, duration, currency, and cost breakdowns. They stay in local browser storage on this device and are not uploaded to an account or synchronized to another device. Clear history when using a shared device, or export a CSV if you need a separate copy.</p>
           <h3>Does the currency selector convert exchange rates?</h3>
           <p>No. It changes number and currency formatting only. Enter all hourly rates and additional expenses in the currency you selected.</p>
 
@@ -403,7 +403,7 @@ export async function init() {
             <span>${escapeHtml(new Date(item.savedAt).toLocaleString())}</span>
           </div>
           <div class="meeting-history-details">
-            <span>${formatTime(Number(item.durationMinutes || 0) * 60000)}</span>
+            <span>${formatTime(Number(item.durationMinutes || 0) * 60000)} · ${Number(item.participantCount || 0)} attendees</span>
             <span>${formatCurrency(Number(item.totalCost || 0), item.currency || 'USD')}</span>
           </div>
         </article>
@@ -631,6 +631,9 @@ export async function init() {
       title: meetingTitleInput.value.trim() || 'Untitled meeting',
       currency: currencySelect.value,
       durationMinutes,
+      participantCount: metrics.participantCount,
+      prepMinutes: numberValue('prep-minutes'),
+      followupMinutes: numberValue('followup-minutes'),
       participants: participants.map(person => ({
         name: person.name,
         hourlyRate: person.hourlyRate,
