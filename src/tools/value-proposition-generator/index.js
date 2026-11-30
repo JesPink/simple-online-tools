@@ -37,7 +37,7 @@ export function render() {
               </div>
               <div class="form-group">
                 <label for="pain-reliever-input">How does your offer reduce that pain?</label>
-                <input type="text" id="pain-reliever-input" placeholder="e.g., clients choose from real-time available slots" />
+                <input type="text" id="pain-reliever-input" placeholder="e.g., live availability and customer-selected time slots" />
               </div>
               <div class="form-group">
                 <label for="gain-creator-input">How does it create the desired gain?</label>
@@ -51,7 +51,7 @@ export function render() {
               </div>
               <div class="form-group">
                 <label for="competitor-strength-input">What does that alternative do well?</label>
-                <input type="text" id="competitor-strength-input" placeholder="e.g., familiar workflow, low setup effort" />
+                <input type="text" id="competitor-strength-input" placeholder="e.g., a familiar workflow and low setup effort" />
               </div>
               <div class="form-group">
                 <label for="differentiator-input">Your meaningful difference</label>
