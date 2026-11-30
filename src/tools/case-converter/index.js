@@ -149,7 +149,7 @@ export function init() {
     const value = input.value;
     if (value) window.simpleOnlineToolAnalytics?.trackComplete("convert");
     charCount.textContent = value.length.toLocaleString();
-    wordCount.textContent = value.trim() ? value.trim().split(/\s+/u).length.toLocaleString() : "0";
+    wordCount.textContent = value.trim() ? (value.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) || []).length.toLocaleString() : "0";
     updateSelectedOutput();
     results.replaceChildren();
 
