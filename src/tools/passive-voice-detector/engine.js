@@ -647,7 +647,15 @@ function generateExtendedActiveRewrite(sentence) {
   const modifiers = '(?:(?:not|never|already|still|recently|just|yet|also|carefully|quickly|slowly|successfully|officially|properly|thoroughly|deliberately|widely|regularly|usually|often|frequently|quietly|publicly|privately|directly|independently|closely)\\s+)*';
   const modalPerfectPattern = new RegExp(
     '^([^,;.!?]+?)\\s+(will|would|shall|should|can|could|may|might|must)\\s+' +
-    '(' + modifiers + ')have\\s+been\\s+(' + modifiers + ')([\\p{L}]+)\\s+by\\s+([^,;.!?]+)([.!?]*)
+    '(' + modifiers + ')have\\s+been\\s+(' + modifiers + ')([\\p{L}]+)\\s+by\\s+([^,;.!?]+)([.!?]*)$',
+    'iu'
+  );
+  const modalPattern = new RegExp(
+    '^([^,;.!?]+?)\\s+(will|would|shall|should|can|could|may|might|must)\\s+' +
+    '(' + modifiers + ')be\\s+(' + modifiers + ')([\\p{L}]+)\\s+by\\s+([^,;.!?]+)([.!?]*)$',
+    'iu'
+  );
+  const perfectPattern = new RegExp(
     '^([^,;.!?]+?)\\s+(has|have|had)\\s+(' + modifiers + ')been\\s+(' + modifiers + ')([\\p{L}]+)\\s+by\\s+([^,;.!?]+)([.!?]*)$',
     'iu'
   );
