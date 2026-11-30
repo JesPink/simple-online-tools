@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  analyzeText, countCharacters, countParagraphs, countSentences,
+  analyzeText, countCharacterTypes, countCharacters, countParagraphs, countSentences,
   formatDuration, getWordFrequencies, getWords
 } from "../src/tools/word-counter/engine.js";
 
@@ -23,6 +23,20 @@ test("counts user-perceived grapheme characters, including emoji and combining m
   assert.equal(countCharacters("👨‍👩‍👧‍👦🇺🇸👍🏽"), 3);
   assert.equal(analyzeText("A 😀").characters, 3);
   assert.equal(analyzeText("A 😀").charactersNoSpaces, 2);
+});
+
+test("classifies visible graphemes as letters, numbers, punctuation, symbols or whitespace", () => {
+  assert.deepEqual(countCharacterTypes("A1 !😀"), {
+    letters: 1, numbers: 1, punctuation: 1, symbols: 1, whitespace: 1, otherCharacters: 0
+  });
+  assert.deepEqual(countCharacterTypes("é中٣"), {
+    letters: 2, numbers: 1, punctuation: 0, symbols: 0, whitespace: 0, otherCharacters: 0
+  });
+  const result = analyzeText("A1 !😀");
+  assert.equal(
+    result.letters + result.numbers + result.punctuation + result.symbols + result.whitespace + result.otherCharacters,
+    result.characters
+  );
 });
 
 test("counts sentences while avoiding common abbreviation false splits", () => {
