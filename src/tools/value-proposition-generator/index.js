@@ -96,6 +96,14 @@ export function render() {
           </ul>
           <p>A clear draft could be: “ClearSlot helps independent consultants reduce appointment back-and-forth with a shared booking page.” This is an illustrative example, not a claim about a real product or measured result. Notice that it identifies an audience, a problem, a feature, and a plausible benefit without inventing customer numbers or guaranteed outcomes.</p>
 
+          <h2>Value Statement Generator: Formula and Examples</h2>
+          <p>A useful value statement connects a defined audience with a problem, a solution, and a credible outcome. A simple starting formula is: “For [audience] who [problem], [product] uses [feature] to help [benefit].” The generator offers several template variations around those inputs; it does not research the customer or prove the benefit.</p>
+          <ul>
+            <li><strong>Example for a service:</strong> “For independent consultants who spend too much time arranging appointments, ClearSlot uses a shared booking page to reduce scheduling messages.”</li>
+            <li><strong>Example for a software product:</strong> “For small online retailers who struggle to keep stock records current, StockTrack uses shared inventory updates to make product levels easier to review.”</li>
+          </ul>
+          <p>These are hypothetical examples, not customer results. A stronger USP-style statement may name a real difference from an alternative, but only include that comparison when you have evidence that customers notice and value it. The generator cannot identify competitors or verify a unique selling point for you.</p>
+
           <h2>What Makes a Strong Value Proposition?</h2>
           <ul>
             <li><strong>Specific audience:</strong> identify the people the offer is designed to help.</li>
@@ -113,6 +121,8 @@ export function render() {
           <p>A value proposition communicates the value an offer provides. A unique selling proposition emphasizes a distinctive reason to choose it over alternatives. A USP should be based on a real, supportable difference.</p>
           <h3>Does this tool use AI?</h3>
           <p>No. It uses predefined sentence templates and simple word substitutions in your browser. It does not call an AI service or research your market.</p>
+          <h3>Does the generator work as a USP statement maker?</h3>
+          <p>It can draft USP-style wording when you enter a genuine differentiating feature or benefit. It does not compare competitors, discover what is unique, or verify that customers value the difference.</p>
           <h3>Does the generator perform competitor analysis?</h3>
           <p>No. It cannot see competitor products, compare prices, validate differentiation, or identify market gaps. Conduct that research separately before making comparative claims.</p>
           <h3>Can I use the output as website or sales copy?</h3>
@@ -121,7 +131,8 @@ export function render() {
           <p>Start with one clear sentence. Include only the audience, problem, solution, and most relevant benefit; add detail only when it helps a customer understand the offer.</p>
 
           <h2>Related Business and Writing Tools</h2>
-          <p>Use the <a href="/tools/word-counter/">Word Counter</a> to keep a draft concise or the <a href="/tools/case-converter/">Case Converter</a> to format headings and supporting copy. These tools support editing; they do not validate your business claims.</p>
+          <p>Use the <a href="/tools/meta-description-generator/">Meta Description Generator</a> to draft a search snippet from your positioning, then use the <a href="/tools/word-counter/">Word Counter</a> to keep the copy concise. These tools support publishing and editing; they do not validate your business claims.</p>
+          <p>For a deeper customer-research framework, see <a href="https://www.strategyzer.com/library/the-value-proposition-canvas" target="_blank" rel="noopener">Strategyzer’s Value Proposition Canvas</a>, which helps map customer jobs, pains, and gains before you write the message.</p>
         </div></div>
       </div>
     </div>
