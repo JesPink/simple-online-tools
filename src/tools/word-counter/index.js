@@ -317,7 +317,7 @@ export async function init() {
 
   function csvCell(value) {
     let text = String(value);
-    if (typeof value === "string" && /^[\\s]*[=+@-]/u.test(text)) text = "'" + text;
+    if (typeof value === "string" && /^[\s]*[=+@-]/u.test(text)) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   }
 
