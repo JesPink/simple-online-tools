@@ -185,6 +185,12 @@ export const passiveVoiceBenchmark = [
   { id: 'active-infinitive-ready', text: 'The team wants to be ready.', passive: false, clauses: 0 },
   { id: 'active-get-hungry', text: 'The child gets hungry after school.', passive: false, clauses: 0 },
   { id: 'modal-perfect-plus-past-perfect-subordinate', text: 'His life could have been saved if the right medicine had been given to him immediately after the accident.', passive: true, clauses: 2 },
+  { id: 'rewrite-modal-passive', text: 'The report must be carefully reviewed by the editor.', passive: true, clauses: 1, rewrite: 'The editor must carefully review the report.' },
+  { id: 'rewrite-future-passive', text: 'The results will be published by the research team.', passive: true, clauses: 1, rewrite: 'The research team will publish the results.' },
+  { id: 'rewrite-perfect-passive', text: 'The application has already been approved by the manager.', passive: true, clauses: 1, rewrite: 'The manager has already approved the application.' },
+  { id: 'rewrite-perfect-passive-plural-agent', text: 'The files have been carefully reviewed by the editors.', passive: true, clauses: 1, rewrite: 'The editors have carefully reviewed the files.' },
+  { id: 'modal-adjective-not-passive', text: 'The report must be ready by Friday.', passive: false, clauses: 0 },
+  { id: 'perfect-adjective-not-passive', text: 'The team has been available all morning.', passive: false, clauses: 0 },
   { id: 'passive-main-active-if-clause', text: 'The report was approved if the manager agreed to the changes.', passive: true, clauses: 1 },
   { id: 'active-main-passive-although-clause', text: 'The editor approved the report although the first draft had been rejected.', passive: true, clauses: 1 },
   { id: 'two-passives-because-clause', text: 'The match was postponed because the field had been flooded.', passive: true, clauses: 2 }
