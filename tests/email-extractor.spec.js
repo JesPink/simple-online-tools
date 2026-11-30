@@ -176,6 +176,67 @@ test.describe('Email Extractor', () => {
     await expect(page.getByText(/does not scan websites or discover new contacts/i)).toBeVisible();
     await expect(page.locator('input[type="url"]')).toHaveCount(0);
   });
+  test('downloads JSON with the selected addresses and source locations', async ({ page }) => {
+    await page.goto('/tools/email-extractor/');
+    await page.locator('#email-input').fill('Contact jane@example.com.\nContact help@example.org.');
+    await page.locator('#extract-emails-btn').click();
+    await page.locator('#email-domain-filter').fill('example.org');
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download-json-btn').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('extracted-emails.json');
+    const contents = await readFile(await download.path(), 'utf8');
+    const parsed = JSON.parse(contents);
+    expect(parsed.uniqueAddressCount).toBe(1);
+    expect(parsed.totalOccurrences).toBe(1);
+    expect(parsed.addresses[0].email).toBe('help@example.org');
+    expect(parsed.addresses[0].sources[0].line).toBe(2);
+  });
+
+  test('copies and downloads cleaned text without changing the supplied source', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__copiedText = '';
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async text => { window.__copiedText = text; } }
+      });
+    });
+    await page.goto('/tools/email-extractor/');
+    const original = 'Contact jane@example.com and help@example.org.';
+    await page.locator('#email-input').fill(original);
+    await page.locator('#extract-emails-btn').click();
+    await page.locator('#email-removal-text').fill('[redacted]');
+    await page.locator('#create-clean-text-btn').click();
+
+    const cleaned = '--- Pasted text ---\nContact [redacted] and [redacted].';
+    await expect(page.locator('#email-clean-output')).toHaveValue(cleaned);
+    await page.locator('#copy-clean-text-btn').click();
+    await expect.poll(() => page.evaluate(() => window.__copiedText)).toBe(cleaned);
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download-clean-text-btn').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('cleaned-text-without-emails.txt');
+    expect(await readFile(await download.path(), 'utf8')).toBe(cleaned);
+    await expect(page.locator('#email-input')).toHaveValue(original);
+  });
+
+  test('neutralizes formula-like uploaded filenames in CSV exports', async ({ page }) => {
+    await page.goto('/tools/email-extractor/');
+    await page.locator('#email-files').setInputFiles({
+      name: '=HYPERLINK(1).txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('jane@example.com')
+    });
+    await page.locator('#extract-emails-btn').click();
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download-csv-btn').click();
+    const download = await downloadPromise;
+    const contents = await readFile(await download.path(), 'utf8');
+    expect(contents).toContain('"\'=HYPERLINK(1).txt"');
+  });
 });
 
 
