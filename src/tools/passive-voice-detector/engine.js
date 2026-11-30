@@ -667,8 +667,8 @@ function generateExtendedActiveRewrite(sentence) {
   const participle = match[5].toLowerCase();
   const agent = match[6].trim();
   const punctuation = match[7] || '';
-  if (!object || !agent || /\b(?:and|but|or|because|while|during|after|before|yesterday|today|tomorrow|since|through|within|without|under|over|around|in|on|at|from|until)\\b/i.test(agent)) return null;
-  if (!isPastParticiple(participle) || /\bby\\b/i.test(agent)) return null;
+  if (!object || !agent || /\b(?:and|but|or|because|while|during|after|before|yesterday|today|tomorrow|since|through|within|without|under|over|around|in|on|at|from|until)\b/i.test(agent)) return null;
+  if (!isPastParticiple(participle) || /\bby\b/i.test(agent)) return null;
 
   const baseVerbs = {
     reviewed: 'review', published: 'publish', approved: 'approve', completed: 'complete',
@@ -687,7 +687,7 @@ function generateExtendedActiveRewrite(sentence) {
   const lowerFirst = value => value.charAt(0).toLowerCase() + value.slice(1);
   const agentWords = agent.toLowerCase().split(/\s+/);
   const agentHead = agentWords[agentWords.length - 1];
-  const pluralAgent = /\band\\b/i.test(agent) || /^(?:we|you|they)$/i.test(agent) ||
+  const pluralAgent = /\band\b/i.test(agent) || /^(?:we|you|they)$/i.test(agent) ||
     /(?:s|people|men|women|children)$/i.test(agentHead);
   const lowerAgent = lowerFirst(agent);
   const modifiersText = [preModifier, postModifier].filter(Boolean).join(' ');
@@ -695,18 +695,18 @@ function generateExtendedActiveRewrite(sentence) {
   if (modalMatch) {
     const base = baseVerbs[participle];
     if (!base) return null;
-    return \`${capitalize(lowerAgent)} ${auxiliary}${modifiersText ? ' ' + modifiersText : ''} ${base} ${lowerFirst(object)}${punctuation}\`;
+    return `${capitalize(lowerAgent)} ${auxiliary}${modifiersText ? ' ' + modifiersText : ''} ${base} ${lowerFirst(object)}${punctuation}`;
   }
 
   const activeAuxiliary = auxiliary === 'had' ? 'had' : (pluralAgent ? 'have' : 'has');
-  return \`${capitalize(lowerAgent)} ${activeAuxiliary}${modifiersText ? ' ' + modifiersText : ''} ${participle} ${lowerFirst(object)}${punctuation}\`;
+  return `${capitalize(lowerAgent)} ${activeAuxiliary}${modifiersText ? ' ' + modifiersText : ''} ${participle} ${lowerFirst(object)}${punctuation}`;
 }
 
 function generateActiveRewrite(sentence, passiveMatch) {
-  if (!passiveMatch || /\?\\s*$/.test(sentence)) return null;
+  if (!passiveMatch || /\?\s*$/.test(sentence)) return null;
   const extendedRewrite = generateExtendedActiveRewrite(sentence);
   if (extendedRewrite) return extendedRewrite;
-  if (/\\b(?:been|being|get|got|getting)\\b/i.test(passiveMatch)) return null;
+  if (/\b(?:been|being|get|got|getting)\b/i.test(passiveMatch)) return null;
   const passiveTokens = passiveMatch.toLowerCase().split(/\s+/);
   const auxiliary = passiveTokens[0];
   const participle = passiveTokens[passiveTokens.length - 1];
