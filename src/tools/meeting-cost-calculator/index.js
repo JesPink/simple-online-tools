@@ -538,7 +538,7 @@ export async function init() {
       lines.push('Estimated ROI: ' + roi.roiPercent.toFixed(1) + '%');
     }
     lines.push('Currency conversion: not performed');
-    return lines.join('\\n');
+    return lines.join('\n');
   }
 
   function updateTimerControls() {
@@ -658,7 +658,7 @@ export async function init() {
   function downloadHistoryCsv() {
     if (history.length === 0) return;
     const csv = buildMeetingHistoryCsv(history);
-    const blob = new Blob(['\\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
