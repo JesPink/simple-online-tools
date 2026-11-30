@@ -71,7 +71,7 @@ export function analyzeText(text) {
   const value = String(text ?? "");
   const words = getWords(value);
   const sentenceSegments = getSentenceSegments(value);
-  const sentences = sentenceSegments.filter(part => /[\\p{L}\\p{M}\\p{N}]/u.test(part)).length;
+  const sentences = sentenceSegments.filter(part => /[\p{L}\p{M}\p{N}]/u.test(part)).length;
   const paragraphs = countParagraphs(value);
   const nonEmptyLines = value.split(/\r\n|\r|\n/u).filter(line => line.trim()).length;
   const characters = countCharacters(value);
