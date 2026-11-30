@@ -124,6 +124,7 @@ export function render() {
         <p>Students can use the essay word counter to check assignment requirements, compare a draft with its target, and review sentence and paragraph structure. Writers and editors can check article length, average sentence length, and repeated vocabulary. Content and SEO teams can inspect word frequency and character limits before publishing.</p>
         <p>To count words in Google Docs, open the document and choose <strong>Tools → Word count</strong>, or use the word-count shortcut shown by Google Docs for your device. To use this online word counter with a Google Docs draft, copy the text and paste it into the editor above. This tool does not connect to or read your Google Drive account.</p>
         <p>You can also import supported plain-text formats such as TXT, Markdown, CSV, JSON, HTML, XML, and LOG. For PDF or Word documents, copy the document text into the editor before counting it.</p>
+        <p>To use this as a website word counter or webpage word counter, select and copy the visible text from the page, then paste it into the editor. The tool counts the text you provide; it does not crawl a website or fetch a URL automatically.</p>
 
         <h2>How to Use the Online Word Counter</h2>
         <ol>
