@@ -341,6 +341,18 @@ export async function init() {
   wordGoalInput.addEventListener("input", updateTargets);
   characterLimitInput.addEventListener("input", updateTargets);
 
+  async function readImportedText(file) {
+    const buffer = await file.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+      return new TextDecoder("utf-16le").decode(buffer.slice(2));
+    }
+    if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+      return new TextDecoder("utf-16be").decode(buffer.slice(2));
+    }
+    return new TextDecoder("utf-8").decode(buffer);
+  }
+
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files?.[0];
     if (!file) return;
@@ -355,7 +367,7 @@ export async function init() {
       return;
     }
     try {
-      let text = await file.text();
+      let text = await readImportedText(file);
       if (/\.html?$/i.test(file.name)) {
         const parsed = new DOMParser().parseFromString(text, "text/html");
         parsed.querySelectorAll("script,style,noscript,template").forEach(node => node.remove());
