@@ -1,7 +1,7 @@
 import { convertAllCases, convertCase } from "./engine.js";
 
 export function render() {
-  return \`
+  return `
     <div class="case-converter-tool">
       <div class="tool-container">
         <div class="tool-interface">
@@ -106,7 +106,7 @@ export function render() {
         <p>Use the <a href="/tools/word-counter/">Word Counter</a> to check the length of your text, or the <a href="/tools/text-to-json-converter/">Text to JSON Converter</a> and <a href="/tools/json-to-text-converter/">JSON to Text Converter</a> when you need to transform structured data. Each tool is designed for a different step in a text workflow.</p>
       </div>
     </div>
-  \`;
+  `;
 }
 
 export function init() {
