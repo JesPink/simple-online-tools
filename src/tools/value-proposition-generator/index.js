@@ -307,6 +307,7 @@ export async function init() {
     });
     renderDrafts(result);
     nextOffset = offset + result.drafts.length;
+    refineBtn.disabled = !result.drafts.length || nextOffset >= result.totalAvailable;
   }
 
   generateBtn.addEventListener('click', () => runGeneration(0));
