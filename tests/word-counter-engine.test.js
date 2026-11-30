@@ -20,6 +20,7 @@ test("counts Unicode words and CJK text using locale-aware segmentation", () => 
 
 test("counts user-perceived grapheme characters, including emoji and combining marks", () => {
   assert.equal(countCharacters("A😀e\u0301"), 3);
+  assert.equal(countCharacters("👨‍👩‍👧‍👦🇺🇸👍🏽"), 3);
   assert.equal(analyzeText("A 😀").characters, 3);
   assert.equal(analyzeText("A 😀").charactersNoSpaces, 2);
 });
@@ -35,6 +36,7 @@ test("counts paragraphs and non-empty lines independently", () => {
   assert.equal(result.paragraphs, 2);
   assert.equal(result.lines, 3);
   assert.equal(countParagraphs("\n \n"), 0);
+  assert.equal(countParagraphs("First\r\rSecond"), 2);
 });
 
 test("calculates unique words and ranked frequency without English stop words", () => {
