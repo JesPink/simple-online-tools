@@ -338,6 +338,30 @@ test.describe('Passive Voice Detector Functionality', () => {
 
 
 
+  test('should rewrite supported modal and perfect passives and apply multiple safe rewrites', async ({ page }) => {
+    await page.goto('/tools/passive-voice-detector/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#text-input').fill(
+      'The report must be carefully reviewed by the editor. The application has already been approved by the manager.'
+    );
+    await page.locator('#analyze-btn').click();
+
+    await expect(page.locator('.suggestions-list')).toContainText('The editor must carefully review the report.');
+    await expect(page.locator('.suggestions-list')).toContainText('The manager has already approved the application.');
+    await expect(page.locator('.apply-all-safe-rewrites-btn')).toBeVisible();
+    await page.locator('.apply-all-safe-rewrites-btn').click();
+
+    await expect(page.locator('#text-input')).toHaveValue(
+      'The editor must carefully review the report. The manager has already approved the application.'
+    );
+    await expect(page.locator('#undo-rewrite-btn')).toBeVisible();
+    await page.locator('#undo-rewrite-btn').click();
+    await expect(page.locator('#text-input')).toHaveValue(
+      'The report must be carefully reviewed by the editor. The application has already been approved by the manager.'
+    );
+  });
+
   test('should preserve supported adverbs when rewriting a passive sentence', async ({ page }) => {
     await page.goto('/tools/passive-voice-detector/');
     await page.waitForLoadState('networkidle');
