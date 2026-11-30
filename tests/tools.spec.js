@@ -753,6 +753,11 @@ test.describe('Value Proposition Generator Functionality', () => {
     await expect(page.locator('#copy-all-btn')).toBeVisible();
     await expect(page.locator('#download-results-btn')).toBeVisible();
     await expect(page.locator('.result-label').first()).toBeVisible();
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download-results-btn').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('value-proposition-drafts.txt');
   });
 
   test('should allow the benefit to be omitted and still generate drafts', async ({ page }) => {
