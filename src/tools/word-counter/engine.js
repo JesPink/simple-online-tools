@@ -51,9 +51,9 @@ export function countParagraphs(text) {
   return value ? value.split(/\r?\n[\t \f\v]*\r?\n+/u).filter(part => part.trim()).length : 0;
 }
 
-export function getWordFrequencies(text, limit = 10) {
+function getWordFrequenciesFromWords(words, limit = 10) {
   const counts = new Map();
-  for (const word of getWords(text)) {
+  for (const word of words) {
     const normalized = word.toLocaleLowerCase().normalize("NFC");
     if (ENGLISH_STOP_WORDS.has(normalized)) continue;
     counts.set(normalized, (counts.get(normalized) || 0) + 1);
@@ -63,16 +63,21 @@ export function getWordFrequencies(text, limit = 10) {
     .slice(0, Math.max(0, limit));
 }
 
+export function getWordFrequencies(text, limit = 10) {
+  return getWordFrequenciesFromWords(getWords(text), limit);
+}
+
 export function analyzeText(text) {
   const value = String(text ?? "");
   const words = getWords(value);
-  const sentences = countSentences(value);
+  const sentenceSegments = getSentenceSegments(value);
+  const sentences = sentenceSegments.filter(part => /[\\p{L}\\p{M}\\p{N}]/u.test(part)).length;
   const paragraphs = countParagraphs(value);
   const nonEmptyLines = value.split(/\r\n|\r|\n/u).filter(line => line.trim()).length;
   const characters = countCharacters(value);
   const charactersNoSpaces = countCharacters(value.replace(/\s/gu, ""));
   const normalizedWords = new Set(words.map(word => word.toLocaleLowerCase().normalize("NFC")));
-  const sentenceLengths = getSentenceSegments(value)
+  const sentenceLengths = sentenceSegments
     .map(part => getWords(part).length)
     .filter(length => length > 0);
 
@@ -89,7 +94,7 @@ export function analyzeText(text) {
     shortestSentence: sentenceLengths.length ? sentenceLengths.reduce((min, length) => Math.min(min, length), Infinity) : 0,
     readingSeconds: words.length ? Math.ceil(words.length / 238 * 60) : 0,
     speakingSeconds: words.length ? Math.ceil(words.length / 130 * 60) : 0,
-    topWords: getWordFrequencies(value, 10)
+    topWords: getWordFrequenciesFromWords(words, 10)
   };
 }
 
