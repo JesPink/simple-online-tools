@@ -30,13 +30,18 @@ test('labeled benchmark: sentence detection and passive construction counts', ()
     ? metrics.truePositive / (metrics.truePositive + metrics.falsePositive) : 1;
   const recall = metrics.truePositive + metrics.falseNegative
     ? metrics.truePositive / (metrics.truePositive + metrics.falseNegative) : 1;
+  const f1 = precision + recall ? (2 * precision * recall) / (precision + recall) : 0;
   console.log('[Passive engine benchmark]', JSON.stringify({
     examples: passiveVoiceBenchmark.length,
     ...metrics,
     precision: Number(precision.toFixed(4)),
-    recall: Number(recall.toFixed(4))
+    recall: Number(recall.toFixed(4)),
+    f1: Number(f1.toFixed(4))
   }));
 
+  assert.ok(precision >= 0.95, `Precision below 95%: ${precision}`);
+  assert.ok(recall >= 0.95, `Recall below 95%: ${recall}`);
+  assert.ok(f1 >= 0.95, `F1 below 95%: ${f1}`);
   assert.deepEqual(failures, [], failures.join('\n'));
 });
 
