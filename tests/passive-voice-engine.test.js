@@ -99,7 +99,8 @@ test('unsafe and ambiguous structures never receive an automatic rewrite', () =>
     'Was the report written by Maya?',
     'The report was written and published by Maya.',
     'The report was drafted and the editor approved it.',
-    'The report was written by John in 2020.'
+    'The report was written by John in 2020.',
+    'The report should have been published by Friday.'
   ];
   for (const text of examples) {
     const results = analyzePassiveText(text);
