@@ -93,7 +93,7 @@ test.describe('Word Counter extended E2E', () => {
     await page.locator('#text-input').fill('one two three four five');
     await page.locator('#word-goal').fill('10');
     await expect(page.locator('#word-goal-bar')).toHaveAttribute('aria-valuenow', '50');
-    await expect(page.locator('#word-goal-status')).toContainText('5 word remaining');
+    await expect(page.locator('#word-goal-status')).toContainText('5 words remaining');
     await page.locator('#character-limit').fill('10');
     await expect(page.locator('#character-limit-status')).toContainText('over the limit');
   });
