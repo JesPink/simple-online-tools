@@ -118,6 +118,19 @@ test.describe('Word Counter extended E2E', () => {
     await expect(page.locator('#wc-feedback')).toContainText('Imported draft.txt');
   });
 
+  test('imports UTF-16LE text files with a byte-order mark', async ({ page }) => {
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+    const content = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('hello world', 'utf16le')]);
+    await page.locator('#text-file').setInputFiles({
+      name: 'utf16-draft.txt',
+      mimeType: 'text/plain',
+      buffer: content
+    });
+    await expect(page.locator('#text-input')).toHaveValue('hello world');
+    await expect(page.locator('#word-count')).toHaveText('2');
+  });
+
   test('imports XML as document text rather than counting markup tags', async ({ page }) => {
     await page.goto('/tools/word-counter/');
     await page.waitForLoadState('networkidle');
