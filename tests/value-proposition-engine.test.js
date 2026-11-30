@@ -51,11 +51,15 @@ test("creates a customer jobs, pains, and gains fit hypothesis", () => {
     gainCreator: "automatic confirmations and reminders"
   }, { format: "canvas", count: 3 });
 
-  assert.equal(result.drafts.length, 3);
-  assert.ok(result.drafts.every(item => item.type === "canvas"));
-  assert.ok(result.drafts.some(item => item.text.includes("book client appointments without back-and-forth")));
-  assert.ok(result.drafts.some(item => item.text.includes("automatic confirmations and reminders")));
-  assert.ok(result.drafts.every(item => item.reviewNotes.some(note => note.includes("Validate the customer job"))));
+  assert.equal(result.drafts.length, 1);
+  assert.equal(result.drafts[0].type, "canvas");
+  assert.equal(result.drafts[0].canvas.customerJobs, "book client appointments without back-and-forth");
+  assert.equal(result.drafts[0].canvas.customerPains, base.problem);
+  assert.equal(result.drafts[0].canvas.customerGains, base.benefit);
+  assert.equal(result.drafts[0].canvas.productsServices, "ClearSlot — a shared booking page");
+  assert.equal(result.drafts[0].canvas.painRelievers, "clients choose from live available time slots");
+  assert.equal(result.drafts[0].canvas.gainCreators, "automatic confirmations and reminders");
+  assert.ok(result.drafts[0].reviewNotes.some(note => note.includes("Validate the customer job")));
 });
 
 test("proof-led drafts are omitted unless evidence is supplied", () => {
