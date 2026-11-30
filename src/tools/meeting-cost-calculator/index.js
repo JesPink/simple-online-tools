@@ -705,12 +705,12 @@ export async function init() {
 
   function clearHistory() {
     if (!window.confirm('Clear all meeting history saved in this browser? This cannot be undone.')) return;
-    history = [];
     try {
       localStorage.removeItem(MEETING_HISTORY_KEY);
+      history = [];
       meetingStatus.textContent = 'Saved meeting history cleared from this browser.';
     } catch {
-      meetingStatus.textContent = 'Browser storage could not be cleared. Reload the page and try again.';
+      meetingStatus.textContent = 'Browser storage could not be cleared. Your saved history is still available.';
     }
     renderHistory();
   }
