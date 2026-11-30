@@ -199,9 +199,9 @@ export async function init() {
     bar.setAttribute("aria-valuenow", String(Math.round(percent)));
     const difference = target - count;
     status.textContent = difference > 0
-      ? number(difference) + " " + unit + " remaining (" + Math.floor(percent) + "% complete)."
+      ? number(difference) + " " + unit + (difference === 1 ? "" : "s") + " remaining (" + Math.floor(percent) + "% complete)."
       : difference < 0
-        ? number(Math.abs(difference)) + " " + unit + " over the limit."
+        ? number(Math.abs(difference)) + " " + unit + (Math.abs(difference) === 1 ? "" : "s") + " over the limit."
         : "You reached your " + unit + " goal.";
   }
 
