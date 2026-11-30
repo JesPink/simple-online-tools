@@ -39,8 +39,8 @@ test("comparison-led USP uses only user-supplied alternative and differentiator"
 
 test("does not invent a unique comparison without a supplied differentiator", () => {
   const result = generateValuePropositionDrafts(base, { format: "usp", count: 3 });
-  assert.ok(result.drafts.every(item => !/unlike|better than|the only|unique/i.test(item.text)));
-  assert.ok(result.notes.some(note => note.includes("specific difference")));
+  assert.deepEqual(result.drafts, []);
+  assert.ok(result.notes.some(note => note.includes("meaningful, customer-relevant difference")));
 });
 
 test("creates a customer jobs, pains, and gains fit hypothesis", () => {
