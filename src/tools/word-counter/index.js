@@ -326,6 +326,10 @@ export async function init() {
         const parsed = new DOMParser().parseFromString(text, "text/html");
         parsed.querySelectorAll("script,style,noscript,template").forEach(node => node.remove());
         text = parsed.body.textContent || "";
+      } else if (/\.xml$/i.test(file.name)) {
+        const parsed = new DOMParser().parseFromString(text, "application/xml");
+        if (parsed.querySelector("parsererror")) throw new Error("Invalid XML");
+        text = parsed.documentElement?.textContent || "";
       }
       textInput.value = text;
       if (text.trim() && !hasStarted) {
