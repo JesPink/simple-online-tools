@@ -23,11 +23,35 @@ export function getWords(text) {
   return value.match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*/gu) || [];
 }
 
-export function countCharacters(text) {
+function getGraphemes(text) {
   const value = String(text ?? "");
   return graphemeSegmenter
-    ? Array.from(graphemeSegmenter.segment(value)).length
-    : Array.from(value).length;
+    ? Array.from(graphemeSegmenter.segment(value), part => part.segment)
+    : Array.from(value);
+}
+
+export function countCharacters(text) {
+  return getGraphemes(text).length;
+}
+
+export function countCharacterTypes(text) {
+  const result = {
+    letters: 0,
+    numbers: 0,
+    punctuation: 0,
+    symbols: 0,
+    whitespace: 0,
+    otherCharacters: 0
+  };
+  for (const grapheme of getGraphemes(text)) {
+    if (/\p{L}/u.test(grapheme)) result.letters += 1;
+    else if (/\p{N}/u.test(grapheme)) result.numbers += 1;
+    else if (/^\s+$/u.test(grapheme)) result.whitespace += 1;
+    else if (/\p{P}/u.test(grapheme)) result.punctuation += 1;
+    else if (/\p{S}/u.test(grapheme)) result.symbols += 1;
+    else result.otherCharacters += 1;
+  }
+  return result;
 }
 
 function getSentenceSegments(text) {
@@ -76,6 +100,7 @@ export function analyzeText(text) {
   const nonEmptyLines = value.split(/\r\n|\r|\n/u).filter(line => line.trim()).length;
   const characters = countCharacters(value);
   const charactersNoSpaces = countCharacters(value.replace(/\s/gu, ""));
+  const characterTypes = countCharacterTypes(value);
   const normalizedWords = new Set(words.map(word => word.toLowerCase().normalize("NFC")));
   const sentenceLengths = sentenceSegments
     .map(part => getWords(part).length)
@@ -85,6 +110,7 @@ export function analyzeText(text) {
     words: words.length,
     characters,
     charactersNoSpaces,
+    ...characterTypes,
     sentences,
     paragraphs,
     uniqueWords: normalizedWords.size,
