@@ -880,30 +880,53 @@ export async function init() {
       doc.text(`${documentType.value === 'invoice' ? 'Due' : 'Valid until'}: ${dueDate.value}`, right, y, { align: 'right' });
       y += 12;
 
-      const partyTop = y;
-      doc.setFont('helvetica', 'bold'); doc.text('FROM', left, y);
-      doc.text('BILL TO', 108, y);
-      y += 5;
       doc.setFont('helvetica', 'normal');
       const fromLines = [fromCompany.value, fromAddress.value, fromEmail.value, fromPhone.value].filter(Boolean).join('\\n').split('\\n');
       const toLines = [toCompany.value, toAddress.value, toEmail.value, toPhone.value].filter(Boolean).join('\\n').split('\\n');
-      const partyHeight = Math.max(fromLines.length, toLines.length) * 4.5;
-      fromLines.forEach((line, index) => doc.text(doc.splitTextToSize(safeText(line), 82), left, y + index * 4.5));
-      toLines.forEach((line, index) => doc.text(doc.splitTextToSize(safeText(line), 82), 108, y + index * 4.5));
-      y = partyTop + 7 + partyHeight + 8;
+      const fromWrapped = fromLines.map(line => doc.splitTextToSize(safeText(line), 82));
+      const toWrapped = toLines.map(line => doc.splitTextToSize(safeText(line), 82));
+      const partyLineCount = Math.max(
+        fromWrapped.reduce((sum, lines) => sum + lines.length, 0),
+        toWrapped.reduce((sum, lines) => sum + lines.length, 0)
+      );
+      ensureSpace(partyLineCount * 4.5 + 24);
+      doc.setFont('helvetica', 'bold');
+      doc.text('FROM', left, y);
+      doc.text('BILL TO', 108, y);
+      y += 5;
+      doc.setFont('helvetica', 'normal');
+      let fromY = y;
+      fromWrapped.forEach(lines => {
+        if (lines.length) {
+          doc.text(lines, left, fromY);
+          fromY += lines.length * 4.5;
+        }
+      });
+      let toY = y;
+      toWrapped.forEach(lines => {
+        if (lines.length) {
+          doc.text(lines, 108, toY);
+          toY += lines.length * 4.5;
+        }
+      });
+      y = Math.max(fromY, toY) + 8;
       drawTableHeader();
 
       for (const item of totals.items) {
         const descriptionLines = doc.splitTextToSize(safeText(item.description), 92);
-        const rowHeight = Math.max(5, descriptionLines.length * 4.5);
-        ensureSpace(rowHeight + 2);
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(8.5);
-        doc.text(descriptionLines, left, y);
-        doc.text(String(item.quantity), 128, y, { align: 'right' });
-        doc.text(formatPdfCurrency(item.rate), 158, y, { align: 'right' });
-        doc.text(formatPdfCurrency(item.amount), right, y, { align: 'right' });
-        y += rowHeight + 3;
+        descriptionLines.forEach((line, lineIndex) => {
+          ensureSpace(5);
+          doc.text(line, left, y);
+          if (lineIndex === 0) {
+            doc.text(String(item.quantity), 128, y, { align: 'right' });
+            doc.text(formatPdfCurrency(item.rate), 158, y, { align: 'right' });
+            doc.text(formatPdfCurrency(item.amount), right, y, { align: 'right' });
+          }
+          y += 4.5;
+        });
+        y += 2;
       }
 
       ensureSpace(48);
