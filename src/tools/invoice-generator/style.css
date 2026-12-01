@@ -951,7 +951,7 @@
 .invoice-generator-tool .invoice-document { color: rgb(31, 41, 55); }
 .invoice-generator-tool .invoice-header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(210px, 42%);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
   align-items: center;
   gap: 1.25rem;
   text-align: left;
