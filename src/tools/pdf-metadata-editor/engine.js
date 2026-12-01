@@ -1,4 +1,4 @@
-import { PDFDict, PDFName } from 'pdf-lib';
+import { PDFDict, PDFName, PDFRef } from 'pdf-lib';
 
 export const MAX_PDF_SIZE = 50 * 1024 * 1024;
 export const MAX_PDF_FILES = 10;
@@ -57,7 +57,15 @@ export function readPdfMetadata(doc, fileSize = 0) {
   return metadata;
 }
 
+export function removeXmpMetadata(doc) {
+  const key = PDFName.of('Metadata');
+  const metadataRef = doc.catalog?.get(key);
+  if (metadataRef instanceof PDFRef) doc.context.delete(metadataRef);
+  doc.catalog?.delete(key);
+}
+
 export function applyPdfMetadata(doc, values) {
+  removeXmpMetadata(doc);
   const text = key => String(values[key] ?? '').trim();
   doc.setTitle(text('title'));
   doc.setAuthor(text('author'));
@@ -85,8 +93,7 @@ export function clearPdfMetadata(doc) {
     const info = doc.context.lookup(infoRef, PDFDict);
     for (const [, , key] of METADATA_FIELDS) info.delete(PDFName.of(key));
   }
-  // XMP is a separate catalog stream; remove its reference when present.
-  doc.catalog?.delete(PDFName.of('Metadata'));
+  removeXmpMetadata(doc);
 }
 
 export function pdfDownloadName(originalName) {
