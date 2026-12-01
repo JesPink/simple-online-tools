@@ -49,7 +49,7 @@ function splitSentences(value) {
 }
 
 function startsWithDependentReference(sentence) {
-  return /^(?:it|they|these|those|this|that|he|she|we|also|additionally|furthermore|and|but|or|which|who|such as)\b/i.test(sentence);
+  return /^(?:it|they|he|she|also|additionally|furthermore|and|but|or|which|who|such as)\b/i.test(sentence);
 }
 
 function looksLikeFeatureList(sentence, title) {
