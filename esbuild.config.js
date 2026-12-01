@@ -370,15 +370,15 @@ async function buildSite() {
           fs.mkdirSync(toolDistDir, { recursive: true });
           
           const toolPdfJsPath = path.join('src', 'tools', tool.slug, 'pdf-export.js');
-          const toolEntryPoints = [toolJsPath];
-          if (fs.existsSync(toolPdfJsPath)) toolEntryPoints.push(toolPdfJsPath);
+          const hasLazyPdfModule = fs.existsSync(toolPdfJsPath);
 
           const toolResult = await esbuild.build({
-            entryPoints: toolEntryPoints,
+            entryPoints: [toolJsPath],
             bundle: true,
             format: 'esm',
-            // Keep the runtime entry self-contained; optional feature modules are
-            // emitted as separate entry points and loaded only when requested.
+            // Keep the runtime entry self-contained. Leave optional feature modules
+            // external so the browser downloads them only when that feature is used.
+            external: hasLazyPdfModule ? ['./pdf-export.js'] : [],
             outdir: toolDistDir,
             minify: process.env.NODE_ENV === 'production',
             sourcemap: process.env.NODE_ENV !== 'production',
@@ -390,6 +390,22 @@ async function buildSite() {
               'global': 'globalThis' // Fix for pdf-lib Node.js compatibility in browser
             }
           });
+          
+          if (hasLazyPdfModule) {
+            await esbuild.build({
+              entryPoints: [toolPdfJsPath],
+              bundle: true,
+              format: 'esm',
+              outdir: toolDistDir,
+              minify: process.env.NODE_ENV === 'production',
+              sourcemap: process.env.NODE_ENV !== 'production',
+              external: [],
+              entryNames: 'pdf-export',
+              metafile: true,
+              write: true,
+              define: { 'global': 'globalThis' }
+            });
+          }
           
           // Extract tool hash information
           Object.entries(toolResult.metafile.outputs).forEach(([path, info]) => {
