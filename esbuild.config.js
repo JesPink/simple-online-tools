@@ -373,6 +373,8 @@ async function buildSite() {
             entryPoints: [toolJsPath],
             bundle: true,
             format: 'esm',
+            splitting: true,
+            chunkNames: 'chunks/[name]-[hash]',
             outdir: toolDistDir,
             minify: process.env.NODE_ENV === 'production',
             sourcemap: process.env.NODE_ENV !== 'production',
@@ -388,7 +390,7 @@ async function buildSite() {
           // Extract tool hash information
           Object.entries(toolResult.metafile.outputs).forEach(([path, info]) => {
             const normalizedPath = normalizePath(path);
-            if (normalizedPath.includes(`/${tool.slug}/`)) {
+            if (info.entryPoint && normalizedPath.includes(`/${tool.slug}/`)) {
               toolHashes.set(tool.slug, normalizedPath);
             }
           });
