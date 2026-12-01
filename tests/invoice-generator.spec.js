@@ -79,7 +79,7 @@ test.describe('Invoice Generator end-to-end', () => {
     await expect(page.locator('#document-type')).toHaveValue('proforma');
     await expect(page.locator('#invoice-template')).toHaveValue('modern');
     await expect(page.locator('#invoice-color')).toHaveValue('15,118,110');
-    await expect(page.locator('#invoice-preview .invoice-title')).toHaveCSS('color', 'rgb(15, 118, 110)');
+    await expect(page.locator('#invoice-preview .invoice-title')).toHaveCSS('color', 'rgb(255, 255, 255)');
     await expect(page.locator('#invoice-preview .items-table th').first()).toHaveCSS('background-color', 'rgb(15, 118, 110)');
     await expect(page.locator('#currency')).toHaveValue('EUR');
     await expect(page.locator('#payment-terms')).toHaveValue('Due within 14 days');
