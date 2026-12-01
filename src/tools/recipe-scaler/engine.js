@@ -45,8 +45,9 @@ function parseNumber(value) {
 }
 
 function parseAmountPrefix(text) {
-  const source = normalizeFractionGlyphs(text.trim());
-  const number = "(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?)";
+  const source = String(text).trim();
+  const glyph = "[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]";
+  const number = "(?:\\d+\\s+\\d+\\/\\d+|\\d+\\s*" + glyph + "|" + glyph + "|\\d+\\/\\d+|\\d+(?:\\.\\d+)?)";
   const match = source.match(new RegExp("^(" + number + ")(?:\\s*(?:-|–|—|to)\\s*(" + number + "))?(?=\\s|$)", "i"));
   if (!match) return null;
   const first = parseNumber(match[1]);
