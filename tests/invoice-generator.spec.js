@@ -128,7 +128,12 @@ test.describe('Invoice Generator end-to-end', () => {
 
   test('exports a readable PDF with automatic pages for long invoices', async ({ page }) => {
     test.setTimeout(60_000);
+    const pdfModuleRequests = [];
+    page.on('request', request => {
+      if (request.url().includes('/tools/invoice-generator/pdf-export.js')) pdfModuleRequests.push(request.url());
+    });
     await openInvoice(page);
+    expect(pdfModuleRequests).toHaveLength(0);
     await fillValidInvoice(page);
     await page.locator('#logo-upload').setInputFiles({
       name: 'studio-logo.png',
@@ -147,6 +152,7 @@ test.describe('Invoice Generator end-to-end', () => {
     const downloadPromise = page.waitForEvent('download');
     await page.locator('#generate-pdf-btn').click();
     await expect(page.locator('#invoice-status')).toContainText('PDF generated successfully', { timeout: 15000 });
+    expect(pdfModuleRequests).toHaveLength(1);
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toContain('invoice-INV-2026-001.pdf');
     const stream = await download.createReadStream();
