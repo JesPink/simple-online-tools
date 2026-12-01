@@ -83,3 +83,13 @@ test('rejects impossible calendar dates', () => {
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.includes('valid invoice date')));
 });
+
+test('rejects invoice totals that exceed safe arithmetic precision', () => {
+  const result = validateInvoice({
+    fromCompany: 'Studio', toCompany: 'Client', invoiceNumber: 'INV-1',
+    invoiceDate: '2026-12-01', dueDate: '2026-12-31',
+    items: Array.from({ length: 200 }, () => ({ description: 'Work', quantity: 1000000, rate: 1000000 }))
+  });
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.includes('too large')));
+});
