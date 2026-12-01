@@ -497,8 +497,8 @@ export async function init() {
 
     // Remove item functionality  
     removeBtn.addEventListener('click', () => {
-      const index = parseInt(itemRow.dataset.index);
-      items.splice(index, 1);
+      const index = items.indexOf(item);
+      if (index >= 0) items.splice(index, 1);
       itemRow.remove();
       updateItemIndexes();
       debounceUpdate();
@@ -851,7 +851,16 @@ export async function init() {
       doc.setFontSize(22);
       if (logoDataUrl) {
         const logoFormat = logoDataUrl.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
-        doc.addImage(logoDataUrl, logoFormat, left, 8, 28, 18);
+        const logoImage = new Image();
+        logoImage.src = logoDataUrl;
+        await new Promise((resolve, reject) => {
+          logoImage.onload = resolve;
+          logoImage.onerror = () => reject(new Error('The selected logo could not be embedded in the PDF.'));
+        });
+        const logoScale = Math.min(28 / logoImage.naturalWidth, 18 / logoImage.naturalHeight);
+        const logoWidth = logoImage.naturalWidth * logoScale;
+        const logoHeight = logoImage.naturalHeight * logoScale;
+        doc.addImage(logoDataUrl, logoFormat, left, 18 - logoHeight, logoWidth, logoHeight);
       }
       doc.text(typeLabel, logoDataUrl ? left + 34 : left, y);
       doc.setFont('helvetica', 'normal');
