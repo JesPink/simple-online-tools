@@ -4,8 +4,8 @@ const MAX_DESCRIPTION_LENGTH = 160;
 export function tidyText(value) {
   return String(value ?? "")
     .replace(/&nbsp;|&#160;/gi, " ")
-    .replace(/\\s+/g, " ")
-    .replace(/\\s+([.,!?:;])/g, "$1")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([.,!?:;])/g, "$1")
     .trim();
 }
 
@@ -14,7 +14,7 @@ export function countCharacters(value) {
 }
 
 function words(value) {
-  return (tidyText(value).toLocaleLowerCase().match(/[\\p{L}\\p{N}]+/gu) || [])
+  return (tidyText(value).toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
     .map(word => {
       if (word.length > 6 && word.endsWith("ing")) return word.slice(0, -3);
       if (word.length > 4 && word.endsWith("s")) return word.slice(0, -1);
@@ -50,15 +50,15 @@ function trimAtWord(value, limit = MAX_DESCRIPTION_LENGTH) {
   const slice = Array.from(text).slice(0, limit - 1).join("");
   const boundary = slice.lastIndexOf(" ");
   const safe = boundary >= Math.floor(limit * 0.65) ? slice.slice(0, boundary) : slice;
-  return safe.replace(/[\\s,;:—-]+$/g, "") + "…";
+  return safe.replace(/[\s,;:—-]+$/g, "") + "…";
 }
 
 function cleanLead(value) {
   const cleaned = tidyText(value)
-    .replace(/^(?:in this (?:article|guide|post|page)|this (?:\\w+\\s+)?(?:article|guide|post|page) (?:explains|covers|shows|discusses)(?: how to)?|it (?:also )?(?:explains|covers|compares|shows|discusses|includes|describes|outlines|details|provides)\\s+|(?:explains|covers|describes|outlines|details|includes|provides|shows|introduces)\\s+|learn about)\\s*/i, "")
-    .replace(/^(?:the page|this page)\\s+(?:is about|covers|explains)\\s+/i, "")
-    .replace(/^a guide (?:to|with)\\s+/i, "")
-    .replace(/\\s+/g, " ")
+    .replace(/^(?:in this (?:article|guide|post|page)|this (?:\w+\s+)?(?:article|guide|post|page) (?:explains|covers|shows|discusses)(?: how to)?|it (?:also )?(?:explains|covers|compares|shows|discusses|includes|describes|outlines|details|provides)\s+|(?:explains|covers|describes|outlines|details|includes|provides|shows|introduces)\s+|learn about)\s*/i, "")
+    .replace(/^(?:the page|this page)\s+(?:is about|covers|explains)\s+/i, "")
+    .replace(/^a guide (?:to|with)\s+/i, "")
+    .replace(/\s+/g, " ")
     .trim();
   return cleaned.replace(/^([a-z])/, character => character.toLocaleUpperCase());
 }
@@ -68,7 +68,7 @@ function sentenceScore(sentence, title, keyword, index) {
   const relevance = overlapRatio(sentence, query);
   const detailWords = words(sentence).length;
   const usefulLength = Math.min(countCharacters(sentence), 150) / 150;
-  const penalty = /^(?:welcome|introduction|in this article|in this post)\\b/i.test(sentence) ? 0.35 : 0;
+  const penalty = /^(?:welcome|introduction|in this article|in this post)\b/i.test(sentence) ? 0.35 : 0;
   return relevance * 5 + Math.min(detailWords, 18) * 0.08 + usefulLength * 0.4 - penalty - index * 0.015;
 }
 
