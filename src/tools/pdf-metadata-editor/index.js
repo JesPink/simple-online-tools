@@ -165,7 +165,7 @@ export async function init() {
       <div class="pdf-file-row ${record.id === activeId ? 'is-active' : ''}" data-file-id="${record.id}">
         <button class="pdf-file-select" type="button" data-select-file="${record.id}" aria-pressed="${record.id === activeId}">
           <span class="pdf-file-name">${escapeHtml(record.file.name)}</span>
-          <span class="pdf-file-meta">${record.metadata.pageCount} pages · ${escapeHtml(formatBytes(record.file.size))}${record.modified ? ' · Edited' : ''}</span>
+          <span class="pdf-file-meta">${record.metadata.pageCount} pages · ${escapeHtml(formatBytes(record.outputSize))}${record.modified ? ' · Edited' : ''}</span>
         </button>
         <button class="pdf-file-download" type="button" data-download-file="${record.id}" ${record.modified ? '' : 'disabled'} aria-label="Download ${escapeHtml(record.file.name)}">Download</button>
       </div>
@@ -179,7 +179,7 @@ export async function init() {
     emptyDetail.hidden = Boolean(record);
     if (!record) return;
     $('#pdf-active-name').textContent = record.file.name;
-    $('#pdf-active-summary').textContent = `${formatBytes(record.file.size)} · ${record.metadata.pageCount} page(s)`;
+    $('#pdf-active-summary').textContent = `${formatBytes(record.outputSize)} · ${record.metadata.pageCount} page(s)`;
     $('#pdf-change-state').textContent = record.modified ? 'Modified copy ready' : 'Original file';
     $('#pdf-download-one').disabled = !record.modified;
     metadataDisplay.innerHTML = FIELD_DEFINITIONS.map(([key, label]) => `
@@ -234,7 +234,8 @@ export async function init() {
           id: nextId++,
           file,
           doc,
-          metadata: readPdfMetadata(doc, file.size),
+          metadata: readPdfMetadata(doc, bytes.byteLength),
+          outputSize: bytes.byteLength,
           modified: false
         };
         records.push(record);
@@ -255,7 +256,8 @@ export async function init() {
     applyPdfMetadata(record.doc, values);
     const bytes = await record.doc.save({ updateMetadata: false });
     record.doc = await PDFDocument.load(bytes, { updateMetadata: false });
-    record.metadata = readPdfMetadata(record.doc, record.file.size);
+    record.outputSize = bytes.byteLength;
+    record.metadata = readPdfMetadata(record.doc, record.outputSize);
     record.modified = true;
   }
 
@@ -299,7 +301,8 @@ export async function init() {
     clearPdfMetadata(record.doc);
     const bytes = await record.doc.save({ updateMetadata: false });
     record.doc = await PDFDocument.load(bytes, { updateMetadata: false });
-    record.metadata = readPdfMetadata(record.doc, record.file.size);
+    record.outputSize = bytes.byteLength;
+    record.metadata = readPdfMetadata(record.doc, record.outputSize);
     record.modified = true;
   }
 
