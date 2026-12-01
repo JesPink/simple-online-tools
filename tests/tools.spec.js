@@ -696,7 +696,7 @@ test.describe('Value Proposition Generator Functionality', () => {
 
     await expect(page.locator('.hero-preview')).toBeVisible();
     await expect(page.locator('.hero-preview h3')).toHaveText('Reduce appointment back-and-forth');
-    await expect(page.locator('.hero-subheadline')).toContainText('ClearSlot helps independent consultants');
+    await expect(page.locator('.hero-subheadline')).toContainText('For independent consultants dealing with');
     await expect(page.locator('.copy-btn')).toBeVisible();
   });
 
