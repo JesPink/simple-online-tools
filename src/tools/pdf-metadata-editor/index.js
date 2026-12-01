@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import {
-  MAX_PDF_FILES, MAX_PDF_SIZE, applyPdfMetadata, clearPdfMetadata,
-  escapeHtml, hasPdfSignature, pdfDownloadName, readPdfMetadata, validatePdfFile
+  MAX_PDF_FILES, MAX_PDF_SIZE, MAX_TOTAL_PDF_SIZE, applyPdfMetadata, clearPdfMetadata,
+  escapeHtml, hasPdfSignature, pdfDownloadName, readPdfMetadata, validatePdfBatch, validatePdfFile
 } from './engine.js';
 
 const FIELD_DEFINITIONS = [
@@ -25,7 +25,7 @@ export function render() {
             <span class="pdf-upload-icon" aria-hidden="true">📄</span>
             <strong>Drop PDF files here or browse</strong>
             <span>View, edit, or clear document properties locally</span>
-            <span class="pdf-upload-limit">Up to ${MAX_PDF_FILES} PDFs · ${MAX_PDF_SIZE / 1024 / 1024} MB per file</span>
+            <span class="pdf-upload-limit">Up to ${MAX_PDF_FILES} PDFs · ${MAX_PDF_SIZE / 1024 / 1024} MB per file · ${MAX_TOTAL_PDF_SIZE / 1024 / 1024} MB total</span>
           </label>
           <input id="pdf-file-input" type="file" accept=".pdf,application/pdf" multiple />
           <p class="pdf-privacy-note"><strong>Private by design:</strong> PDF files are processed in this browser. They are not sent to a PDF-processing server.</p>
@@ -211,8 +211,9 @@ export async function init() {
   async function loadFiles(files) {
     const selected = Array.from(files || []);
     if (!selected.length) return;
-    if (records.length + selected.length > MAX_PDF_FILES) {
-      setStatus(`You can load up to ${MAX_PDF_FILES} PDFs at a time. Remove some files or start a new session.`, 'error');
+    const batchError = validatePdfBatch(selected, records.map(record => record.file));
+    if (batchError) {
+      setStatus(batchError, 'error');
       return;
     }
     const request = ++loadSequence;
