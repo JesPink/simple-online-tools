@@ -76,7 +76,7 @@ else {
         'case-converter': 'Convert text to uppercase, lowercase, sentence case, or title case. Format writing, headings, and code snippets online for free.',
         'pdf-metadata-editor': 'View and edit common PDF document-information fields, or clear supported fields before sharing. This is not a full PDF sanitization tool.',
         'recipe-scaler': 'Scale recipe ingredients for more or fewer servings. Adjust quantities and fractions online, then review seasonings and cooking times.',
-        'meta-description-generator': 'Generate meta description drafts from page content, then check title tags and descriptions for length, missing details, and SERP preview. Free, local and editable.',
+        'meta-description-generator': 'Generate meta description drafts, then check title tags and descriptions for length, missing details, and a SERP preview. Free and private.',
         'meeting-cost-calculator': 'Track a meeting\'s live cost from participant hourly rates and elapsed time. Add attendees, pause or reset the timer, and view cost projections.',
         'email-extractor': 'Extract email addresses from text or files. Group duplicates, filter domains, review source matches, and export results privately in your browser.'
       };
