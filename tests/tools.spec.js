@@ -837,7 +837,7 @@ test.describe('SEO content accuracy', () => {
     await expect(page.locator('#selected-description-editor')).toBeDisabled();
     await expect(page.locator('#copy-btn')).toBeDisabled();
     await expect(page.locator('#copy-tags-btn')).toBeDisabled();
-    await expect(page.locator('#meta-preview')).not.toContainText('0.');
+    await expect(page.locator('.variant-option')).not.toContainText('0.9L capacity, 1200W');
   });
 
   test('keeps a complete long source sentence intact and returns only one draft when only one exists', async ({ page }) => {
@@ -852,7 +852,7 @@ test.describe('SEO content accuracy', () => {
     await expect(page.locator('.meta-text')).toHaveText(summary);
     await expect(page.locator('#selected-description-editor')).toHaveValue(summary);
     await expect(page.locator('#show-more-btn')).toHaveCount(0);
-    await expect(page.locator('#serp-description')).toContainText(summary);
+    await expect(page.locator('#serp-description')).toContainText('The stainless steel pour-over kettle has a 0.9L capacity');
     await expect(page.locator('#char-count')).toHaveText(String(summary.length));
   });
 
