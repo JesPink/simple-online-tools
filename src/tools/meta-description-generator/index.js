@@ -55,6 +55,11 @@ export function render() {
                 <div id="meta-preview" class="meta-preview" aria-live="polite">
                   <div class="preview-placeholder">Your description drafts and search preview will appear here.</div>
                 </div>
+                <div class="form-group selected-description-editor">
+                  <label for="selected-description-editor">Edit selected meta description</label>
+                  <textarea id="selected-description-editor" rows="4" maxlength="320" disabled placeholder="Generate a draft, then edit it here before copying or publishing."></textarea>
+                  <small class="form-help">Edits update the character count, preview, and copied meta tag immediately. Check every claim against the page.</small>
+                </div>
                 <div class="character-info" id="generator-character-info">
                   <strong><span id="char-count">0</span> characters</strong>
                   <span id="length-status" class="length-status">No draft yet</span>
@@ -185,7 +190,8 @@ export async function init() {
   const keyword = byId("target-keyword");
    const brand = byId("brand-name");
   const titleDraftContainer = byId("title-drafts");
-  const metaPreview = byId("meta-preview");\n  const descriptionEditor = byId("selected-description-editor");
+  const metaPreview = byId("meta-preview");
+  const descriptionEditor = byId("selected-description-editor");
   const charCount = byId("char-count");
   const lengthStatus = byId("length-status");
   const copyBtn = byId("copy-btn");
@@ -200,7 +206,8 @@ export async function init() {
   let previewDevice = "desktop";
   let generatedDrafts = [];
   let expanded = false;
-  let draftNote = "";\n  let generatedWarnings = [];
+  let draftNote = "";
+  let generatedWarnings = [];
   let debounceTimer = null;
 
   const schedule = callback => {
@@ -321,6 +328,8 @@ export async function init() {
     selectedDescription = text;
     expanded = true;
     renderDrafts();
+    descriptionEditor.disabled = false;
+    descriptionEditor.value = text;
     setLengthFeedback(text);
     setPreview(selectedMetaTitle || pageTitle.value, text, "");
     copyBtn.disabled = false;
@@ -371,6 +380,17 @@ export async function init() {
       note.textContent = draftNote;
       metaPreview.append(note);
     }
+    if (generatedWarnings.length) {
+      const warning = document.createElement("div");
+      warning.className = "meta-fact-warning";
+      warning.setAttribute("role", "alert");
+      generatedWarnings.forEach(message => {
+        const item = document.createElement("p");
+        item.textContent = message;
+        warning.append(item);
+      });
+      metaPreview.append(warning);
+    }
     generatedDrafts.forEach((draft, index) => {
       if (index > 0 && !expanded) return;
       const card = makeDraftCard(draft, index);
@@ -394,6 +414,9 @@ export async function init() {
     if (!tidyText(pageTitle.value)) {
       generatedDrafts = [];
       selectedDescription = "";
+      descriptionEditor.value = "";
+      descriptionEditor.disabled = true;
+      generatedWarnings = [];
       draftNote = "";
       generatedTitleDrafts = [];
       selectedMetaTitle = "";
@@ -432,8 +455,11 @@ export async function init() {
       return;
     }
     generatedDrafts = result.drafts;
+    generatedWarnings = result.warnings || [];
     draftNote = result.note || "";
     selectedDescription = generatedDrafts[0]?.text || "";
+    descriptionEditor.disabled = !selectedDescription;
+    descriptionEditor.value = selectedDescription;
     expanded = false;
     renderDrafts();
     setLengthFeedback(selectedDescription);
@@ -481,6 +507,9 @@ export async function init() {
     keyword.value = "";
     brand.value = "";
      generatedDrafts = [];
+    descriptionEditor.value = "";
+    descriptionEditor.disabled = true;
+    generatedWarnings = [];
     draftNote = "";
     generatedTitleDrafts = [];
     selectedMetaTitle = "";
@@ -598,7 +627,15 @@ export async function init() {
     });
   };
 
-  descriptionEditor.addEventListener("input", () => {\n    selectedDescription = descriptionEditor.value;\n    setLengthFeedback(selectedDescription);\n    setPreview(selectedMetaTitle || pageTitle.value, selectedDescription, "");\n    copyBtn.disabled = !selectedDescription.trim();\n    copyTagsBtn.disabled = !selectedDescription.trim();\n  }, { signal });\n\n  byId("generate-btn").addEventListener("click", generate, { signal });
+  descriptionEditor.addEventListener("input", () => {
+    selectedDescription = descriptionEditor.value;
+    setLengthFeedback(selectedDescription);
+    setPreview(selectedMetaTitle || pageTitle.value, selectedDescription, "");
+    copyBtn.disabled = !selectedDescription.trim();
+    copyTagsBtn.disabled = !selectedDescription.trim();
+  }, { signal });
+
+  byId("generate-btn").addEventListener("click", generate, { signal });
   byId("clear-btn").addEventListener("click", clearGenerator, { signal });
   byId("copy-btn").addEventListener("click", () => copyText(selectedDescription, copyBtn), { signal });
   byId("copy-tags-btn").addEventListener("click", () => copyText(metaTagMarkup(selectedMetaTitle || pageTitle.value, selectedDescription), copyTagsBtn), { signal });
