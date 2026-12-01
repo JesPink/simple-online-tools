@@ -1,4 +1,4 @@
-import { generateMetaDescriptionDrafts, generateMetaTitleDrafts, analyzeMetadata, countCharacters, escapeAttribute } from "./engine.js";
+import { generateMetaDescriptionDrafts, generateMetaTitleDrafts, analyzeMetadata, countCharacters, escapeAttribute, tidyText } from "./engine.js";
 
 let activeController = null;
 let activeTimers = new Set();
