@@ -837,6 +837,10 @@ export async function init() {
       const totals = calculateTotals();
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
+      const accentHex = /^#[0-9a-f]{6}$/i.test(invoiceColor.value) ? invoiceColor.value : '#2563eb';
+      const accentRgb = [1, 3, 5].map(offset => parseInt(accentHex.slice(offset, offset + 2), 16));
+      const modernLayout = invoiceTemplate.value === 'modern';
+      const minimalLayout = invoiceTemplate.value === 'minimal';
       const left = 16;
       const right = pageWidth - 16;
       const typeLabel = ({ invoice: 'INVOICE', estimate: 'ESTIMATE', quote: 'QUOTE', proforma: 'PRO FORMA INVOICE' })[documentType.value] || 'INVOICE';
@@ -848,9 +852,17 @@ export async function init() {
       const addPage = () => {
         doc.addPage();
         y = 18;
+        if (modernLayout) {
+          doc.setFillColor(...accentRgb);
+          doc.rect(0, 0, pageWidth, 34, 'F');
+          doc.setTextColor(255, 255, 255);
+        } else {
+          doc.setTextColor(...(minimalLayout ? [31, 41, 55] : accentRgb));
+        }
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(18);
         doc.text(typeLabel, left, y);
+        doc.setTextColor(31, 41, 55);
         y += 12;
         drawTableHeader();
       };
@@ -867,16 +879,34 @@ export async function init() {
         }
       };
       const drawTableHeader = () => {
+        if (modernLayout) {
+          doc.setFillColor(...accentRgb);
+          doc.rect(left - 2, y - 5, right - left + 4, 10, 'F');
+          doc.setTextColor(255, 255, 255);
+        } else {
+          doc.setTextColor(...(minimalLayout ? [55, 65, 81] : accentRgb));
+        }
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(8);
         doc.text('Description', left, y);
         doc.text('Qty', 128, y, { align: 'right' });
         doc.text('Rate', 158, y, { align: 'right' });
         doc.text('Amount', right, y, { align: 'right' });
-        doc.line(left, y + 2, right, y + 2);
+        if (!modernLayout) {
+          doc.setDrawColor(...(minimalLayout ? [156, 163, 175] : accentRgb));
+          doc.line(left, y + 2, right, y + 2);
+        }
+        doc.setTextColor(31, 41, 55);
         y += 8;
       };
 
+      if (modernLayout) {
+        doc.setFillColor(...accentRgb);
+        doc.rect(0, 0, pageWidth, 44, 'F');
+        doc.setTextColor(255, 255, 255);
+      } else {
+        doc.setTextColor(...(minimalLayout ? [31, 41, 55] : accentRgb));
+      }
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(22);
       if (logoDataUrl) {
@@ -901,6 +931,12 @@ export async function init() {
       y += 5;
       doc.text(`${documentType.value === 'invoice' ? 'Due' : 'Valid until'}: ${dueDate.value}`, right, y, { align: 'right' });
       y += 12;
+      if (!modernLayout && !minimalLayout) {
+        doc.setDrawColor(...accentRgb);
+        doc.setLineWidth(0.8);
+        doc.line(left, y - 5, right, y - 5);
+      }
+      doc.setTextColor(31, 41, 55);
 
       doc.setFont('helvetica', 'normal');
       const fromLines = [fromCompany.value, fromAddress.value, fromEmail.value, fromPhone.value]
@@ -960,8 +996,11 @@ export async function init() {
       const addTotal = (label, amount, bold = false) => {
         doc.setFont('helvetica', bold ? 'bold' : 'normal');
         doc.setFontSize(9);
+        if (bold) doc.setTextColor(...(minimalLayout ? [31, 41, 55] : accentRgb));
+        else doc.setTextColor(55, 65, 81);
         doc.text(label, 125, y);
         doc.text(formatCurrency(amount), right, y, { align: 'right' });
+        doc.setTextColor(31, 41, 55);
         y += 6;
       };
       addTotal('Subtotal', totals.subtotal);
