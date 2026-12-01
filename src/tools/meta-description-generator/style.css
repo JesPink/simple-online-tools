@@ -121,3 +121,14 @@
 @media (max-width: 600px) {
   .meta-description-generator-tool .title-draft-option { grid-template-columns: 1fr; }
 }
+
+.meta-description-generator-tool .meta-fact-warning {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--warning-color, #b7791f);
+  border-radius: var(--radius-sm);
+  background: var(--warning-bg, #fffaf0);
+}
+.meta-description-generator-tool .meta-fact-warning p { margin: 0; }
+.meta-description-generator-tool .meta-fact-warning p + p { margin-top: var(--space-2); }
+.meta-description-generator-tool .selected-description-editor { margin-top: var(--space-3); }
