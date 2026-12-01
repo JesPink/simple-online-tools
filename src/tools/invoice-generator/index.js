@@ -985,7 +985,8 @@ export async function init() {
       window.simpleOnlineToolAnalytics?.trackAction('download');
     } catch (error) {
       console.error('PDF generation failed:', error);
-      showStatus('PDF generation failed. Check the invoice values and try again.', true);
+      const detail = error instanceof Error ? error.message : 'Unknown PDF export error';
+      showStatus(`PDF generation failed: ${detail}. Check the invoice values and try again.`, true);
     } finally {
       generatePdfBtn.disabled = false;
       generatePdfBtn.innerHTML = originalText;
