@@ -1145,3 +1145,22 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await expect(page.locator('#meta-preview')).toContainText('<script>');
   });
 });
+  test('flags conflicting product measurements and lets users edit the selected description live', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#page-title').fill('Stainless Steel Pour-Over Kettle (0.9L)');
+    await page.locator('#content-summary').fill('The kettle has a 9-liter capacity, 1200W heating base, PID control from 40°C to 100°C, and a 2-year warranty.');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('.meta-fact-warning')).toContainText('0.9L');
+    await expect(page.locator('.meta-fact-warning')).toContainText('9-liter');
+
+    const editor = page.locator('#selected-description-editor');
+    await expect(editor).toBeEnabled();
+    await editor.fill('Verified 0.9L pour-over kettle with 1200W heating and PID temperature control from 40°C to 100°C.');
+    await expect(page.locator('#serp-description')).toContainText('Verified 0.9L pour-over kettle');
+    await expect(page.locator('#char-count')).toHaveText(String((await editor.inputValue()).length));
+    await expect(page.locator('#copy-btn')).toBeEnabled();
+    await expect(page.locator('#copy-tags-btn')).toBeEnabled();
+    await expect(page.locator('.variant-option.is-selected')).toContainText('Verified 0.9L pour-over kettle');
+  });
+
