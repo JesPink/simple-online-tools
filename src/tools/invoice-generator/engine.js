@@ -81,7 +81,14 @@ export function validateInvoice(data) {
   if (!String(data.fromCompany ?? '').trim()) errors.push('Enter your business or name.');
   if (!String(data.toCompany ?? '').trim()) errors.push('Enter the client or customer name.');
   if (!String(data.invoiceNumber ?? '').trim()) errors.push('Enter an invoice number.');
-  const isIsoDate = value => /^\\d{4}-\\d{2}-\\d{2}$/.test(String(value ?? '')) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+  const isIsoDate = value => {
+    const text = String(value ?? '');
+    const parts = text.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(part => !Number.isInteger(part))) return false;
+    const [year, month, day] = parts;
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  };
   if (!isIsoDate(data.invoiceDate)) errors.push('Choose a valid invoice date.');
   if (data.dueDate && !isIsoDate(data.dueDate)) errors.push('Choose a valid due date.');
   if (data.dueDate && isIsoDate(data.invoiceDate) && isIsoDate(data.dueDate) && data.dueDate < data.invoiceDate) {
