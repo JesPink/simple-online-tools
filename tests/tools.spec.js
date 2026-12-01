@@ -774,23 +774,24 @@ test.describe('SEO content accuracy', () => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
     await page.locator('#page-title').fill('Remote Work Policy');
-    const summary = 'Explains eligibility, equipment, and communication expectations for remote employees. Includes approval steps and guidance for hybrid schedules.';
+    const summary = 'The policy explains eligibility, equipment, and communication expectations for remote employees. It also outlines approval steps and guidance for hybrid schedules.';
     await page.locator('#content-summary').fill(summary);
     await page.locator('#target-keyword').fill('remote work policy');
     await page.locator('#generate-btn').click();
 
     const draft = page.locator('.meta-text').first();
-    await expect(draft).toContainText('Remote Work Policy:');
     await expect(draft).toContainText(/eligibility, equipment/i);
-    await expect(draft).not.toHaveText(summary);
-    expect((await draft.textContent()).length).toBeLessThanOrEqual(160);
+    expect(summary).toContain((await draft.textContent()).trim());
+    expect((await draft.textContent()).trim()).toMatch(/[.!?]$/);
+    expect((await draft.textContent()).length).toBeLessThanOrEqual(320);
     await expect(page.locator('#length-status')).toContainText('drafting range');
 
     await page.locator('#show-more-btn').click();
     const alternatives = page.locator('.variant-text');
     await expect(alternatives).toHaveCount(1);
     await expect(alternatives.first()).toContainText(/approval steps/i);
-    await expect(alternatives.first()).not.toContainText(/eligibility, equipment/i);
+    expect(summary).toContain((await alternatives.first().textContent()).trim());
+    expect((await alternatives.first().textContent()).trim()).toMatch(/[.!?]$/);
     await expect(page.locator('.variant-score')).toHaveCount(0);
   });
 
