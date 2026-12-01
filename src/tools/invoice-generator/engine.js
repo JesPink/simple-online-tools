@@ -3,7 +3,7 @@ const roundMinor = value => Math.round((Number(value) + Number.EPSILON) * 100);
 export function parseNonNegativeNumber(value, field = 'Value') {
   const text = String(value ?? '').trim();
   if (!text) return 0;
-  if (!/^(?:\\d+\\.?\\d*|\\.\\d+)$/.test(text)) {
+  if (!/^(?:\d+\.?\d*|\.\d+)$/.test(text)) {
     throw new TypeError(`${field} must be a valid non-negative number.`);
   }
   const number = Number(text);
@@ -22,10 +22,12 @@ export function calculateInvoiceTotals(items, options = {}) {
     const rate = parseNonNegativeNumber(item.rate, `Item ${index + 1} rate`);
     if (quantity <= 0) throw new RangeError(`Item ${index + 1} quantity must be greater than zero.`);
     const amountMinor = roundMinor(quantity * rate);
+    if (!Number.isSafeInteger(amountMinor)) throw new RangeError(`Item ${index + 1} amount is too large.`);
     return { ...item, quantity, rate, amount: amountMinor / 100, amountMinor };
   });
 
   const subtotalMinor = normalizedItems.reduce((sum, item) => sum + item.amountMinor, 0);
+  if (!Number.isSafeInteger(subtotalMinor)) throw new RangeError('Invoice subtotal is too large.');
   const discountRate = parseNonNegativeNumber(options.discountRate ?? 0, 'Discount rate');
   const taxRate = parseNonNegativeNumber(options.taxRate ?? 0, 'Tax rate');
   const amountPaid = parseNonNegativeNumber(options.amountPaid ?? 0, 'Amount paid');
@@ -70,16 +72,19 @@ export function validateInvoice(data) {
   if (!String(data.fromCompany ?? '').trim()) errors.push('Enter your business or name.');
   if (!String(data.toCompany ?? '').trim()) errors.push('Enter the client or customer name.');
   if (!String(data.invoiceNumber ?? '').trim()) errors.push('Enter an invoice number.');
-  if (!String(data.invoiceDate ?? '').trim()) errors.push('Choose an invoice date.');
-  if (data.dueDate && data.invoiceDate && data.dueDate < data.invoiceDate) {
+  const isIsoDate = value => /^\\d{4}-\\d{2}-\\d{2}$/.test(String(value ?? '')) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+  if (!isIsoDate(data.invoiceDate)) errors.push('Choose a valid invoice date.');
+  if (data.dueDate && !isIsoDate(data.dueDate)) errors.push('Choose a valid due date.');
+  if (data.dueDate && isIsoDate(data.invoiceDate) && isIsoDate(data.dueDate) && data.dueDate < data.invoiceDate) {
     errors.push('The due date cannot be earlier than the invoice date.');
   }
   for (const [label, value] of [['Sender email', data.fromEmail], ['Client email', data.toEmail]]) {
-    if (value && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(value).trim())) {
+    if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value).trim())) {
       errors.push(`${label} must be a valid email address.`);
     }
   }
   if (!Array.isArray(data.items) || data.items.length === 0) errors.push('Add at least one line item.');
+  else if (data.items.length > 200) errors.push('An invoice can contain no more than 200 items.');
   else {
     data.items.forEach((item, index) => {
       try {
