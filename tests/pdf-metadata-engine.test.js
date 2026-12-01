@@ -91,3 +91,19 @@ test('removes the XMP metadata object as well as its catalog reference', async (
   assert.equal(doc.catalog.get((await import('pdf-lib')).PDFName.of('Metadata')), undefined);
   assert.equal(doc.context.enumerateIndirectObjects().some(([ref]) => ref === metadataRef), false);
 });
+
+test('blank editable fields are removed from the PDF Info dictionary', async () => {
+  const doc = await PDFDocument.create();
+  doc.setTitle('Old title');
+  doc.setAuthor('Old author');
+  doc.setCreator('Old creator');
+  applyPdfMetadata(doc, {
+    title: '', author: '', subject: '', keywords: '', creator: '', producer: '',
+    creationDate: '', modificationDate: ''
+  });
+  const infoRef = doc.context.trailerInfo.Info;
+  const info = doc.context.lookup(infoRef, (await import('pdf-lib')).PDFDict);
+  for (const key of ['Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer', 'CreationDate', 'ModDate']) {
+    assert.equal(info.has((await import('pdf-lib')).PDFName.of(key)), false);
+  }
+});
