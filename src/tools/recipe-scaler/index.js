@@ -334,7 +334,7 @@ export async function init() {
       showError("Your browser blocked the print window. Allow pop-ups for this page and try again.");
       return;
     }
-    printWindow.document.write(`<!doctype html><html><head><title>${escapeHtml(data.title || "Scaled recipe")}</title><meta charset="utf-8"><style>body{font:16px/1.5 Arial,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:black}h2{font-size:1.6rem}li{padding:.35rem 0;border-bottom:1px solid #ddd}.muted{color:dimgray}</style></head><body><h2>${escapeHtml(data.title || "Scaled recipe")}</h2><p class="muted">Serves approximately ${formatServing(data.targetServings)} · Scale factor ×${data.factorLabel}</p><h2>Ingredients</h2><ul>${list}</ul>${warnings}</body></html>`);
+    printWindow.document.write(`<!doctype html><html><head><title>${escapeHtml(data.title || "Scaled recipe")}</title><meta charset="utf-8"><style>body{font:16px/1.5 Arial,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:black}h2{font-size:1.6rem}li{padding:.35rem 0;border-bottom:1px solid lightgray}.muted{color:dimgray}</style></head><body><h2>${escapeHtml(data.title || "Scaled recipe")}</h2><p class="muted">Serves approximately ${formatServing(data.targetServings)} · Scale factor ×${data.factorLabel}</p><h2>Ingredients</h2><ul>${list}</ul>${warnings}</body></html>`);
     printWindow.document.close();
     printWindow.focus();
     printWindow.print();
