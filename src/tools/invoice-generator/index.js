@@ -221,7 +221,7 @@ export function render() {
 
         <h2>Online Invoice Generator for Modern Businesses</h2>
         <p>
-          This free online invoice maker runs in your browser without an account. Use it to create an invoice, estimate, or quote; select a classic, modern, or minimal layout; and download the result as a PDF. It is designed for one-off document creation rather than cloud accounting or invoice delivery.
+          This free online invoice maker runs in your browser without an account. Use it to create an invoice, estimate, or quote; select a classic, modern, or minimal layout with six accent color options; and download the matching design as a PDF. It is designed for one-off document creation rather than cloud accounting or invoice delivery.
         </p>
         <p>
           Open the online invoice maker on a desktop, tablet, or phone to create a document. Drafts are stored only in the current browser when local storage is available; they do not sync automatically between devices.
@@ -232,7 +232,7 @@ export function render() {
 
         <h2>Free Invoice Generator Features</h2>
         <p>
-          This free invoice generator includes itemized line items (up to 200 per document), quantity and rate calculations, percentage discounts, tax calculations, amount-paid and balance-due or credit-balance fields, payment terms, a business-logo option, four document types, three layouts, and PDF export. It does not send invoices, process payments, sync drafts, or verify tax compliance.
+          This free invoice generator includes itemized line items (up to 200 per document), quantity and rate calculations, percentage discounts, tax calculations, amount-paid and balance-due or credit-balance fields, payment terms, a business-logo option, four document types, three visually distinct layouts, six accent colors, and matching PDF export. It does not send invoices, process payments, sync drafts, or verify tax compliance.
         </p>
         <p>
           Your draft is saved locally in this browser when storage is available. No invoice data is uploaded to an account or sent to an invoice service. Download each finished PDF and keep your own records; clearing browser data or using another device will not transfer saved drafts.
@@ -264,7 +264,7 @@ export function render() {
         <p>Yes. You can create invoices and download PDFs without an account, subscription, or watermark. Each document supports up to 200 line items; the tool does not impose a monthly invoice quota.</p>
         
         <h3>Can I add my business logo and choose a template?</h3>
-        <p>Yes. Upload a PNG or JPG logo up to 500 KB, then choose a classic, modern, or minimal layout. You can switch between invoice, estimate, quote, and pro forma invoice documents. The image is processed locally and saved with the draft when browser storage allows.</p>
+        <p>Yes. Upload a PNG or JPG logo up to 500 KB, then choose a classic, modern, or minimal layout and one of six accent colors. You can switch between invoice, estimate, quote, and pro forma invoice documents. The image is processed locally and saved with the draft when browser storage allows.</p>
         
         <h3>Is my business and client information secure?</h3>
         <p>Invoice fields are processed in your browser and are not sent to an invoicing account or service. Drafts may be stored in this browser's local storage. Protect access to your device and clear browser data when appropriate.</p>
