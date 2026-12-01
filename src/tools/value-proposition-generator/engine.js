@@ -2,7 +2,8 @@ const LABELS = {
   proposition: "Core value proposition",
   problemSolution: "Problem → solution",
   outcome: "Outcome-led message",
-  headline: "Website headline",
+  headline: "Short headline",
+  hero: "Homepage headline + subheadline",
   elevator: "Elevator pitch",
   usp: "Unique selling proposition",
   beforeAfter: "Before & after",
@@ -15,6 +16,7 @@ const FOCUS = {
   problemSolution: ["problem", "feature"],
   outcome: ["benefit"],
   headline: ["benefit", "feature"],
+  hero: ["benefit", "feature", "problem"],
   elevator: ["problem", "feature", "benefit"],
   usp: ["differentiation"],
   beforeAfter: ["problem", "benefit"],
@@ -64,6 +66,15 @@ function buildCandidates(input) {
       focus: FOCUS.outcome,
       text: `${outcome.charAt(0).toUpperCase() + outcome.slice(1)} for ${audience}. ${product} uses ${feature} to address ${problem}.`,
       guidance: "Put the customer result first. Use this when the benefit is more compelling than the feature."
+    },
+    {
+      id: "hero-1", type: "hero", label: LABELS.hero, focus: FOCUS.hero,
+      hero: {
+        headline: benefit ? benefit.charAt(0).toUpperCase() + benefit.slice(1) : `${feature.charAt(0).toUpperCase() + feature.slice(1)} for ${audience}`,
+        subheadline: `${product} helps ${audience} address ${problem} with ${feature}.`
+      },
+      text: `${benefit ? benefit.charAt(0).toUpperCase() + benefit.slice(1) : `${feature.charAt(0).toUpperCase() + feature.slice(1)} for ${audience}`}\n${product} helps ${audience} address ${problem} with ${feature}.`,
+      guidance: "A ready-to-edit first-screen structure: lead with the customer outcome, then explain who it is for and how the product helps."
     },
     {
       id: "headline-1", type: "headline", label: LABELS.headline,
