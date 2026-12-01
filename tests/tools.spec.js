@@ -658,6 +658,41 @@ test.describe('Value Proposition Generator Functionality', () => {
     await expect(page.locator('#refine-btn')).toBeEnabled();
   });
 
+  test('should turn real customer inputs into distinct, naturally phrased drafts', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('Remote creative agencies and freelance designers');
+    await page.locator('#main-problem').fill('Losing track of client revisions across scattered emails and chats');
+    await page.locator('#product-name').fill('ProofFlow');
+    await page.locator('#key-feature').fill('Visual annotation and one-click client approval links');
+    await page.locator('#key-benefit').fill('Cut project approval turnaround times in half');
+    await page.locator('#generate-btn').click();
+
+    const results = page.locator('#results-container');
+    await expect(results.locator('.result-item')).toHaveCount(5);
+    await expect(results).toContainText('ProofFlow helps remote creative agencies and freelance designers cut project approval turnaround times in half by visual annotation');
+    await expect(results).toContainText('When remote creative agencies and freelance designers face losing track of client revisions');
+    await expect(results).toContainText('Different messaging angle');
+    await expect(results).toContainText('measurable or quantified claim');
+
+    const drafts = await results.locator('.result-text').allTextContents();
+    expect(new Set(drafts.map(text => text.trim().toLowerCase())).size).toBe(drafts.length);
+    expect(drafts.join(' ')).not.toMatch(/to work on Losing|help manage Losing|feature gives/i);
+  });
+
+  test('should handle unknown output options without throwing', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('independent designers');
+    await page.locator('#main-problem').fill('inconsistent client feedback');
+    await page.locator('#product-name').fill('Design Review');
+    await page.locator('#key-feature').fill('structured feedback forms');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('#results-container .result-item')).toHaveCount(5);
+  });
+
   test('should generate comparison-led USP drafts from user-provided alternative and difference', async ({ page }) => {
     await page.goto('/tools/value-proposition-generator/');
     await page.waitForLoadState('networkidle');
