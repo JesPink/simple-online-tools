@@ -18,22 +18,23 @@ const FIELD_DEFINITIONS = [
 export function render() {
   return `
     <div class="pdf-metadata-editor-tool">
-      <section class="pdf-workspace" aria-label="PDF metadata editor">
+      <div class="tool-container">
+      <div class="tool-interface pdf-workspace" aria-label="PDF metadata editor">
+        <div class="tool-main">
         <div class="pdf-upload-panel">
           <div class="section-title">Upload PDF files</div>
-          <label class="pdf-upload-area" id="pdf-upload-area" for="pdf-file-input">
+          <label class="pdf-upload-area" id="upload-area" for="file-input">
             <span class="pdf-upload-icon" aria-hidden="true">📄</span>
             <strong>Drop PDF files here or browse</strong>
             <span>View, edit, or clear document properties locally</span>
             <span class="pdf-upload-limit">Up to ${MAX_PDF_FILES} PDFs · ${MAX_PDF_SIZE / 1024 / 1024} MB per file · ${MAX_TOTAL_PDF_SIZE / 1024 / 1024} MB total</span>
           </label>
-          <input id="pdf-file-input" type="file" accept=".pdf,application/pdf" multiple />
+          <input id="file-input" type="file" accept=".pdf,application/pdf" multiple />
           <p class="pdf-privacy-note"><strong>Private by design:</strong> PDF files are processed in this browser. They are not sent to a PDF-processing server.</p>
         </div>
 
         <div class="pdf-status" id="pdf-status" role="status" aria-live="polite">Choose a PDF to inspect its document properties.</div>
 
-        <div class="pdf-editor-grid">
           <aside class="pdf-file-panel" aria-label="Loaded PDF files">
             <div class="pdf-panel-heading">
               <h2>Your PDFs</h2>
@@ -43,8 +44,9 @@ export function render() {
               <p class="pdf-empty-state">Your selected files will appear here.</p>
             </div>
           </aside>
+        </div>
 
-          <section class="pdf-detail-panel" aria-label="Selected PDF details">
+          <section class="tool-results pdf-detail-panel" aria-label="Selected PDF details">
             <div id="pdf-empty-detail" class="pdf-empty-state">Select a PDF to view its metadata.</div>
             <div id="pdf-detail" hidden>
               <div class="pdf-panel-heading">
@@ -74,8 +76,8 @@ export function render() {
               </form>
             </div>
           </section>
-        </div>
-      </section>
+      </div>
+      </div>
 
       <div class="seo-content">
         <h2>Free PDF Metadata Editor, Viewer, and Remover</h2>
@@ -94,7 +96,7 @@ export function render() {
         <h2>Remove or Clear PDF Metadata</h2>
         <p>The clear action removes the standard document-information entries supported by this tool and removes the PDF catalog's XMP metadata reference when one is present. It is intended for routine metadata cleanup, not as a certified or forensic sanitization process.</p>
         <h2>What This PDF Metadata Tool Does Not Remove</h2>
-        <p>PDFs can contain information outside the standard document properties, including annotations, comments, attachments, embedded files, hidden text, layers, form data, digital signatures, revision history, and other objects. This tool does not inspect or guarantee removal of every such item. Digital signatures may be invalidated by editing. Do not rely on this tool alone to sanitize confidential, legal, medical, or otherwise sensitive documents.</p>
+        <p>PDFs can contain information outside the standard document properties, including annotations, comments, attachments, embedded files, hidden text, layers, form data, digital signatures, revision history, and other objects. This is not a complete sanitization tool and does not guarantee removal of every kind of identifying information. It removes the supported standard document-information fields and the catalog-linked XMP metadata packet; creation and modification dates are included among the editable and removable fields. Digital signatures may be invalidated by editing. Do not rely on this tool alone to sanitize confidential, legal, medical, or otherwise sensitive documents.</p>
         <h2>Privacy and Browser Processing</h2>
         <p>PDF parsing and editing use the PDF library bundled with this website and run locally in your browser. Your selected PDF content is not sent to our PDF-processing API. Normal website analytics and infrastructure logs are covered by the Privacy Policy.</p>
         <h2>Frequently Asked Questions</h2>
@@ -118,8 +120,8 @@ export async function init() {
   if (!root) return;
   const $ = selector => root.querySelector(selector);
   const status = $('#pdf-status');
-  const fileInput = $('#pdf-file-input');
-  const uploadArea = $('#pdf-upload-area');
+  const fileInput = $('#file-input');
+  const uploadArea = $('#upload-area');
   const fileList = $('#pdf-file-list');
   const detail = $('#pdf-detail');
   const emptyDetail = $('#pdf-empty-detail');
