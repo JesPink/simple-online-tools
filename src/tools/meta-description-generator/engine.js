@@ -55,8 +55,9 @@ function trimAtWord(value, limit = MAX_DESCRIPTION_LENGTH) {
 
 function cleanLead(value) {
   const cleaned = tidyText(value)
-    .replace(/^(?:in this (?:article|guide|post|page)|this (?:article|guide|page) (?:explains|covers|shows|discusses)|(?:explains|covers|describes|outlines|details|includes|provides|shows|introduces)\\s+|learn about)\\s*/i, "")
+    .replace(/^(?:in this (?:article|guide|post|page)|this (?:\\w+\\s+)?(?:article|guide|post|page) (?:explains|covers|shows|discusses)(?: how to)?|it (?:also )?(?:explains|covers|compares|shows|discusses|includes|describes|outlines|details|provides)\\s+|(?:explains|covers|describes|outlines|details|includes|provides|shows|introduces)\\s+|learn about)\\s*/i, "")
     .replace(/^(?:the page|this page)\\s+(?:is about|covers|explains)\\s+/i, "")
+    .replace(/^a guide (?:to|with)\\s+/i, "")
     .replace(/\\s+/g, " ")
     .trim();
   return cleaned.replace(/^([a-z])/, character => character.toLocaleUpperCase());
@@ -78,13 +79,6 @@ function buildCandidate(sentences, title, keyword, excluded = []) {
     .sort((a, b) => b.score - a.score);
   if (!available.length) return "";
   let result = available[0].text;
-  for (const item of available.slice(1)) {
-    const combined = result + " " + item.text;
-    if (countCharacters(combined) <= MAX_DESCRIPTION_LENGTH && overlapRatio(result, item.text) < 0.75) {
-      result = combined;
-      break;
-    }
-  }
   if (title && overlapRatio(title, result) < 0.55) {
     const contextual = tidyText(title) + ": " + result;
     if (countCharacters(contextual) <= MAX_DESCRIPTION_LENGTH) result = contextual;
