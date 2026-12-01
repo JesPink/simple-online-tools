@@ -110,7 +110,7 @@ export function render() {
           <p>For package ingredients, the leading count is scaled while details inside the description are kept intact. For example, “1 (14 oz) can diced tomatoes” becomes “2 (14 oz) can diced tomatoes” when doubled. Always check package sizes and the final wording for your particular recipe.</p>
 
           <h2>Important: What Recipe Scaling Does Not Change</h2>
-          <p>Ingredient quantities do not always behave like cooking time. This calculator does not convert between volume and weight units, and it does not adjust oven temperature or cooking time. Doubling a recipe does not mean doubling its oven time or temperature. A larger batch may need multiple pans, more space between ingredients, or a different cooking schedule. Pan dimensions, evaporation, thickness, mixing capacity, and heat distribution all affect the result.</p>
+          <p>Ingredient quantities do not always behave like cooking time. This calculator does not convert between volume and weight units, and it does not adjust oven temperature, cooking time, or pan dimensions. Doubling a recipe does not mean doubling its oven time or temperature. A larger batch may need multiple pans, more space between ingredients, or a different cooking schedule. Pan dimensions, evaporation, thickness, mixing capacity, and heat distribution all affect the result.</p>
           <ul>
             <li><strong>Cooking time:</strong> Check for doneness rather than multiplying the original time by the recipe factor.</li>
             <li><strong>Oven temperature:</strong> Keep the recipe's temperature as a starting point; do not multiply it by the serving ratio.</li>
