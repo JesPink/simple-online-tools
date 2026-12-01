@@ -81,6 +81,7 @@ test("normalizes equivalent numeric units and flags incompatible values", () => 
   assert.deepEqual(findNumericConflicts("2kg package", "The package weighs 2000g."), []);
   assert.deepEqual(findNumericConflicts("25cm screen", "The screen measures 250mm."), []);
   assert.deepEqual(findNumericConflicts("100°C kettle", "The kettle heats from 40°C to 100°C."), []);
+  assert.deepEqual(findNumericConflicts("80°C kettle", "The kettle heats from 40°C to 100°C."), []);
   assert.equal(findNumericConflicts("0.9L kettle", "The kettle has a 9-liter capacity.").length, 1);
 });
 
