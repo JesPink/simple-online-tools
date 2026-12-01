@@ -30,7 +30,7 @@ function normalizeFractionGlyphs(value) {
 
 function parseNumber(value) {
   const raw = String(value).trim();
-  const mixedGlyph = raw.match(/^(\\d+)\\s*([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])$/);
+  const mixedGlyph = raw.match(/^(\d+)\s*([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])$/);
   if (mixedGlyph) return Number(mixedGlyph[1]) + parseNumber(UNICODE_FRACTIONS[mixedGlyph[2]]);
   const normalized = normalizeFractionGlyphs(raw);
   if (!normalized) return null;
@@ -60,7 +60,7 @@ function parseAmountPrefix(text) {
 }
 
 function cleanLeadingDecorations(line) {
-  return line.trim().replace(/^(?:[-*•▪]+\\s*)/, "");
+  return line.trim().replace(/^(?:[-*•▪]+\s*)/, "");
 }
 
 function identifyUnit(rest) {
@@ -172,7 +172,7 @@ export function scaleRecipe(input = {}) {
   const unchangedCount = ingredients.filter(item => !item.scaled).length;
   const warnings = [];
   if (unchangedCount) warnings.push(`${unchangedCount} line(s) were kept unchanged because no leading quantity was recognized. Review them manually.`);
-  if (ingredients.some(item => item.scaled && /\\b(?:egg|eggs)\\b/i.test(item.ingredient) && !Number.isInteger(item.scaledMin))) {
+  if (ingredients.some(item => item.scaled && /\b(?:egg|eggs)\b/i.test(item.ingredient) && !Number.isInteger(item.scaledMin))) {
     warnings.push("Fractional eggs are approximate: beat the egg and weigh or measure the portion you need.");
   }
   if (factor >= 3 || factor <= 0.25) warnings.push("Large scaling changes can affect seasoning, pan capacity, texture, and cooking time. Check the recipe as it cooks.");
