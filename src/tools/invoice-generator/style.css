@@ -1019,18 +1019,34 @@
   border-bottom: 1px solid rgb(216, 222, 232);
   padding-bottom: 1.75rem;
 }
-.invoice-generator-tool .invoice-template-minimal .invoice-title { color: #111827; letter-spacing: .13em; font-weight: 600; }
+.invoice-generator-tool .invoice-template-minimal .invoice-title { color: rgb(17, 24, 39); letter-spacing: .13em; font-weight: 600; }
 .invoice-generator-tool .invoice-template-minimal .invoice-number { font-size: .9rem; font-weight: 500; }
 .invoice-generator-tool .invoice-template-minimal .invoice-parties > div { padding: .25rem 0; }
 .invoice-generator-tool .invoice-template-minimal .party-label { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
 .invoice-generator-tool .invoice-template-minimal .table-container { border: 0; border-radius: 0; }
 .invoice-generator-tool .invoice-template-minimal .items-table th { color: rgb(55, 65, 81); border-bottom: 1px solid rgb(156, 163, 175); background: transparent; }
 .invoice-generator-tool .invoice-template-minimal .items-table td { border-bottom: 1px solid rgb(237, 240, 244); }
-.invoice-generator-tool .invoice-template-minimal .total-final { border-top: 1px solid rgb(156, 163, 175); color: #111827; }
+.invoice-generator-tool .invoice-template-minimal .total-final { border-top: 1px solid rgb(156, 163, 175); color: rgb(17, 24, 39); }
 
 @media (max-width: 767px) {
   .invoice-generator-tool .invoice-header { grid-template-columns: minmax(0, 1fr); gap: .85rem; text-align: center; }
   .invoice-generator-tool .invoice-brand { justify-content: center; }
   .invoice-generator-tool .invoice-meta { text-align: center; }
   .invoice-generator-tool .invoice-template-modern .invoice-header { margin: -1rem -1rem 1.25rem; padding: 1.25rem 1rem; }
+}
+
+/* Keep each table header surface aligned with its selected document system. */
+.invoice-generator-tool .invoice-template-classic .items-table th {
+  background: var(--invoice-accent-soft);
+  color: var(--invoice-accent);
+}
+.invoice-generator-tool .invoice-template-modern .items-table th {
+  background: var(--invoice-accent);
+  color: white;
+  border-bottom: 0;
+}
+.invoice-generator-tool .invoice-template-minimal .items-table th {
+  background: transparent;
+  color: rgb(55, 65, 81);
+  border-bottom: 1px solid rgb(156, 163, 175);
 }
