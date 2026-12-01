@@ -81,15 +81,15 @@ test("flags missing metadata, unusually long copy, and identical title/descripti
 
 test("generates conservative SEO title options from the supplied title, keyword, and brand", () => {
   const result = generateMetaTitleDrafts({
-    title: "Indoor Herb Gardening Guide",
+    title: "Growing Herbs Indoors: A Beginner Guide",
     keyword: "indoor herb gardening",
     brand: "Green Thumb Studio"
   });
   assert.equal(result.ok, true);
   assert.equal(result.drafts.length, 3);
-  assert.equal(result.drafts[0].text, "Indoor Herb Gardening Guide");
-  assert.equal(result.drafts[1].text, "indoor herb gardening | Indoor Herb Gardening Guide");
-  assert.equal(result.drafts[2].text, "Indoor Herb Gardening Guide | Green Thumb Studio");
+  assert.equal(result.drafts[0].text, "Growing Herbs Indoors: A Beginner Guide");
+  assert.equal(result.drafts[1].text, "indoor herb gardening | Growing Herbs Indoors: A Beginner Guide");
+  assert.equal(result.drafts[2].text, "Growing Herbs Indoors: A Beginner Guide | Green Thumb Studio");
   assert.ok(result.drafts.every(draft => draft.characters === countCharacters(draft.text)));
 });
 
