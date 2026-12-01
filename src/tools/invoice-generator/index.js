@@ -92,12 +92,12 @@ export function render() {
                 <div class="form-group">
                   <label for="invoice-color">Accent Color</label>
                   <select id="invoice-color" aria-label="Invoice accent color">
-                    <option value="#2563eb">Ocean Blue</option>
-                    <option value="#0f766e">Emerald</option>
-                    <option value="#6d28d9">Violet</option>
-                    <option value="#334155">Slate</option>
-                    <option value="#be123c">Rose</option>
-                    <option value="#b45309">Amber</option>
+                    <option value="37,99,235">Ocean Blue</option>
+                    <option value="15,118,110">Emerald</option>
+                    <option value="109,40,217">Violet</option>
+                    <option value="51,65,85">Slate</option>
+                    <option value="190,18,60">Rose</option>
+                    <option value="180,83,9">Amber</option>
                   </select>
                 </div>
               </div>
@@ -605,7 +605,7 @@ export async function init() {
 
     const typeLabel = ({ invoice: 'INVOICE', estimate: 'ESTIMATE', quote: 'QUOTE', proforma: 'PRO FORMA INVOICE' })[documentType.value] || 'INVOICE';
     const previewHtml = `
-      <div class="invoice-preview invoice-template-${escapeHtml(invoiceTemplate.value)}" style="--invoice-accent:${invoiceColor.value}">
+      <div class="invoice-preview invoice-template-${escapeHtml(invoiceTemplate.value)}" style="--invoice-accent:rgb(${invoiceColor.value})">
         <div class="invoice-document">
           <div class="invoice-header">
             <div class="invoice-brand">
@@ -770,7 +770,7 @@ export async function init() {
     if (!['invoice', 'estimate', 'quote', 'proforma'].includes(documentType.value)) documentType.value = 'invoice';
     if (!['classic', 'modern', 'minimal'].includes(invoiceTemplate.value)) invoiceTemplate.value = 'classic';
     const validInvoiceColors = new Set(Array.from(invoiceColor.options, option => option.value));
-    if (!validInvoiceColors.has(invoiceColor.value)) invoiceColor.value = '#2563eb';
+    if (!validInvoiceColors.has(invoiceColor.value)) invoiceColor.value = '37,99,235';
     if (typeof data.logoDataUrl === 'string' && data.logoDataUrl.length <= 700000 &&
         /^data:image\/(?:png|jpeg);base64,/i.test(data.logoDataUrl)) {
       logoDataUrl = data.logoDataUrl;
@@ -804,7 +804,7 @@ export async function init() {
     currency.value = 'USD';
     documentType.value = 'invoice';
     invoiceTemplate.value = 'classic';
-    invoiceColor.value = '#2563eb';
+    invoiceColor.value = '37,99,235';
     logoDataUrl = '';
     logoUpload.value = '';
     logoPreview.removeAttribute('src');
@@ -837,8 +837,12 @@ export async function init() {
       const totals = calculateTotals();
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
-      const accentHex = /^#[0-9a-f]{6}$/i.test(invoiceColor.value) ? invoiceColor.value : '#2563eb';
-      const accentRgb = [1, 3, 5].map(offset => parseInt(accentHex.slice(offset, offset + 2), 16));
+      const accentPalette = {
+        '37,99,235': [37, 99, 235], '15,118,110': [15, 118, 110],
+        '109,40,217': [109, 40, 217], '51,65,85': [51, 65, 85],
+        '190,18,60': [190, 18, 60], '180,83,9': [180, 83, 9]
+      };
+      const accentRgb = accentPalette[invoiceColor.value] || [37, 99, 235];
       const modernLayout = invoiceTemplate.value === 'modern';
       const minimalLayout = invoiceTemplate.value === 'minimal';
       const left = 16;
