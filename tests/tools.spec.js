@@ -10,7 +10,7 @@ import { passiveVoiceBenchmark, passiveRewriteBenchmark } from './fixtures/passi
  * - Case Converter: Multiple conversion modes
  * - Invoice Generator: Zoom controls, PDF generation
  * - Passive Voice Detector: Analysis and highlighting
- * - Value Proposition Generator: AI-powered generation
+ * - Value Proposition Generator: structured local positioning drafts
  * - Meeting Cost Calculator: Real-time cost calculation
  * - PDF Metadata Editor: File upload and metadata editing
  * - Meta Description Generator: SEO analysis and generation
@@ -338,6 +338,31 @@ test.describe('Passive Voice Detector Functionality', () => {
 
 
 
+  test('should rewrite supported modal and perfect passives and apply multiple safe rewrites', async ({ page }) => {
+    await page.goto('/tools/passive-voice-detector/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#text-input').fill(
+      'The report must be carefully reviewed by the editor. The application has already been approved by the manager. The work will have been completed by the engineers.'
+    );
+    await page.locator('#analyze-btn').click();
+
+    await expect(page.locator('.suggestions-list')).toContainText('The editor must carefully review the report.');
+    await expect(page.locator('.suggestions-list')).toContainText('The manager has already approved the application.');
+    await expect(page.locator('.suggestions-list')).toContainText('The engineers will have completed the work.');
+    await expect(page.locator('.apply-all-safe-rewrites-btn')).toBeVisible();
+    await page.locator('.apply-all-safe-rewrites-btn').click();
+
+    await expect(page.locator('#text-input')).toHaveValue(
+      'The editor must carefully review the report. The manager has already approved the application. The engineers will have completed the work.'
+    );
+    await expect(page.locator('#undo-rewrite-btn')).toBeVisible();
+    await page.locator('#undo-rewrite-btn').click();
+    await expect(page.locator('#text-input')).toHaveValue(
+      'The report must be carefully reviewed by the editor. The application has already been approved by the manager. The work will have been completed by the engineers.'
+    );
+  });
+
   test('should preserve supported adverbs when rewriting a passive sentence', async ({ page }) => {
     await page.goto('/tools/passive-voice-detector/');
     await page.waitForLoadState('networkidle');
@@ -611,7 +636,7 @@ test.describe('Value Proposition Generator Functionality', () => {
     const content = page.locator('body');
     await expect(content).toContainText('predefined sentence templates');
     await expect(content).toContainText('does not call an AI service');
-    await expect(content).toContainText('cannot see competitor products');
+    await expect(content).toContainText('does not browse competitor websites');
   });
 
   test('should generate useful drafts without inventing evidence-based claims', async ({ page }) => {
@@ -631,6 +656,179 @@ test.describe('Value Proposition Generator Functionality', () => {
     await expect(results).not.toContainText(/10x faster|join thousands|award-winning|the only/i);
     await expect(page.locator('#copy-all-btn')).toBeVisible();
     await expect(page.locator('#refine-btn')).toBeEnabled();
+  });
+
+  test('should turn real customer inputs into distinct, naturally phrased drafts', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('Remote creative agencies and freelance designers');
+    await page.locator('#main-problem').fill('Losing track of client revisions across scattered emails and chats');
+    await page.locator('#product-name').fill('ProofFlow');
+    await page.locator('#key-feature').fill('Visual annotation and one-click client approval links');
+    await page.locator('#key-benefit').fill('Cut project approval turnaround times in half');
+    await page.locator('#generate-btn').click();
+
+    const results = page.locator('#results-container');
+    await expect(results.locator('.result-item')).toHaveCount(5);
+    await expect(results).toContainText('ProofFlow helps remote creative agencies and freelance designers keep client revisions organized by visual annotation');
+    await expect(results).toContainText('When remote creative agencies and freelance designers face losing track of client revisions');
+    await expect(page.locator('.results-intro')).toContainText('different messaging angle');
+    await expect(page.locator('#generation-notes')).toContainText('omitted from ready-to-use drafts');
+    await expect(results).not.toContainText('cut project approval turnaround times in half');
+
+    const drafts = await results.locator('.result-text').allTextContents();
+    expect(new Set(drafts.map(text => text.trim().toLowerCase())).size).toBe(drafts.length);
+    expect(drafts.join(' ')).not.toMatch(/to work on Losing|help manage Losing|feature gives/i);
+  });
+
+  test('should provide a separate homepage headline and subheadline format', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('independent consultants');
+    await page.locator('#main-problem').fill('coordinating appointments by email');
+    await page.locator('#product-name').fill('ClearSlot');
+    await page.locator('#key-feature').fill('a shared booking page');
+    await page.locator('#key-benefit').fill('reduce appointment back-and-forth');
+    await page.locator('#output-format').selectOption('hero');
+    await page.locator('#generate-btn').click();
+
+    await expect(page.locator('.hero-preview')).toBeVisible();
+    await expect(page.locator('.hero-preview h3')).toHaveText('Reduce appointment back-and-forth');
+    await expect(page.locator('.hero-subheadline')).toContainText('ClearSlot helps independent consultants');
+    await expect(page.locator('.copy-btn')).toBeVisible();
+  });
+
+  test('should load editable worked examples for common business types', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#starter-example-select').selectOption('creative');
+    await page.locator('#load-example-btn').click();
+
+    await expect(page.locator('#target-audience')).toHaveValue('Remote creative agencies and freelance designers');
+    await expect(page.locator('#product-name')).toHaveValue('ProofFlow');
+    await expect(page.locator('#differentiator-input')).toHaveValue('comments and approvals tied to the exact creative asset');
+    await expect(page.locator('#generate-btn')).toBeEnabled();
+    await expect(page.locator('#generation-notes')).toContainText('Worked example loaded');
+  });
+
+  test('should handle unknown output options without throwing', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('independent designers');
+    await page.locator('#main-problem').fill('inconsistent client feedback');
+    await page.locator('#product-name').fill('Design Review');
+    await page.locator('#key-feature').fill('structured feedback forms');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('#results-container .result-item')).toHaveCount(5);
+  });
+
+  test('should generate comparison-led USP drafts from user-provided alternative and difference', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('independent consultants');
+    await page.locator('#main-problem').fill('coordinating appointments by email');
+    await page.locator('#product-name').fill('ClearSlot');
+    await page.locator('#key-feature').fill('a shared booking page');
+    await page.locator('#alternative-input').fill('generic calendar links');
+    await page.locator('#competitor-strength-input').fill('are familiar to most clients');
+    await page.locator('#differentiator-input').fill('appointment rules tailored to each service');
+    await page.locator('#output-format').selectOption('usp');
+    await page.locator('#variation-count').selectOption('3');
+    await page.locator('#generate-btn').click();
+
+    const results = page.locator('#results-container');
+    await expect(results.locator('.result-item')).toHaveCount(3);
+    await expect(results).toContainText('generic calendar links');
+    await expect(results).toContainText('appointment rules tailored to each service');
+    await expect(results).toContainText('Verify the comparison');
+  });
+
+  test('should not label generic drafts as a USP without a supplied differentiator', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('independent consultants');
+    await page.locator('#main-problem').fill('coordinating appointments by email');
+    await page.locator('#product-name').fill('ClearSlot');
+    await page.locator('#key-feature').fill('a shared booking page');
+    await page.locator('#output-format').selectOption('usp');
+    await page.locator('#generate-btn').click();
+
+    await expect(page.locator('#results-container .result-item')).toHaveCount(0);
+    await expect(page.locator('#results-container')).toContainText('meaningful, customer-relevant difference');
+
+    await page.locator('#differentiator-input').fill('appointment rules tailored to each service');
+    await page.locator('#variation-count').selectOption('3');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('#results-container .result-item')).toHaveCount(3);
+  });
+
+  test('should generate a customer jobs, pains, and gains summary', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('independent consultants');
+    await page.locator('#main-problem').fill('coordinating appointments by email');
+    await page.locator('#product-name').fill('ClearSlot');
+    await page.locator('#key-feature').fill('a shared booking page');
+    await page.locator('#customer-job-input').fill('book client appointments without back-and-forth');
+    await page.locator('#pain-reliever-input').fill('clients choose from live available time slots');
+    await page.locator('#gain-creator-input').fill('automatic confirmations and reminders');
+    await page.locator('#output-format').selectOption('canvas');
+    await page.locator('#generate-btn').click();
+
+    const results = page.locator('#results-container');
+    await expect(results.locator('.result-item')).toHaveCount(1);
+    await expect(results.locator('.value-canvas-columns')).toBeVisible();
+    await expect(results).toContainText('Customer profile');
+    await expect(results).toContainText('Value map');
+    await expect(results).toContainText('book client appointments without back-and-forth');
+    await expect(results).toContainText('automatic confirmations and reminders');
+    await expect(results).toContainText('Validate the customer job');
+  });
+
+  test('should generate proof-led messages only when evidence is supplied', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('small online retailers');
+    await page.locator('#main-problem').fill('out-of-date stock records');
+    await page.locator('#product-name').fill('StockTrack');
+    await page.locator('#key-feature').fill('shared inventory updates');
+    await page.locator('#proof-input').fill('a published case study based on 18 customer interviews');
+    await page.locator('#output-format').selectOption('proofLed');
+    await page.locator('#variation-count').selectOption('3');
+    await page.locator('#generate-btn').click();
+
+    const results = page.locator('#results-container');
+    await expect(results.locator('.result-item')).toHaveCount(3);
+    await expect(results).toContainText('18 customer interviews');
+    await expect(results).toContainText('Confirm the supplied evidence');
+  });
+
+  test('should provide copy-all and text-download actions after generation', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('independent designers');
+    await page.locator('#main-problem').fill('inconsistent client feedback');
+    await page.locator('#product-name').fill('Design Review');
+    await page.locator('#key-feature').fill('structured feedback forms');
+    await page.locator('#generate-btn').click();
+
+    await expect(page.locator('#copy-all-btn')).toBeVisible();
+    await expect(page.locator('#download-results-btn')).toBeVisible();
+    await expect(page.locator('.result-label').first()).toBeVisible();
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download-results-btn').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('value-proposition-drafts.txt');
   });
 
   test('should allow the benefit to be omitted and still generate drafts', async ({ page }) => {
