@@ -85,7 +85,7 @@ function buildCandidates(input) {
         headline: safeBenefit ? safeBenefit.charAt(0).toUpperCase() + safeBenefit.slice(1) : `${outcome.charAt(0).toUpperCase() + outcome.slice(1)} for ${audience}`,
         subheadline: `For ${audience} dealing with ${problem}, ${product} provides ${feature}.`
       },
-      text: `${benefit ? benefit.charAt(0).toUpperCase() + benefit.slice(1) : `${feature.charAt(0).toUpperCase() + feature.slice(1)} for ${audience}`}\nFor ${audience} dealing with ${problem}, ${product} provides ${feature}.`,
+      text: `${safeBenefit ? safeBenefit.charAt(0).toUpperCase() + safeBenefit.slice(1) : `${outcome.charAt(0).toUpperCase() + outcome.slice(1)} for ${audience}`}\nFor ${audience} dealing with ${problem}, ${product} provides ${feature}.`,
       guidance: "A ready-to-edit first-screen structure: lead with the customer outcome, then explain who it is for and how the product helps."
     },
     {
@@ -262,8 +262,11 @@ export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
   if (!inputs.customerJob) {
     addNote(notes, "Optional improvement: describe what the customer is trying to accomplish, in their own words.");
   }
-  if (inputs.benefit && /\b(\d+(?:\.\d+)?%|\d+x|double|triple|half|twice|\d+\s*(?:hours?|days?|weeks?|months?|dollars?|usd|eur|gbp))\b/i.test(inputs.benefit)) {
-    addNote(notes, "Your benefit includes a measurable or quantified claim. Keep it only if you can substantiate it with reliable evidence.");
+  const quantifiedBenefit = Boolean(inputs.benefit && QUANTIFIED_CLAIM_PATTERN.test(inputs.benefit));
+  if (quantifiedBenefit && !inputs.proof) {
+    addNote(notes, "The quantified benefit is omitted from ready-to-use drafts until you add supporting evidence.");
+  } else if (quantifiedBenefit && inputs.proof) {
+    addNote(notes, "Verify that your supplied evidence directly supports the quantified benefit before publishing.");
   }
   if (!candidates.length) {
     addNote(notes, "No drafts match this format and message angle. Add the required differentiation or evidence, or choose another output format.");
@@ -278,7 +281,14 @@ export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
   return {
     drafts: drafts.map(draft => ({
       ...draft,
-      reviewNotes: draft.reviewNotes || []
+      reviewNotes: [
+        ...(draft.reviewNotes || []),
+        ...(quantifiedBenefit
+          ? [inputs.proof
+            ? "Verify that the supplied evidence supports the exact quantified benefit."
+            : "The quantified benefit was omitted because no supporting evidence was supplied."]
+          : [])
+      ]
     })),
     missing: [],
     notes,
