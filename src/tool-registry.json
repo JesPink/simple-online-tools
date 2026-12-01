@@ -285,17 +285,20 @@
   },
   {
     "slug": "meta-description-generator",
-    "title": "Meta Description Generator | Free Online Tool",
-    "description": "Draft meta description ideas from a page title and summary. Compare template-based variations, check character counts, and edit before publishing.",
-    "keywords": "meta description generator, meta description creator, seo description generator, meta description maker, meta description writer, free meta description generator",
+    "title": "Free Meta Description Generator & SEO Checker",
+    "description": "Generate meta description drafts from page content, then check title tags and descriptions for length, missing details, and SERP preview. Free, local and editable.",
+    "keywords": "meta description generator, meta description checker, meta description maker, meta description writer, seo meta description generator, meta title checker, meta title and description checker, meta description length checker, serp snippet generator, meta title and description generator, free meta description generator, seo description generator, meta description creator",
     "category": "text-tools",
     "primaryCategory": "seo-and-marketing",
     "tags": [
-      "generate",
       "seo",
-      "marketing",
       "meta",
-      "description"
+      "description",
+      "title",
+      "serp",
+      "checker",
+      "generator",
+      "snippet"
     ],
     "complexity": "simple",
     "privacy": "client-side",
@@ -303,25 +306,24 @@
     "jsPath": "/tools/meta-description-generator/index.js",
     "author": "Simple Online Tools",
     "datePublished": "2025-01-16",
-    "dateModified": "2026-11-26",
+    "dateModified": "2026-12-01",
     "relatedTools": [
       "passive-voice-detector",
       "word-counter"
     ],
     "seo": {
       "focusKeyword": "meta description generator",
-      "metaTitle": "Meta Description Generator – Draft Search Snippets",
-      "metaDescription": "Draft meta description ideas from a page title and summary. Compare template-based variations, check character counts, and edit before publishing.",
+      "metaTitle": "Free Meta Description Generator & SEO Checker",
+      "metaDescription": "Generate meta description drafts from page content, then check title tags and descriptions for length, missing details, and SERP preview. Free, local and editable.",
       "canonicalUrl": "/tools/meta-description-generator/",
-      "lastModified": "2026-11-26",
+      "lastModified": "2026-12-01",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     },
     "seoMetadata": {
       "canonicalUrl": "/tools/meta-description-generator/",
       "openGraph": {
-        "type": "website",
-        "image": "/images/meta-description-generator-preview.jpg"
+        "type": "website"
       },
       "structuredData": {
         "applicationCategory": "UtilityApplication",
