@@ -1,4 +1,4 @@
-import { generateMetaDescriptionDrafts, analyzeMetadata, countCharacters, escapeAttribute } from "./engine.js";
+import { generateMetaDescriptionDrafts, generateMetaTitleDrafts, analyzeMetadata, countCharacters, escapeAttribute } from "./engine.js";
 
 let activeController = null;
 let activeTimers = new Set();
@@ -37,6 +37,11 @@ export function render() {
                   <small class="form-help">Add it only when it naturally describes the page.</small>
                 </div>
                 <div class="form-group">
+                  <label for="brand-name">Website or brand name <span class="optional-label">(optional)</span></label>
+                  <input type="text" id="brand-name" maxlength="80" placeholder="e.g. Green Thumb Studio" />
+                  <small class="form-help">Used only to suggest a branded SEO title option.</small>
+                </div>
+                <div class="form-group">
                   <label for="tone-select">Writing style</label>
                   <select id="tone-select">
                     <option value="professional">Professional</option>
@@ -52,7 +57,11 @@ export function render() {
                 </div>
               </div>
               <div class="meta-output-section">
-                <div class="section-title">Description drafts</div>
+                <div class="section-title">SEO title tag drafts</div>
+                <div id="title-drafts" class="title-drafts" aria-live="polite">
+                  <p class="preview-placeholder">Enter a page title to see SEO title options.</p>
+                </div>
+                <div class="section-title">Meta description drafts</div>
                 <div id="meta-preview" class="meta-preview" aria-live="polite">
                   <div class="preview-placeholder">Your description drafts and search preview will appear here.</div>
                 </div>
@@ -185,6 +194,8 @@ export async function init() {
   const summary = byId("content-summary");
   const keyword = byId("target-keyword");
   const tone = byId("tone-select");
+  const brand = byId("brand-name");
+  const titleDraftContainer = byId("title-drafts");
   const metaPreview = byId("meta-preview");
   const charCount = byId("char-count");
   const lengthStatus = byId("length-status");
@@ -195,6 +206,8 @@ export async function init() {
   const checkerUrl = byId("check-url");
 
   let selectedDescription = "";
+  let selectedMetaTitle = "";
+  let generatedTitleDrafts = [];
   let previewDevice = "desktop";
   let generatedDrafts = [];
   let expanded = false;
@@ -319,12 +332,44 @@ export async function init() {
     expanded = true;
     renderDrafts();
     setLengthFeedback(text);
-    setPreview(pageTitle.value, text, "");
+    setPreview(selectedMetaTitle || pageTitle.value, text, "");
     copyBtn.disabled = false;
     copyTagsBtn.disabled = false;
   }
 
+  function renderTitleDrafts() {
+    titleDraftContainer.replaceChildren();
+    if (!generatedTitleDrafts.length) {
+      titleDraftContainer.textContent = "Add a page title to generate SEO title options.";
+      return;
+    }
+    generatedTitleDrafts.forEach(draft => {
+      const card = document.createElement("div");
+      card.className = "title-draft-option" + (draft.text === selectedMetaTitle ? " is-selected" : "");
+      const text = document.createElement("p");
+      text.className = "title-draft-text";
+      text.textContent = draft.text;
+      const meta = document.createElement("span");
+      meta.className = "variant-count";
+      meta.textContent = draft.characters + " characters";
+      const use = document.createElement("button");
+      use.type = "button";
+      use.className = "btn btn-secondary btn-sm";
+      const isSelected = draft.text === selectedMetaTitle;
+      use.textContent = isSelected ? "Selected" : "Use this title";
+      use.disabled = isSelected;
+      use.addEventListener("click", () => {
+        selectedMetaTitle = draft.text;
+        renderTitleDrafts();
+        setPreview(selectedMetaTitle, selectedDescription, "");
+      }, { signal });
+      card.append(text, meta, use);
+      titleDraftContainer.append(card);
+    });
+  }
+
   function renderDrafts() {
+    renderTitleDrafts();
     metaPreview.replaceChildren();
     const previewTitle = document.createElement("div");
     previewTitle.className = "result-subheading";
@@ -350,6 +395,13 @@ export async function init() {
   }
 
   function generate() {
+    const titleResult = generateMetaTitleDrafts({
+      title: pageTitle.value,
+      keyword: keyword.value,
+      brand: brand.value
+    });
+    generatedTitleDrafts = titleResult.ok ? titleResult.drafts : [];
+    selectedMetaTitle = generatedTitleDrafts[0]?.text || tidyText(pageTitle.value);
     const result = generateMetaDescriptionDrafts({
       title: pageTitle.value,
       summary: summary.value,
@@ -369,7 +421,8 @@ export async function init() {
     expanded = false;
     renderDrafts();
     setLengthFeedback(selectedDescription);
-    setPreview(pageTitle.value, selectedDescription, "");
+    renderTitleDrafts();
+    setPreview(selectedMetaTitle || pageTitle.value, selectedDescription, "");
     copyBtn.disabled = !selectedDescription;
     copyTagsBtn.disabled = !selectedDescription;
     window.simpleOnlineToolAnalytics?.trackComplete("generate");
@@ -410,8 +463,12 @@ export async function init() {
     pageTitle.value = "";
     summary.value = "";
     keyword.value = "";
+    brand.value = "";
     tone.value = "professional";
     generatedDrafts = [];
+    generatedTitleDrafts = [];
+    selectedMetaTitle = "";
+    titleDraftContainer.textContent = "Enter a page title to see SEO title options.";
     selectedDescription = "";
     expanded = false;
     metaPreview.textContent = "Your description drafts and search preview will appear here.";
@@ -528,14 +585,14 @@ export async function init() {
   byId("generate-btn").addEventListener("click", generate, { signal });
   byId("clear-btn").addEventListener("click", clearGenerator, { signal });
   byId("copy-btn").addEventListener("click", () => copyText(selectedDescription, copyBtn), { signal });
-  byId("copy-tags-btn").addEventListener("click", () => copyText(metaTagMarkup(pageTitle.value, selectedDescription), copyTagsBtn), { signal });
+  byId("copy-tags-btn").addEventListener("click", () => copyText(metaTagMarkup(selectedMetaTitle || pageTitle.value, selectedDescription), copyTagsBtn), { signal });
   byId("preview-device-desktop").addEventListener("click", () => { previewDevice = "desktop"; setPreview(
-    byId("generator-panel").hidden ? checkerTitle.value : pageTitle.value,
+    byId("generator-panel").hidden ? checkerTitle.value : (selectedMetaTitle || pageTitle.value),
     byId("generator-panel").hidden ? checkerDescription.value : selectedDescription,
     byId("generator-panel").hidden ? checkerUrl.value : ""
   ); }, { signal });
   byId("preview-device-mobile").addEventListener("click", () => { previewDevice = "mobile"; setPreview(
-    byId("generator-panel").hidden ? checkerTitle.value : pageTitle.value,
+    byId("generator-panel").hidden ? checkerTitle.value : (selectedMetaTitle || pageTitle.value),
     byId("generator-panel").hidden ? checkerDescription.value : selectedDescription,
     byId("generator-panel").hidden ? checkerUrl.value : ""
   ); }, { signal });
@@ -545,7 +602,7 @@ export async function init() {
   byId("extract-html-btn").addEventListener("click", extractHtml, { signal });
   byId("copy-checked-tags-btn").addEventListener("click", () => copyText(metaTagMarkup(checkerTitle.value, checkerDescription.value), byId("copy-checked-tags-btn")), { signal });
 
-  [pageTitle, summary, keyword].forEach(input => input.addEventListener("input", onGeneratorInput, { signal }));
+  [pageTitle, summary, keyword, brand].forEach(input => input.addEventListener("input", onGeneratorInput, { signal }));
   tone.addEventListener("change", onGeneratorInput, { signal });
   [checkerTitle, checkerDescription, checkerUrl].forEach(input => input.addEventListener("input", renderChecks, { signal }));
 
