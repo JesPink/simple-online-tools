@@ -13,7 +13,13 @@
 .meta-description-generator-tool .meta-mode-tabs {
   display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4);
 }
-.meta-description-generator-tool .meta-mode-tab { min-height: 44px; }
+.meta-description-generator-tool .meta-mode-tab {
+  min-height: 44px;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
 .meta-description-generator-tool .meta-mode-panel[hidden] { display: none !important; }
 .meta-description-generator-tool .form-section,
 .meta-description-generator-tool .meta-output-section {
