@@ -2,6 +2,7 @@ import { PDFDict, PDFName } from 'pdf-lib';
 
 export const MAX_PDF_SIZE = 50 * 1024 * 1024;
 export const MAX_PDF_FILES = 10;
+export const MAX_TOTAL_PDF_SIZE = 100 * 1024 * 1024;
 export const METADATA_FIELDS = [
   ['title', 'Title', 'Title'],
   ['author', 'Author', 'Author'],
@@ -18,6 +19,16 @@ export function validatePdfFile(file) {
   if (!/\.pdf$/i.test(file.name || '')) return 'The selected file must have a .pdf extension.';
   if (!Number.isFinite(file.size) || file.size <= 0) return 'The selected PDF is empty.';
   if (file.size > MAX_PDF_SIZE) return 'Each PDF must be 50 MB or smaller.';
+  return null;
+}
+
+export function validatePdfBatch(files, existingFiles = []) {
+  const incoming = Array.from(files || []);
+  if (existingFiles.length + incoming.length > MAX_PDF_FILES) {
+    return `You can load up to ${MAX_PDF_FILES} PDFs at a time.`;
+  }
+  const totalBytes = [...existingFiles, ...incoming].reduce((sum, file) => sum + (Number(file.size) || 0), 0);
+  if (totalBytes > MAX_TOTAL_PDF_SIZE) return 'The combined PDF size must be 100 MB or smaller.';
   return null;
 }
 
