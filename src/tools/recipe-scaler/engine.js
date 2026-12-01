@@ -158,7 +158,7 @@ export function scaleRecipe(input = {}) {
   const originalServings = Number(input.originalServings);
   const suppliedFactor = input.factor == null ? null : Number(input.factor);
   const requestedTarget = input.targetServings == null ? null : Number(input.targetServings);
-  const lines = Array.isArray(input.ingredients) ? input.ingredients : String(input.ingredients ?? "").split(/\\r?\\n/);
+  const lines = Array.isArray(input.ingredients) ? input.ingredients : String(input.ingredients ?? "").split(/\r?\n/);
   if (!Number.isFinite(originalServings) || !Number.isInteger(originalServings) || originalServings < 1 || originalServings > 10000) {
     return { ok: false, error: "Enter an original serving count between 1 and 10,000." };
   }
@@ -184,7 +184,7 @@ export function scaleRecipe(input = {}) {
   const unchangedCount = ingredients.filter(item => !item.scaled).length;
   const warnings = [];
   if (unchangedCount) warnings.push(`${unchangedCount} line(s) were kept unchanged because no leading quantity was recognized. Review them manually.`);
-  if (ingredients.some(item => item.scaled && /\\b(?:egg|eggs)\\b/i.test(item.ingredient) && !Number.isInteger(item.scaledMin))) {
+  if (ingredients.some(item => item.scaled && /\b(?:egg|eggs)\b/i.test(item.ingredient) && !Number.isInteger(item.scaledMin))) {
     warnings.push("Fractional eggs are approximate: beat the egg and weigh or measure the portion you need.");
   }
   if (factor >= 3 || factor <= 0.25) warnings.push("Large scaling changes can affect seasoning, pan capacity, texture, and cooking time. Check the recipe as it cooks.");
