@@ -755,7 +755,7 @@ export async function init() {
       const left = 16;
       const right = pageWidth - 16;
       const typeLabel = ({ invoice: 'INVOICE', estimate: 'ESTIMATE', quote: 'QUOTE' })[documentType.value] || 'INVOICE';
-      const safeText = value => String(value ?? '').replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/g, '');
+      const safeText = value => String(value ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
       let y = 18;
       const addPage = () => {
         doc.addPage();
