@@ -930,3 +930,11 @@
   .invoice-generator-tool .invoice-brand { flex-wrap: wrap; justify-content: center; }
   .invoice-generator-tool .invoice-logo { max-width: 90px; max-height: 48px; }
 }
+
+.invoice-generator-tool .field-help {
+  display: block;
+  margin: calc(var(--space-2) * -1) 0 var(--space-4);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+}
