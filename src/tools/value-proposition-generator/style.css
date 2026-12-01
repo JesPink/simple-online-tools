@@ -398,3 +398,22 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Make the difference between a draft and its intended use immediately clear. */
+.value-proposition-generator-tool .results-intro {
+  color: var(--text-secondary);
+  line-height: var(--line-height-relaxed);
+  margin: 0 0 var(--space-4);
+}
+.value-proposition-generator-tool .result-guidance {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--primary-color);
+}
+.value-proposition-generator-tool .result-body {
+  min-width: 0;
+}
