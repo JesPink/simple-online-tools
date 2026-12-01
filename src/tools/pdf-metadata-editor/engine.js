@@ -70,8 +70,21 @@ function deleteInfoField(doc, key) {
 }
 
 export function applyPdfMetadata(doc, values) {
-  removeXmpMetadata(doc);
   const text = key => String(values[key] ?? '').trim();
+  const parsedDates = new Map();
+  for (const [key] of [['creationDate'], ['modificationDate']]) {
+    const raw = text(key);
+    if (!raw) {
+      parsedDates.set(key, null);
+      continue;
+    }
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) throw new Error(`Enter a valid ${key === 'creationDate' ? 'creation' : 'modification'} date.`);
+    parsedDates.set(key, parsed);
+  }
+
+  // Validate every date before changing any document objects.
+  removeXmpMetadata(doc);
   for (const [key, infoKey, setter] of [
     ['title', 'Title', 'setTitle'],
     ['author', 'Author', 'setAuthor'],
@@ -87,14 +100,9 @@ export function applyPdfMetadata(doc, values) {
   }
 
   for (const [key, setter] of [['creationDate', 'setCreationDate'], ['modificationDate', 'setModificationDate']]) {
-    const raw = text(key);
-    if (!raw) {
-      deleteInfoField(doc, key === 'creationDate' ? 'CreationDate' : 'ModDate');
-      continue;
-    }
-    const parsed = new Date(raw);
-    if (Number.isNaN(parsed.getTime())) throw new Error(`Enter a valid ${key === 'creationDate' ? 'creation' : 'modification'} date.`);
-    doc[setter](parsed);
+    const value = parsedDates.get(key);
+    if (value) doc[setter](value);
+    else deleteInfoField(doc, key === 'creationDate' ? 'CreationDate' : 'ModDate');
   }
 }
 
