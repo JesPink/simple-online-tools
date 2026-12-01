@@ -46,7 +46,7 @@ jobs:
         run: npx playwright test --project="Mobile Chrome" tests/foundation.spec.js tests/tools.spec.js --grep="passive-voice-detector|Passive Voice Detector"
 
       - name: Run Meta Description Generator mobile regression tests
-        run: npx playwright test --project="Mobile Chrome" tests/tools.spec.js --grep="meta description|meta generator|SEO title tag options|title and description together|pasted HTML|generator and checker state|desktop and mobile SERP|preview output safe|kettle feature-list|complete long source sentence|conflicting product measurements|narrow mobile widths"
+        run: npx playwright test --project="Mobile Chrome" tests/tools.spec.js --grep="meta description|Meta Description|meta generator|Meta generator|SEO title tag options|title and description together|pasted HTML|generator and checker state|desktop and mobile SERP|preview output safe|kettle feature-list|complete long source sentence|conflicting product measurements|narrow mobile widths"
 
       - name: Run Email Extractor mobile regression tests
         run: npx playwright test --project="Mobile Chrome" tests/email-extractor.spec.js
