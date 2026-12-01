@@ -120,7 +120,7 @@ function buildCandidates(input) {
     }
   ];
 
-  if (alternative && differentiator) {
+  if (differentiator && alternative) {
     candidates.push(
       {
         id: "usp-1", type: "usp", label: LABELS.usp, focus: FOCUS.usp,
@@ -138,7 +138,25 @@ function buildCandidates(input) {
         id: "usp-3", type: "usp", label: LABELS.usp, focus: FOCUS.usp,
         text: `While ${alternative} may offer ${competitorStrength || "a familiar approach"}, ${product} emphasizes ${differentiator}.`,
         guidance: "A balanced alternative comparison that acknowledges an existing strength instead of making an unsupported blanket claim.",
-        reviewNotes: ["Verify the comparison against the alternative’s current offer before publishing.", "Check that both sides of this comparison are accurate and relevant to the same customer segment."]
+        reviewNotes: ["Verify the comparison against the alternative's current offer before publishing.", "Check that both sides of this comparison are accurate and relevant to the same customer segment."]
+      }
+    );
+  } else if (differentiator) {
+    candidates.push(
+      {
+        id: "usp-1", type: "usp", label: LABELS.usp, focus: FOCUS.usp,
+        text: `For ${audience}, ${product} focuses on ${differentiator}.`,
+        guidance: "A differentiation statement based only on the distinction you supplied; add an alternative to create a direct comparison."
+      },
+      {
+        id: "usp-2", type: "usp", label: LABELS.usp, focus: FOCUS.usp,
+        text: `${product} gives ${audience} ${differentiator}.`,
+        guidance: "A concise, customer-oriented USP draft. Check that the supplied difference is meaningful to this audience."
+      },
+      {
+        id: "usp-3", type: "usp", label: LABELS.usp, focus: FOCUS.usp,
+        text: `${product} is designed for ${audience} who need ${differentiator}.`,
+        guidance: "A segment-specific USP draft. Validate that the audience actually prioritizes this distinction."
       }
     );
   }
