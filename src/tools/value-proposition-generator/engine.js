@@ -45,7 +45,6 @@ function addNote(notes, note) {
 function buildCandidates(input) {
   const { audience, customerJob, problem, product, feature, benefit, alternative, competitorStrength, differentiator, proof } = input;
   const outcome = benefit || `a clearer way to address ${problem}`;
-  const job = customerJob || problem;
 
   const candidates = [
     {
@@ -57,7 +56,7 @@ function buildCandidates(input) {
     {
       id: "problemSolution-1", type: "problemSolution", label: LABELS.problemSolution,
       focus: FOCUS.problemSolution,
-      text: `When ${audience} need to ${job}, ${product} provides ${feature} to address ${problem}.`,
+      text: `When ${audience} face ${problem}, ${product} provides ${feature}${customerJob ? ` to help them ${customerJob}` : " to help them address the issue"}.`,
       guidance: "Leads with the situation that triggers a need, then explains what the product contributes."
     },
     {
