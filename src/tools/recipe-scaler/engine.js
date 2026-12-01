@@ -171,7 +171,7 @@ export function scaleRecipe(input = {}) {
     factor = suppliedFactor;
     targetServings = originalServings * factor;
   } else {
-    if (!Number.isFinite(requestedTarget) || !Number.isInteger(requestedTarget) || requestedTarget < 1 || requestedTarget > 10000) {
+    if (!Number.isFinite(requestedTarget) || requestedTarget < 0.01 || requestedTarget > 10000) {
       return { ok: false, error: "Enter a target serving count between 1 and 10,000." };
     }
     targetServings = requestedTarget;
