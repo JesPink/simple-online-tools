@@ -134,9 +134,10 @@ export function render() {
                   <input type="number" id="discount-rate" placeholder="0" min="0" max="100" step="0.01" />
                 </div>
               </div>
+              <small class="field-help">The percentage discount is deducted before tax is calculated. Check local tax rules before issuing an invoice.</small>
               <div class="form-group">
                 <label for="amount-paid">Amount Already Paid</label>
-                <input type="number" id="amount-paid" min="0" step="0.01" value="0" inputmode="decimal" />
+                <input type="number" id="amount-paid" min="0" max="1000000" step="0.01" value="0" inputmode="decimal" />
               </div>
               <div class="form-group">
                 <label for="payment-terms">Payment Terms</label>
@@ -439,11 +440,11 @@ export async function init() {
           </div>
           <div class="form-group">
             <label for="item-quantity-${itemIndex}">Quantity</label>
-            <input type="number" id="item-quantity-${itemIndex}" class="item-quantity" placeholder="1" min="0" step="0.01" />
+            <input type="number" id="item-quantity-${itemIndex}" class="item-quantity" placeholder="1" min="0" max="1000000" step="0.01" />
           </div>
           <div class="form-group">
             <label for="item-rate-${itemIndex}">Rate</label>
-            <input type="number" id="item-rate-${itemIndex}" class="item-rate" placeholder="0.00" min="0" step="0.01" />
+            <input type="number" id="item-rate-${itemIndex}" class="item-rate" placeholder="0.00" min="0" max="1000000" step="0.01" />
           </div>
           <div class="form-group">
             <label for="item-amount-${itemIndex}">Amount</label>
@@ -545,12 +546,18 @@ export async function init() {
       quantity: Math.max(0.000001, safeNumber(item.quantity)),
       rate: safeNumber(item.rate)
     }));
-    return calculateInvoiceTotals(previewItems, {
-      currency: currency.value || 'USD',
-      taxRate: Math.min(100, safeNumber(taxRate.value)),
-      discountRate: Math.min(100, safeNumber(discountRate.value)),
-      amountPaid: safeNumber(amountPaid.value)
-    });
+    try {
+      return calculateInvoiceTotals(previewItems, {
+        currency: currency.value || 'USD',
+        taxRate: Math.min(100, safeNumber(taxRate.value)),
+        discountRate: Math.min(100, safeNumber(discountRate.value)),
+        amountPaid: safeNumber(amountPaid.value)
+      });
+    } catch {
+      return calculateInvoiceTotals(previewItems.map(item => ({ ...item, rate: 0 })), {
+        currency: currency.value || 'USD', taxRate: 0, discountRate: 0, amountPaid: 0
+      });
+    }
   }
 
   function getInvoiceData() {
@@ -661,7 +668,7 @@ export async function init() {
             </div>
             ${totals.amountPaid > 0 ? `
               <div class="total-row"><span class="total-label">Paid:</span><span class="total-value">${formatCurrency(totals.amountPaid)}</span></div>
-              <div class="total-row total-final"><span class="total-label">Balance Due:</span><span class="total-value">${formatCurrency(totals.balanceDue)}</span></div>
+              <div class="total-row total-final"><span class="total-label">${totals.creditBalance > 0 ? 'Credit Balance:' : 'Balance Due:'}</span><span class="total-value">${formatCurrency(totals.creditBalance > 0 ? totals.creditBalance : totals.balanceDue)}</span></div>
             ` : ''}
             ${paymentTerms.value ? `<div class="total-row"><span class="total-label">Payment Terms:</span><span class="total-value">${escapeHtml(paymentTerms.value)}</span></div>` : ''}
           </div>
@@ -915,7 +922,7 @@ export async function init() {
       addTotal(documentType.value === 'invoice' ? 'Total due' : 'Estimated total', totals.total, true);
       if (totals.amountPaid > 0) {
         addTotal('Amount paid', totals.amountPaid);
-        addTotal('Balance due', totals.balanceDue, true);
+        addTotal(totals.creditBalance > 0 ? 'Credit balance' : 'Balance due', totals.creditBalance > 0 ? totals.creditBalance : totals.balanceDue, true);
       }
       if (paymentTerms.value || notes.value) {
         y += 5;
