@@ -129,3 +129,15 @@ test("does not flag matching numeric measurements or unrelated measurement units
   assert.deepEqual(findNumericConflicts("0.9L kettle", "The kettle has a 0.9-liter capacity and a 1200W base."), []);
   assert.deepEqual(findNumericConflicts("0.9L kettle", "The kettle has a 900ml capacity and a 1200W base."), []);
 });
+
+
+test("does not append a target phrase that repeats the page's product category", () => {
+  const result = generateMetaTitleDrafts({
+    title: "Stainless Steel Pour-Over Kettle (0.9L)",
+    keyword: "gooseneck electric kettle",
+    brand: "BrewCraft Co."
+  });
+  assert.equal(result.drafts.length, 2);
+  assert.equal(result.drafts[0].text, "Stainless Steel Pour-Over Kettle (0.9L)");
+  assert.equal(result.drafts[1].text, "Stainless Steel Pour-Over Kettle (0.9L) | BrewCraft Co.");
+});
