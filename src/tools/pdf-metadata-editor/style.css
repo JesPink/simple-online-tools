@@ -1,265 +1,232 @@
-/* PDF Metadata Editor - Uses Foundation Classes */
-
-.pdf-metadata-editor-tool .placeholder-text {
-  color: var(--text-secondary);
-  font-style: italic;
-  text-align: center;
-  padding: var(--space-8);
+.pdf-metadata-editor-tool .pdf-workspace {
+  display: grid;
+  gap: var(--space-5);
 }
-
-.pdf-metadata-editor-tool .error-message {
-  color: var(--error-color);
-  text-align: center;
-  padding: var(--space-4);
-  background: var(--error-bg);
-  border: 1px solid var(--error-border);
-  border-radius: var(--radius-md);
+.pdf-metadata-editor-tool #pdf-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
-
-.pdf-metadata-editor-tool .success-message {
-  color: var(--success-color);
-  text-align: center;
-  padding: var(--space-4);
-  background: var(--success-bg);
-  border: 1px solid var(--success-border);
-  border-radius: var(--radius-md);
-}
-
-.pdf-metadata-editor-tool .info-message {
-  color: var(--primary-color);
-  text-align: center;
-  padding: var(--space-4);
-  background: rgba(37, 99, 235, 0.1);
-  border: 1px solid var(--primary-color);
-  border-radius: var(--radius-md);
-}
-
-/* Upload Area */
-.pdf-metadata-editor-tool .upload-area {
-  border: 2px dashed var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: var(--space-8);
-  text-align: center;
-  transition: all 0.3s ease;
-  cursor: pointer;
-  background: var(--bg-secondary);
-}
-
-.pdf-metadata-editor-tool .upload-area:hover {
-  border-color: var(--primary-color);
-  background: rgba(37, 99, 235, 0.05);
-}
-
-.pdf-metadata-editor-tool .upload-area.drag-over {
-  border-color: var(--primary-color);
-  background: rgba(37, 99, 235, 0.1);
-  transform: scale(1.02);
-}
-
-.pdf-metadata-editor-tool .upload-content {
+.pdf-metadata-editor-tool .pdf-upload-area {
   display: flex;
+  min-height: 190px;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
-}
-
-.pdf-metadata-editor-tool .upload-icon {
-  font-size: var(--font-size-4xl);
-  opacity: 0.7;
-}
-
-.pdf-metadata-editor-tool .upload-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.pdf-metadata-editor-tool .upload-text strong {
-  color: var(--text-primary);
-  font-size: var(--font-size-lg);
-}
-
-.pdf-metadata-editor-tool .upload-text span {
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-.pdf-metadata-editor-tool .upload-info {
-  margin-top: var(--space-4);
-  padding: var(--space-3);
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border: 2px dashed var(--border-color);
+  border-radius: var(--radius-lg);
   background: var(--bg-secondary);
-  border-radius: var(--radius-md);
-  border-left: 4px solid var(--primary-color);
-}
-
-.pdf-metadata-editor-tool .upload-info p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-/* Metadata Display */
-.pdf-metadata-editor-tool .metadata-grid {
-  display: grid;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-.pdf-metadata-editor-tool .metadata-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: var(--space-3);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  gap: var(--space-3);
-}
-
-.pdf-metadata-editor-tool .metadata-label {
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-  min-width: 120px;
-  flex-shrink: 0;
-}
-
-.pdf-metadata-editor-tool .metadata-value {
-  color: var(--text-secondary);
-  word-break: break-word;
-  text-align: right;
-}
-
-/* Analysis Results */
-.pdf-metadata-editor-tool .analysis-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
-}
-
-.pdf-metadata-editor-tool .analysis-stat {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
   text-align: center;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease;
 }
-
-.pdf-metadata-editor-tool .stat-label {
+.pdf-metadata-editor-tool .pdf-upload-area:hover,
+.pdf-metadata-editor-tool .pdf-upload-area.is-dragging {
+  border-color: var(--primary-color);
+  background: var(--bg-tertiary);
+}
+.pdf-metadata-editor-tool .pdf-upload-icon { font-size: 2.25rem; }
+.pdf-metadata-editor-tool .pdf-upload-area strong { color: var(--text-primary); font-size: var(--font-size-lg); }
+.pdf-metadata-editor-tool .pdf-upload-area span { color: var(--text-secondary); }
+.pdf-metadata-editor-tool .pdf-upload-limit,
+.pdf-metadata-editor-tool .pdf-muted,
+.pdf-metadata-editor-tool .pdf-file-meta {
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
-  margin-bottom: var(--space-1);
 }
-
-.pdf-metadata-editor-tool .stat-value {
-  color: var(--text-primary);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
+.pdf-metadata-editor-tool .pdf-privacy-note {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border-left: 3px solid var(--success-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
 }
-
-.pdf-metadata-editor-tool .stat-value.risk-none {
-  color: var(--success-color);
+.pdf-metadata-editor-tool .pdf-status {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  overflow-wrap: anywhere;
 }
-
-.pdf-metadata-editor-tool .stat-value.risk-low {
-  color: var(--warning-color);
-}
-
-.pdf-metadata-editor-tool .stat-value.risk-medium {
-  color: var(--warning-color);
-}
-
-.pdf-metadata-editor-tool .stat-value.risk-high {
+.pdf-metadata-editor-tool .pdf-status[data-kind="error"] {
+  border-color: var(--error-border);
   color: var(--error-color);
 }
-
-.pdf-metadata-editor-tool .privacy-assessment {
-  background: var(--bg-secondary);
+.pdf-metadata-editor-tool .pdf-status[data-kind="success"] {
+  border-color: var(--success-color);
+  color: var(--success-color);
+}
+.pdf-metadata-editor-tool .pdf-editor-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, .8fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.pdf-metadata-editor-tool .pdf-file-panel,
+.pdf-metadata-editor-tool .pdf-detail-panel {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-primary);
+}
+.pdf-metadata-editor-tool .pdf-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.pdf-metadata-editor-tool .pdf-panel-heading h2,
+.pdf-metadata-editor-tool .pdf-edit-form h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+}
+.pdf-metadata-editor-tool .pdf-panel-heading p { margin: var(--space-1) 0 0; }
+.pdf-metadata-editor-tool .pdf-file-list { display: grid; gap: var(--space-2); }
+.pdf-metadata-editor-tool .pdf-file-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
+}
+.pdf-metadata-editor-tool .pdf-file-row.is-active {
+  border-color: var(--primary-color);
+  background: var(--bg-secondary);
+}
+.pdf-metadata-editor-tool .pdf-file-select {
+  display: grid;
+  min-width: 0;
+  min-height: 44px;
+  gap: 2px;
+  padding: var(--space-1);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.pdf-metadata-editor-tool .pdf-file-name {
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.pdf-metadata-editor-tool .pdf-file-download {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  cursor: pointer;
+}
+.pdf-metadata-editor-tool .pdf-file-download:disabled { opacity: .45; cursor: not-allowed; }
+.pdf-metadata-editor-tool .pdf-change-state {
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+}
+.pdf-metadata-editor-tool .pdf-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+.pdf-metadata-editor-tool .pdf-action-row .btn { min-height: 44px; }
+.pdf-metadata-editor-tool .pdf-metadata-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.pdf-metadata-editor-tool .pdf-metadata-item {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+.pdf-metadata-editor-tool .pdf-metadata-label {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+.pdf-metadata-editor-tool .pdf-metadata-value {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pdf-metadata-editor-tool .pdf-xmp-note {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+.pdf-metadata-editor-tool .pdf-edit-form {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-color);
+}
+.pdf-metadata-editor-tool .pdf-edit-form[hidden],
+.pdf-metadata-editor-tool #pdf-detail[hidden],
+.pdf-metadata-editor-tool #pdf-empty-detail[hidden],
+.pdf-metadata-editor-tool .pdf-xmp-note[hidden] { display: none; }
+.pdf-metadata-editor-tool .pdf-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.pdf-metadata-editor-tool .pdf-field { display: grid; gap: var(--space-1); min-width: 0; }
+.pdf-metadata-editor-tool .pdf-field label {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.pdf-metadata-editor-tool .pdf-field input {
+  width: 100%;
+  min-height: 44px;
+  min-width: 0;
+}
+.pdf-metadata-editor-tool .pdf-empty-state {
+  margin: 0;
   padding: var(--space-4);
-}
-
-.pdf-metadata-editor-tool .privacy-assessment h4 {
-  color: var(--text-primary);
-  margin-bottom: var(--space-2);
-  font-size: var(--font-size-lg);
-}
-
-.pdf-metadata-editor-tool .privacy-assessment p {
   color: var(--text-secondary);
-  margin-bottom: var(--space-2);
-  line-height: var(--line-height-relaxed);
+  text-align: center;
 }
-
-.pdf-metadata-editor-tool .privacy-assessment p:last-child {
-  margin-bottom: 0;
+.pdf-metadata-editor-tool .seo-content { margin-top: var(--space-8); }
+.pdf-metadata-editor-tool :focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
 }
-
-/* FAQ Styling */
-.pdf-metadata-editor-tool .faq-section {
-  margin-top: var(--space-6);
+@media (max-width: 800px) {
+  .pdf-metadata-editor-tool .pdf-editor-grid { grid-template-columns: 1fr; }
 }
-
-.pdf-metadata-editor-tool .faq-item {
-  margin-bottom: var(--space-6);
+@media (max-width: 560px) {
+  .pdf-metadata-editor-tool .pdf-metadata-grid,
+  .pdf-metadata-editor-tool .pdf-fields-grid { grid-template-columns: 1fr; }
+  .pdf-metadata-editor-tool .pdf-panel-heading { flex-direction: column; }
+  .pdf-metadata-editor-tool .pdf-action-row { flex-direction: column; }
+  .pdf-metadata-editor-tool .pdf-action-row .btn { width: 100%; }
+  .pdf-metadata-editor-tool .pdf-file-row { grid-template-columns: minmax(0, 1fr); }
+  .pdf-metadata-editor-tool .pdf-file-download { width: 100%; }
 }
-
-.pdf-metadata-editor-tool .faq-item h3 {
-  color: var(--text-primary);
-  margin-bottom: var(--space-2);
-  font-size: var(--font-size-lg);
-}
-
-.pdf-metadata-editor-tool .faq-item p {
-  color: var(--text-secondary);
-  line-height: var(--line-height-relaxed);
-}
-
-/* Mobile Optimizations */
-@media (max-width: 768px) {
-  .pdf-metadata-editor-tool .upload-area {
-    padding: var(--space-6);
-  }
-  
-  .pdf-metadata-editor-tool .upload-icon {
-    font-size: var(--font-size-3xl);
-  }
-  
-  .pdf-metadata-editor-tool .metadata-item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-  }
-  
-  .pdf-metadata-editor-tool .metadata-label {
-    min-width: auto;
-  }
-  
-  .pdf-metadata-editor-tool .metadata-value {
-    text-align: left;
-  }
-  
-  .pdf-metadata-editor-tool .analysis-summary {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 480px) {
-  .pdf-metadata-editor-tool .upload-area {
-    padding: var(--space-4);
-  }
-  
-  .pdf-metadata-editor-tool .upload-text strong {
-    font-size: var(--font-size-base);
-  }
-  
-  .pdf-metadata-editor-tool .form-actions {
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-  
-  .pdf-metadata-editor-tool .form-actions .btn {
-    width: 100%;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .pdf-metadata-editor-tool .pdf-upload-area { transition: none; }
 }
