@@ -47,6 +47,9 @@ export function calculateInvoiceTotals(items, options = {}) {
   const taxableMinor = subtotalMinor - discountMinor;
   const taxMinor = Math.round(taxableMinor * (taxRate / 100));
   const totalMinor = taxableMinor + taxMinor;
+  if (!Number.isSafeInteger(taxMinor) || !Number.isSafeInteger(totalMinor)) {
+    throw new RangeError('Invoice total is too large.');
+  }
   const paidMinor = roundMinor(amountPaid, scale);
 
   return {
