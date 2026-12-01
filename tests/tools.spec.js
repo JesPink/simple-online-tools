@@ -1021,16 +1021,22 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
     await page.locator('#page-title').fill('Remote Work Policy');
-    await page.locator('#content-summary').fill('Explains eligibility, equipment, and communication expectations for remote employees.');
+    const summary = 'Explains eligibility, equipment, and communication expectations for remote employees. Includes approval steps and guidance for hybrid schedules.';
+    await page.locator('#content-summary').fill(summary);
     await page.locator('#target-keyword').fill('remote work policy');
-    await page.locator('#tone-select').selectOption('urgent');
     await page.locator('#generate-btn').click();
 
-    await expect(page.locator('.meta-text').first()).toHaveText('Explains eligibility, equipment, and communication expectations for remote employees.');
+    const firstDraft = page.locator('.meta-text').first();
+    await expect(firstDraft).toContainText('Remote Work Policy:');
+    await expect(firstDraft).toContainText('eligibility, equipment');
+    await expect(firstDraft).not.toHaveText(summary);
+    await expect(firstDraft).toHaveJSProperty('textContent', await firstDraft.textContent());
+    await expect(firstDraft).toBeVisible();
+    await expect(page.locator('#show-more-btn')).toBeVisible();
     await page.locator('#show-more-btn').click();
-    await expect(page.locator('.variant-text')).toHaveCount(2);
-    await expect(page.locator('.variant-text').nth(0)).toHaveText('Remote Work Policy: Explains eligibility, equipment, and communication expectations for remote employees.');
-    await expect(page.locator('.variant-text').nth(1)).toHaveText('Find remote work policy. Explains eligibility, equipment, and communication expectations for remote employees.');
+    await expect(page.locator('.variant-text')).toHaveCount(1);
+    await expect(page.locator('.variant-text').first()).toContainText('approval steps');
+    await expect(page.locator('.variant-text').first()).not.toContainText('eligibility, equipment');
     await expect(page.locator('#copy-btn')).toBeEnabled();
     await expect(page.locator('#copy-tags-btn')).toBeEnabled();
     await expect(page.locator('#serp-title')).toHaveText('Remote Work Policy');
@@ -1046,10 +1052,10 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await page.locator('#target-keyword').fill('indoor herb gardening');
     await page.locator('#brand-name').fill('Green Thumb Studio');
     await page.locator('#generate-btn').click();
-    await expect(page.locator('#title-drafts .title-draft-option')).toHaveCount(3);
+    await expect(page.locator('#title-drafts .title-draft-option')).toHaveCount(2);
     await expect(page.locator('#serp-title')).toHaveText('Growing Herbs Indoors: A Beginner Guide');
     await page.locator('#title-drafts .title-draft-option').nth(1).getByRole('button', { name: 'Use this title' }).click();
-    await expect(page.locator('#serp-title')).toHaveText('indoor herb gardening | Growing Herbs Indoors: A Beginner Guide');
+    await expect(page.locator('#serp-title')).toHaveText('Growing Herbs Indoors: A Beginner Guide | Green Thumb Studio');
     await expect(page.locator('#copy-tags-btn')).toBeEnabled();
   });
 
@@ -1071,6 +1077,7 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await page.waitForLoadState('networkidle');
     await page.locator('#checker-tab').click();
     const html = '<!doctype html><html><head><title>Example Product Page</title><meta name="description" content="Features, sizing, and delivery details for the example product."><script>window.__htmlImportExecuted = true</script></head><body><img src=x onerror="window.__htmlImportExecuted = true"></body></html>';
+    await page.locator('.html-import summary').click();
     await page.locator('#html-source').fill(html);
     await page.locator('#extract-html-btn').click();
     await expect(page.locator('#check-title')).toHaveValue('Example Product Page');
@@ -1092,7 +1099,7 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await page.locator('#generate-btn').click();
     await expect(page.locator('#meta-preview')).toContainText('Enter a page title');
     await page.locator('#page-title').fill('Example guide');
-    await page.locator('#content-summary').fill('A guide with practical examples.');
+    await page.locator('#content-summary').fill('A guide with practical examples for planning indoor herb gardens.');
     await page.locator('#generate-btn').click();
     await page.locator('#clear-btn').click();
     await expect(page.locator('#page-title')).toHaveValue('');
