@@ -882,9 +882,9 @@ export async function init() {
 
       doc.setFont('helvetica', 'normal');
       const fromLines = [fromCompany.value, fromAddress.value, fromEmail.value, fromPhone.value]
-        .filter(Boolean).flatMap(value => String(value).split(/\\r?\\n/));
+        .filter(Boolean).flatMap(value => String(value).split(/\r?\n/));
       const toLines = [toCompany.value, toAddress.value, toEmail.value, toPhone.value]
-        .filter(Boolean).flatMap(value => String(value).split(/\\r?\\n/));
+        .filter(Boolean).flatMap(value => String(value).split(/\r?\n/));
       const fromWrapped = fromLines.map(line => doc.splitTextToSize(safeText(line), 82));
       const toWrapped = toLines.map(line => doc.splitTextToSize(safeText(line), 82));
       const partyLineCount = Math.max(
