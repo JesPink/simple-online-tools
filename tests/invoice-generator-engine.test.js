@@ -67,3 +67,19 @@ test('accepts a complete valid invoice', () => {
   });
   assert.deepEqual(result, { valid: true, errors: [] });
 });
+
+test('uses currency-specific rounding for zero-decimal currencies', () => {
+  const result = calculateInvoiceTotals([{ quantity: 1, rate: 1234.56 }], { currency: 'JPY' });
+  assert.equal(result.subtotal, 1235);
+  assert.equal(result.total, 1235);
+});
+
+test('rejects impossible calendar dates', () => {
+  const result = validateInvoice({
+    fromCompany: 'Studio', toCompany: 'Client', invoiceNumber: 'INV-1',
+    invoiceDate: '2026-02-30', dueDate: '2026-03-31',
+    items: [{ description: 'Work', quantity: 1, rate: 10 }]
+  });
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.includes('valid invoice date')));
+});
