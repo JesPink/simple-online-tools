@@ -79,8 +79,20 @@ function buildCandidates(input) {
     {
       id: "headline-1", type: "headline", label: LABELS.headline,
       focus: FOCUS.headline,
-      text: `${product}: ${feature.charAt(0).toUpperCase() + feature.slice(1)} for ${audience}.`,
-      guidance: "A concise hero headline when the feature is the clearest differentiator; pair it with a benefit-led subheading."
+      text: \`${product}: \`${feature.charAt(0).toUpperCase() + feature.slice(1)} for \`${audience}.\`,
+      guidance: "A concise product-and-audience headline."
+    },
+    {
+      id: "headline-2", type: "headline", label: LABELS.headline,
+      focus: FOCUS.headline,
+      text: \`${benefit ? benefit.charAt(0).toUpperCase() + benefit.slice(1) : feature.charAt(0).toUpperCase() + feature.slice(1)} — for \`${audience}.\`,
+      guidance: "A benefit-first headline. Keep it short enough to understand at a glance."
+    },
+    {
+      id: "headline-3", type: "headline", label: LABELS.headline,
+      focus: FOCUS.headline,
+      text: \`A clearer way to \`${problem}: \`${product}.\`,
+      guidance: "A problem-aware headline for visitors who already recognize the need."
     },
     {
       id: "elevator-1", type: "elevator", label: LABELS.elevator,
@@ -141,6 +153,30 @@ function buildCandidates(input) {
       }
     );
   }
+
+  const canvas = {
+    customerJobs: input.customerJob || "Not provided yet",
+    customerPains: input.problem || "Not provided yet",
+    customerGains: input.benefit || "Not provided yet",
+    productsServices: [input.product, input.feature].filter(Boolean).join(" — "),
+    painRelievers: input.painReliever || "Not provided yet",
+    gainCreators: input.gainCreator || "Not provided yet"
+  };
+  candidates.push({
+    id: "canvas-1", type: "canvas", label: LABELS.canvas, focus: FOCUS.canvas,
+    text: [
+      \`Customer segment: \`${input.audience}\`,
+      \`Customer jobs: \`${canvas.customerJobs}\`,
+      \`Customer pains: \`${canvas.customerPains}\`,
+      \`Customer gains: \`${canvas.customerGains}\`,
+      \`Products and services: \`${canvas.productsServices}\`,
+      \`Pain relievers: \`${canvas.painRelievers}\`,
+      \`Gain creators: \`${canvas.gainCreators}\`
+    ].join("\\n"),
+    canvas,
+    guidance: "Use this to check whether your offer maps to a real customer job, pain, and desired gain.",
+    reviewNotes: ["Treat this as a fit hypothesis. Validate the customer job, pain, and desired gain with customer research."]
+  });
 
   return candidates;
 }
