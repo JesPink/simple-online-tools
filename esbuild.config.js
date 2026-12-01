@@ -409,7 +409,7 @@ async function buildSite() {
               throw new Error(`Expected lazy PDF export bundle was not generated for ${tool.slug}`);
             }
             const pdfExportOutput = fs.readFileSync(pdfExportOutputPath, 'utf8');
-            if (/\\bfrom\\s*['\"]jspdf['\"]/.test(pdfExportOutput)) {
+            if (/\bfrom\s*['"]jspdf['"]/.test(pdfExportOutput)) {
               throw new Error(`The lazy PDF export bundle for ${tool.slug} still contains an unresolved jspdf import`);
             }
             console.log(`✅ Built lazy PDF export for ${tool.slug} (${Buffer.byteLength(pdfExportOutput)} bytes)`);
