@@ -1076,6 +1076,14 @@ test.describe('PDF Metadata Editor end-to-end', () => {
     await page.locator('[data-download-file="1"]').click();
     const result = await PDFDocument.load(await readDownloadedPdf(await downloadPromise), { updateMetadata: false });
     expect(result.getTitle()).toBe('Shared batch title');
+
+    page.on('dialog', dialog => dialog.accept());
+    await page.locator('#pdf-clear-all').click();
+    await expect(page.locator('#pdf-status')).toContainText('all 2 PDFs');
+    const clearedDownloadPromise = page.waitForEvent('download');
+    await page.locator('[data-download-file="1"]').click();
+    const cleared = await PDFDocument.load(await readDownloadedPdf(await clearedDownloadPromise), { updateMetadata: false });
+    expect(cleared.getTitle() || '').toBe('');
   });
 
   test('renders untrusted metadata as text and rejects invalid PDF content', async ({ page }) => {
