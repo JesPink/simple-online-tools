@@ -673,8 +673,8 @@ test.describe('Value Proposition Generator Functionality', () => {
     await expect(results.locator('.result-item')).toHaveCount(5);
     await expect(results).toContainText('ProofFlow helps remote creative agencies and freelance designers cut project approval turnaround times in half by visual annotation');
     await expect(results).toContainText('When remote creative agencies and freelance designers face losing track of client revisions');
-    await expect(results).toContainText('Different messaging angle');
-    await expect(results).toContainText('measurable or quantified claim');
+    await expect(page.locator('.results-intro')).toContainText('different messaging angle');
+    await expect(page.locator('#generation-notes')).toContainText('measurable or quantified claim');
 
     const drafts = await results.locator('.result-text').allTextContents();
     expect(new Set(drafts.map(text => text.trim().toLowerCase())).size).toBe(drafts.length);
