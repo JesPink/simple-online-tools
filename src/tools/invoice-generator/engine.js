@@ -43,9 +43,9 @@ export function calculateInvoiceTotals(items, options = {}) {
   if (discountRate > 100) throw new RangeError('Discount rate cannot exceed 100%.');
   if (taxRate > 100) throw new RangeError('Tax rate cannot exceed 100%.');
 
-  const discountMinor = Math.min(subtotalMinor, Math.round(subtotalMinor * discountRate / scale));
+  const discountMinor = Math.min(subtotalMinor, Math.round(subtotalMinor * discountRate / 100));
   const taxableMinor = subtotalMinor - discountMinor;
-  const taxMinor = Math.round(taxableMinor * taxRate / scale);
+  const taxMinor = Math.round(taxableMinor * taxRate / 100);
   const totalMinor = taxableMinor + taxMinor;
   const paidMinor = roundMinor(amountPaid, scale);
 
