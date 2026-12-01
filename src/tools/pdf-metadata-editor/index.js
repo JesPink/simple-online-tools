@@ -56,7 +56,8 @@ export function render() {
               </div>
               <div class="pdf-action-row">
                 <button class="btn btn-primary" type="button" id="pdf-edit-toggle">Edit properties</button>
-                <button class="btn btn-secondary" type="button" id="pdf-clear-one">Clear metadata</button>
+                <button class="btn btn-secondary" type="button" id="pdf-clear-one">Clear this PDF</button>
+                <button class="btn btn-secondary" type="button" id="pdf-clear-all">Clear metadata from all PDFs</button>
                 <button class="btn btn-secondary" type="button" id="pdf-download-one" disabled>Download PDF</button>
               </div>
               <div id="pdf-metadata-display" class="pdf-metadata-grid"></div>
@@ -376,6 +377,24 @@ export async function init() {
   $('#pdf-download-one').addEventListener('click', () => {
     const record = activeRecord();
     if (record?.modified) downloadRecord(record);
+  }, { signal: abort.signal });
+
+  $('#pdf-clear-all').addEventListener('click', async () => {
+    if (!records.length || !window.confirm(`Clear supported metadata from all ${records.length} loaded PDFs? The original uploads remain unchanged.`)) return;
+    setStatus(`Clearing supported metadata from ${records.length} PDF(s)…`);
+    const failures = [];
+    for (const record of records) {
+      try {
+        await clearRecord(record);
+      } catch (error) {
+        failures.push(`${record.file.name}: ${friendlyPdfError(error)}`);
+      }
+    }
+    editForm.hidden = true;
+    renderDetails();
+    if (failures.length) setStatus(`Cleared metadata from ${records.length - failures.length} of ${records.length} PDFs. ${failures.join(' · ')}`, 'error');
+    else setStatus(`Cleared supported metadata from all ${records.length} PDFs. Download each modified copy from the file list.`, 'success');
+    window.simpleOnlineToolAnalytics?.trackComplete('batch_clear_metadata');
   }, { signal: abort.signal });
 
   renderDetails();
