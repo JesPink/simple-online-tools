@@ -15,8 +15,8 @@ export function parseNonNegativeNumber(value, field = 'Value') {
     throw new TypeError(`${field} must be a valid non-negative number.`);
   }
   const number = Number(text);
-  if (!Number.isFinite(number) || number < 0 || number > 1_000_000_000) {
-    throw new RangeError(`${field} must be between 0 and 1,000,000,000.`);
+  if (!Number.isFinite(number) || number < 0 || number > 1_000_000) {
+    throw new RangeError(`${field} must be between 0 and 1,000,000.`);
   }
   return number;
 }
@@ -126,5 +126,17 @@ export function validateInvoice(data) {
   } catch (error) { errors.push(error.message); }
   try { parseNonNegativeNumber(data.amountPaid ?? 0, 'Amount paid'); }
   catch (error) { errors.push(error.message); }
+  if (errors.length === 0) {
+    try {
+      calculateInvoiceTotals(data.items, {
+        currency: data.currency || 'USD',
+        taxRate: data.taxRate ?? 0,
+        discountRate: data.discountRate ?? 0,
+        amountPaid: data.amountPaid ?? 0
+      });
+    } catch (error) {
+      errors.push(error.message);
+    }
+  }
   return { valid: errors.length === 0, errors };
 }
