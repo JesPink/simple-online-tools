@@ -13,7 +13,8 @@ export function findNumericConflicts(title = "", summary = "") {
   const extract = value => Array.from(String(value ?? "").matchAll(pattern), match => {
     const rawUnit = match[2].toLocaleLowerCase().replace(/\s+/g, "");
     return {
-      value: Number(/,\d{3}(?:\.|$)/.test(match[1]) ? match[1].replace(/,/g, "") : match[1].replace(",", ".")) * (rawUnit === "ml" ? 0.001 : 1),
+      value: Number(/,\d{3}(?:\.|$)/.test(match[1]) ? match[1].replace(/,/g, "") : match[1].replace(",", ".")) *
+        ({ ml: 0.001, kw: 1000, kg: 1000, cm: 10 }[rawUnit] || 1),
       unit: MEASUREMENT_UNITS.get(rawUnit) || rawUnit,
       source: match[0]
     };
