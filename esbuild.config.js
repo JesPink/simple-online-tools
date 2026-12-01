@@ -369,17 +369,21 @@ async function buildSite() {
           const toolDistDir = path.join('dist', 'tools', tool.slug);
           fs.mkdirSync(toolDistDir, { recursive: true });
           
+          const toolPdfJsPath = path.join('src', 'tools', tool.slug, 'pdf-export.js');
+          const toolEntryPoints = [toolJsPath];
+          if (fs.existsSync(toolPdfJsPath)) toolEntryPoints.push(toolPdfJsPath);
+
           const toolResult = await esbuild.build({
-            entryPoints: [toolJsPath],
+            entryPoints: toolEntryPoints,
             bundle: true,
             format: 'esm',
-            // Keep each tool as a self-contained ESM module. Tool-level splitting
-            // currently conflicts with the runtime's dynamic module contract.
+            // Keep the runtime entry self-contained; optional feature modules are
+            // emitted as separate entry points and loaded only when requested.
             outdir: toolDistDir,
             minify: process.env.NODE_ENV === 'production',
             sourcemap: process.env.NODE_ENV !== 'production',
             external: [], // Bundle all dependencies
-            entryNames: 'index.[hash]', // Content-based hashing for tools
+            entryNames: '[name].[hash]', // Content-based hashing for tool entry points
             metafile: true,
             write: true,
             define: {
@@ -390,7 +394,7 @@ async function buildSite() {
           // Extract tool hash information
           Object.entries(toolResult.metafile.outputs).forEach(([path, info]) => {
             const normalizedPath = normalizePath(path);
-            if (info.entryPoint && normalizedPath.includes(`/${tool.slug}/`)) {
+            if (info.entryPoint && normalizePath(info.entryPoint) === normalizePath(toolJsPath)) {
               toolHashes.set(tool.slug, normalizedPath);
             }
           });
