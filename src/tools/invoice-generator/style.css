@@ -914,6 +914,9 @@
   padding: var(--space-2);
   background: #fff;
 }
+.invoice-generator-tool .invoice-logo-preview[hidden] {
+  display: none;
+}
 .invoice-generator-tool .invoice-brand {
   display: flex;
   align-items: center;
