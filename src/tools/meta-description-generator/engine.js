@@ -1,41 +1,6 @@
 const STOP_WORDS = new Set("a an and are as at be by for from how in into is it of on or that the their this to with your you".split(" "));
-const MAX_DESCRIPTION_LENGTH = 160;
-
-const MEASUREMENT_UNITS = new Map([
-  ["l","volume"], ["liter","volume"], ["liters","volume"], ["litre","volume"], ["litres","volume"], ["ml","volume"], ["w","power"], ["watt","power"], ["watts","power"], ["kw","power-kw"],
-  ["kg","mass-kg"], ["g","mass-g"], ["cm","length-cm"], ["mm","length-mm"], ["%","percent"],
-  ["°c","temperature-c"], ["c","temperature-c"], ["°f","temperature-f"], ["f","temperature-f"],
-  ["year","time-years"], ["years","time-years"], ["yr","time-years"]
-]);
-
-export function findNumericConflicts(title = "", summary = "") {
-  const pattern = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)[-\s]*(%|°\s?[cf]|lit(?:er|re)s?|ml|l|kw|w|watts?|kg|g|cm|mm|years?|yr)\b/giu;
-  const extract = value => Array.from(String(value ?? "").matchAll(pattern), match => {
-    const rawUnit = match[2].toLocaleLowerCase().replace(/\s+/g, "");
-    return {
-      value: Number(/,\d{3}(?:\.|$)/.test(match[1]) ? match[1].replace(/,/g, "") : match[1].replace(",", ".")) *
-        ({ ml: 0.001, kw: 1000, kg: 1000, cm: 10 }[rawUnit] || 1),
-      unit: MEASUREMENT_UNITS.get(rawUnit) || rawUnit,
-      source: match[0]
-    };
-  });
-  const titleFacts = extract(title);
-  const summaryFacts = extract(summary);
-  const conflicts = [];
-  for (const titleFact of titleFacts) {
-    for (const summaryFact of summaryFacts) {
-      if (titleFact.unit === summaryFact.unit && titleFact.value !== summaryFact.value) {
-        const key = titleFact.unit + ":" + titleFact.value + ":" + summaryFact.value;
-        if (!conflicts.some(item => item.key === key)) {
-          conflicts.push({ key, titleValue: titleFact.source, summaryValue: summaryFact.source });
-        }
-      }
-    }
-  }
-  return conflicts.map(item => "Conflicting numeric details: the page title says “" + item.titleValue +
-    "” but the summary says “" + item.summaryValue + "”. Verify the correct value before publishing.");
-}
-
+const MAX_PREFERRED_LENGTH = 160;
+const MAX_EDITOR_LENGTH = 320;
 
 export function tidyText(value) {
   return String(value ?? "")
@@ -49,24 +14,25 @@ export function countCharacters(value) {
   return Array.from(String(value ?? "")).length;
 }
 
-function words(value) {
+function tokenize(value) {
   return (tidyText(value).toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
-    .map(word => {
-      if (word.length > 6 && word.endsWith("ing")) return word.slice(0, -3);
-      if (word.length > 4 && word.endsWith("s")) return word.slice(0, -1);
-      if (word.length > 5 && word.endsWith("ed")) return word.slice(0, -2);
-      return word;
-    })
-    .filter(word => word.length > 1 && !STOP_WORDS.has(word));
+    .filter(token => token.length > 1 && !STOP_WORDS.has(token));
 }
 
-function overlapRatio(left, right) {
-  const a = new Set(words(left));
-  const b = new Set(words(right));
+function jaccard(left, right) {
+  const a = new Set(tokenize(left));
+  const b = new Set(tokenize(right));
   if (!a.size || !b.size) return 0;
   let common = 0;
-  for (const word of a) if (b.has(word)) common += 1;
-  return common / Math.min(a.size, b.size);
+  for (const token of a) if (b.has(token)) common += 1;
+  return common / (a.size + b.size - common);
+}
+
+function overlapCoverage(text, query) {
+  const source = new Set(tokenize(text));
+  const terms = [...new Set(tokenize(query))];
+  if (!terms.length) return 0;
+  return terms.filter(term => source.has(term)).length / terms.length;
 }
 
 function splitSentences(value) {
@@ -75,89 +41,153 @@ function splitSentences(value) {
   if (typeof Intl !== "undefined" && Intl.Segmenter) {
     const segmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
     const parts = Array.from(segmenter.segment(source), item => tidyText(item.segment)).filter(Boolean);
-    if (parts.length > 1) return parts;
+    if (parts.length) return parts;
   }
   return source.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map(tidyText).filter(Boolean) || [source];
 }
 
-function trimAtWord(value, limit = MAX_DESCRIPTION_LENGTH) {
-  const text = tidyText(value);
-  if (countCharacters(text) <= limit) return text;
-  const slice = Array.from(text).slice(0, limit - 1).join("");
-  const boundary = slice.lastIndexOf(" ");
-  const safe = boundary >= Math.floor(limit * 0.65) ? slice.slice(0, boundary) : slice;
-  return safe.replace(/[\s,;:—-]+$/g, "") + "…";
+function startsWithDependentReference(sentence) {
+  return /^(?:it|they|these|those|this|that|he|she|we|also|additionally|furthermore|and|but|or|which|who|such as)\b/i.test(sentence);
 }
 
-function cleanLead(value) {
-  const cleaned = tidyText(value)
-    .replace(/^(?:in this (?:article|guide|post|page)|this (?:\w+\s+)?(?:article|guide|post|page) (?:explains|covers|shows|discusses)(?: how to)?|it (?:also )?(?:explains|covers|compares|shows|discusses|includes|describes|outlines|details|provides)\s+|(?:explains|covers|describes|outlines|details|includes|provides|shows|introduces)\s+|learn about)\s*/i, "")
-    .replace(/^(?:the page|this page)\s+(?:is about|covers|explains)\s+/i, "")
-    .replace(/^a guide (?:to|with)\s+/i, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  return cleaned.replace(/^([a-z])/, character => character.toLocaleUpperCase());
+function looksLikeFeatureList(sentence, title) {
+  const value = tidyText(sentence);
+  const titlePrefix = tidyText(title);
+  const commas = (value.match(/,/g) || []).length;
+  if (/^\d/.test(value)) return true;
+  if (commas >= 2 && titlePrefix && value.toLocaleLowerCase().startsWith(titlePrefix.toLocaleLowerCase() + ":")) return true;
+  return false;
 }
 
-function sentenceScore(sentence, title, keyword, index) {
-  const query = [title, keyword].filter(Boolean).join(" ");
-  const relevance = overlapRatio(sentence, query);
-  const detailWords = words(sentence).length;
-  const usefulLength = Math.min(countCharacters(sentence), 150) / 150;
-  const penalty = /^(?:welcome|introduction|in this article|in this post)\b/i.test(sentence) ? 0.35 : 0;
-  return relevance * 5 + Math.min(detailWords, 18) * 0.08 + usefulLength * 0.4 - penalty - index * 0.015;
+function isUsableSentence(sentence, title) {
+  const value = tidyText(sentence);
+  if (!/[.!?]$/.test(value)) return false;
+  if (tokenize(value).length < 5) return false;
+  if (/^(?:and|but|or|because|although|which|who|that)\b/i.test(value)) return false;
+  if (/[,:;—-]$/.test(value)) return false;
+  if (looksLikeFeatureList(value, title)) return false;
+  return true;
 }
 
-function buildCandidate(sentences, title, keyword, excluded = []) {
-  const available = sentences
-    .map((text, index) => ({ text: cleanLead(text), index, score: sentenceScore(text, title, keyword, index) }))
-    .filter(item => item.text && !excluded.some(previous => overlapRatio(previous, item.text) > 0.88))
-    .sort((a, b) => b.score - a.score);
-  if (!available.length) return "";
-  let result = available[0].text;
-  if (title && overlapRatio(title, result) < 0.55) {
-    const contextual = tidyText(title) + ": " + result;
-    if (countCharacters(contextual) <= MAX_DESCRIPTION_LENGTH) result = contextual;
+function extractNumericFacts(value) {
+  const pattern = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)[\s-]*(%|°\s?[cf]|lit(?:er|re)s?|ml|l|kw|w|watts?|kg|g|cm|mm|years?|yrs?|yr)\b/giu;
+  const unitDimensions = {
+    l: "volume", liter: "volume", liters: "volume", litre: "volume", litres: "volume", ml: "volume",
+    w: "power", watt: "power", watts: "power", kw: "power",
+    kg: "mass", g: "mass", cm: "length", mm: "length",
+    "%": "percent", year: "time", years: "time", yr: "time", yrs: "time"
+  };
+  const multipliers = { ml: 0.001, kw: 1000, kg: 1000, cm: 10 };
+  return Array.from(String(value ?? "").matchAll(pattern), match => {
+    const unit = match[2].toLocaleLowerCase().replace(/\s+/g, "");
+    const numeric = /,\d{3}(?:\.|$)/.test(match[1])
+      ? match[1].replace(/,/g, "")
+      : match[1].replace(",", ".");
+    return {
+      value: Number(numeric) * (multipliers[unit] || 1),
+      dimension: unitDimensions[unit] || unit,
+      source: match[0]
+    };
+  });
+}
+
+export function findNumericConflicts(title = "", summary = "") {
+  const titleFacts = extractNumericFacts(title);
+  const summaryFacts = extractNumericFacts(summary);
+  const conflicts = [];
+  for (const titleFact of titleFacts) {
+    const sameDimension = summaryFacts.filter(fact => fact.dimension === titleFact.dimension);
+    if (!sameDimension.length || sameDimension.some(fact => fact.value === titleFact.value)) continue;
+    const key = titleFact.dimension + ":" + titleFact.value;
+    if (conflicts.some(item => item.key === key)) continue;
+    conflicts.push({
+      key,
+      titleValue: titleFact.source,
+      summaryValues: [...new Set(sameDimension.map(fact => fact.source))]
+    });
   }
-  return trimAtWord(result);
+  return conflicts.map(item =>
+    "Potential factual mismatch: the title contains “" + item.titleValue +
+    "”, while the summary contains “" + item.summaryValues.join("” and “") +
+    "”. Check the source page before publishing."
+  );
 }
 
-function uniqueDrafts(candidates) {
-  const drafts = [];
+function candidateScore(text, title, keyword, sentenceCount) {
+  const titleRelevance = overlapCoverage(text, title);
+  const keywordRelevance = overlapCoverage(text, keyword);
+  const length = countCharacters(text);
+  const lengthScore = length >= 90 && length <= MAX_PREFERRED_LENGTH
+    ? 0.8
+    : length < 90 ? length / 112.5 : Math.max(-1.2, 0.8 - (length - MAX_PREFERRED_LENGTH) / 100);
+  const detailScore = extractNumericFacts(text).length ? 0.25 : 0;
+  return titleRelevance * 2.2 + keywordRelevance * 1.3 + lengthScore + detailScore - Math.max(0, sentenceCount - 1) * 0.12;
+}
+
+function buildSourceCandidates(sentences, title, keyword) {
+  const candidates = [];
+  for (let start = 0; start < sentences.length; start += 1) {
+    if (startsWithDependentReference(sentences[start])) continue;
+    for (let size = 1; size <= 3 && start + size <= sentences.length; size += 1) {
+      const selected = sentences.slice(start, start + size);
+      if (selected.some((sentence, index) => !isUsableSentence(sentence, title) && !(index > 0 && startsWithDependentReference(sentence)))) break;
+      const text = selected.join(" ");
+      if (countCharacters(text) > MAX_EDITOR_LENGTH) break;
+      candidates.push({
+        text,
+        characters: countCharacters(text),
+        sourceSentences: selected.map(sentence => sentences.indexOf(sentence) + 1),
+        score: candidateScore(text, title, keyword, size)
+      });
+    }
+  }
+  candidates.sort((a, b) => b.score - a.score || a.characters - b.characters);
+  const unique = [];
   for (const candidate of candidates) {
-    const text = trimAtWord(candidate);
-    if (!text || drafts.some(item => overlapRatio(item.text, text) > 0.92)) continue;
-    drafts.push({ text, characters: countCharacters(text) });
+    if (unique.some(existing => jaccard(existing.text, candidate.text) >= 0.82)) continue;
+    unique.push(candidate);
+    if (unique.length === 3) break;
   }
-  return drafts.slice(0, 3);
+  return unique.map(({ score, ...draft }) => draft);
 }
 
 export function generateMetaDescriptionDrafts({ title = "", summary = "", keyword = "" } = {}) {
   const cleanTitle = tidyText(title);
   const cleanSummary = tidyText(summary);
   const cleanKeyword = tidyText(keyword);
-  if (!cleanSummary || words(cleanSummary).length < 5) {
+  if (!cleanTitle) {
+    return { ok: false, error: "Add the page title so the drafts can be ranked against the page topic." };
+  }
+  if (!cleanSummary || tokenize(cleanSummary).length < 5) {
     return {
       ok: false,
-      error: "Add a page summary with at least a few concrete details. A title or keyword alone is not enough to create an accurate description."
+      error: "Add a short, natural-language summary of what the page contains. A title, keyword, or list of isolated terms is not enough."
     };
   }
 
   const sentences = splitSentences(cleanSummary);
-  const primary = buildCandidate(sentences, cleanTitle, cleanKeyword);
-  const secondary = buildCandidate(sentences, cleanTitle, cleanKeyword, primary ? [primary] : []);
-  const tertiary = buildCandidate([...sentences].reverse(), cleanTitle, cleanKeyword, [primary, secondary].filter(Boolean));
-  const drafts = uniqueDrafts([primary, secondary, tertiary]);
-
-  if (!drafts.length) {
-    return { ok: false, error: "We couldn't identify a clear, useful description. Add a more specific summary of what the page contains." };
+  const usableSentences = sentences.filter(sentence => isUsableSentence(sentence, cleanTitle));
+  if (!usableSentences.length) {
+    return {
+      ok: false,
+      error: "The summary looks like a fragment or feature list. Rewrite it as one or more complete sentences describing what visitors will find. The tool will not invent missing wording or cut fragments into fake sentences."
+    };
   }
 
+  const drafts = buildSourceCandidates(sentences, cleanTitle, cleanKeyword);
+  if (!drafts.length) {
+    return { ok: false, error: "We could not find a complete, distinct sentence to use. Add a clearer page summary and try again." };
+  }
+
+  const warnings = findNumericConflicts(cleanTitle, cleanSummary);
+  const keywordMissing = cleanKeyword && overlapCoverage(cleanSummary, cleanKeyword) < 0.34;
   return {
     ok: true,
     drafts,
-    warnings: findNumericConflicts(cleanTitle, cleanSummary),
-    note: "Suggestions are selected and shortened from facts in your summary. Review for accuracy and edit before publishing."
+    warnings,
+    note: "Drafts use complete sentences from your summary. No claims are invented, rewritten, or cut off. " +
+      (drafts.length === 1 ? "Your summary supports one distinct draft." : "Compare the source-based options and edit before publishing.") +
+      (keywordMissing ? " The target phrase is not clearly represented in the summary; include it only if it accurately describes the page." : "")
   };
 }
 
@@ -175,12 +205,12 @@ export function analyzeMetadata({ title = "", description = "" } = {}) {
   else titleChecks.push({ type: "success", message: "The title is within a common drafting range." });
 
   if (!cleanDescription) descriptionChecks.push({ type: "warning", message: "Add a meta description for this page." });
-  else if (descriptionLength > MAX_DESCRIPTION_LENGTH) descriptionChecks.push({ type: "warning", message: "This description is longer than a common 140–160 character drafting range. Search snippets may be shortened." });
+  else if (descriptionLength > MAX_PREFERRED_LENGTH) descriptionChecks.push({ type: "warning", message: "This description is longer than a common 140–160 character drafting range. Search snippets may be shortened." });
   else if (descriptionLength < 70) descriptionChecks.push({ type: "info", message: "This description is short. Consider adding a useful page-specific detail if one is missing." });
   else descriptionChecks.push({ type: "success", message: "The description is within a common drafting range." });
 
-  if (cleanTitle && cleanDescription && overlapRatio(cleanTitle, cleanDescription) > 0.65) {
-    descriptionChecks.push({ type: "warning", message: "The title and description repeat most of the same wording. Use the description to add a distinct page detail." });
+  if (cleanTitle && cleanDescription && jaccard(cleanTitle, cleanDescription) > 0.55) {
+    descriptionChecks.push({ type: "warning", message: "The title and description repeat much of the same wording. Use the description to add a distinct page detail." });
   }
   return {
     title: { text: cleanTitle, characters: titleLength, checks: titleChecks },
@@ -197,23 +227,12 @@ export function escapeAttribute(value) {
 
 export function generateMetaTitleDrafts({ title = "", keyword = "", brand = "" } = {}) {
   const cleanTitle = tidyText(title);
-  const cleanKeyword = tidyText(keyword);
   const cleanBrand = tidyText(brand);
   if (!cleanTitle) return { ok: false, drafts: [] };
-
-  const candidates = [cleanTitle];
-  if (cleanKeyword && overlapRatio(cleanTitle, cleanKeyword) < 0.3) {
-    candidates.push(cleanKeyword + " | " + cleanTitle);
+  const drafts = [{ text: cleanTitle, characters: countCharacters(cleanTitle) }];
+  if (cleanBrand && !tokenize(cleanTitle).some(token => tokenize(cleanBrand).includes(token))) {
+    const branded = cleanTitle + " | " + cleanBrand;
+    if (countCharacters(branded) <= 100) drafts.push({ text: branded, characters: countCharacters(branded) });
   }
-  if (cleanBrand && overlapRatio(cleanTitle, cleanBrand) < 0.55) {
-    candidates.push(cleanTitle + " | " + cleanBrand);
-  }
-  const drafts = [];
-  for (const candidate of candidates) {
-    const text = tidyText(candidate);
-    if (text && !drafts.some(item => item.text.toLocaleLowerCase() === text.toLocaleLowerCase())) {
-      drafts.push({ text, characters: countCharacters(text) });
-    }
-  }
-  return { ok: true, drafts: drafts.slice(0, 3) };
+  return { ok: true, drafts };
 }
