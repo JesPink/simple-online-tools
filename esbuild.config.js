@@ -373,8 +373,8 @@ async function buildSite() {
             entryPoints: [toolJsPath],
             bundle: true,
             format: 'esm',
-            splitting: true,
-            chunkNames: 'chunks/[name]-[hash]',
+            // Keep each tool as a self-contained ESM module. Tool-level splitting
+            // currently conflicts with the runtime's dynamic module contract.
             outdir: toolDistDir,
             minify: process.env.NODE_ENV === 'production',
             sourcemap: process.env.NODE_ENV !== 'production',
