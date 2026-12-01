@@ -184,5 +184,10 @@ test.describe('Invoice Generator end-to-end', () => {
     expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport + 1);
     await expect(page.locator('#generate-pdf-btn')).toBeVisible();
     await expect(page.locator('#currency')).toBeVisible();
+    await page.locator('#zoom-in-btn').click();
+    await page.locator('#zoom-in-btn').click();
+    await expect(page.locator('#zoom-level')).toHaveText('100%');
+    await page.locator('#zoom-in-btn').click();
+    await expect(page.locator('#zoom-level')).toHaveText('100%');
   });
 });
