@@ -38,10 +38,18 @@ test.describe('Invoice Generator end-to-end', () => {
   test('persists all sender, client, item, document and payment fields after reload', async ({ page }) => {
     await openInvoice(page);
     await fillValidInvoice(page);
-    await page.locator('#document-type').selectOption('quote');
+    await page.locator('#document-type').selectOption('proforma');
     await page.locator('#invoice-template').selectOption('modern');
     await page.locator('#currency').selectOption('EUR');
     await page.locator('#payment-terms').fill('Due within 14 days');
+    await page.locator('#logo-upload').setInputFiles({
+      name: 'studio-logo.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1sAAAAASUVORK5CYII=', 'base64')
+    });
+    await expect(page.locator('#logo-preview')).toBeVisible();
+    await expect(page.locator('#invoice-preview .invoice-logo')).toBeVisible();
+
     await page.locator('#notes').fill('Thank you for your business.');
     await page.locator('#amount-paid').fill('50');
     await page.waitForTimeout(500);
@@ -57,6 +65,7 @@ test.describe('Invoice Generator end-to-end', () => {
     await expect(page.locator('#currency')).toHaveValue('EUR');
     await expect(page.locator('#payment-terms')).toHaveValue('Due within 14 days');
     await expect(page.locator('#notes')).toHaveValue('Thank you for your business.');
+    await expect(page.locator('#logo-preview')).toBeVisible();
     await expect(page.locator('#amount-paid')).toHaveValue('50');
   });
 
@@ -68,8 +77,10 @@ test.describe('Invoice Generator end-to-end', () => {
     await expect(page.locator('#invoice-preview > .invoice-preview')).toHaveClass(/invoice-template-minimal/);
     await page.locator('#document-type').selectOption('quote');
     await page.locator('#invoice-template').selectOption('modern');
-    await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('QUOTE');
+    await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('PRO FORMA INVOICE');
     await expect(page.locator('#invoice-preview > .invoice-preview')).toHaveClass(/invoice-template-modern/);
+    await page.locator('#document-type').selectOption('quote');
+    await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('QUOTE');
   });
 
   test('uses zero-decimal currency precision for JPY', async ({ page }) => {
@@ -78,7 +89,7 @@ test.describe('Invoice Generator end-to-end', () => {
     await page.locator('#item-description-0').fill('Consulting');
     await page.locator('#item-quantity-0').fill('1');
     await page.locator('#item-rate-0').fill('1234.56');
-    await expect(page.locator('#invoice-preview .total-final').first()).toContainText('￥1,235');
+    await expect(page.locator('#invoice-preview .total-final').first()).toContainText('¥1,235');
   });
 
   test('blocks PDF generation for invalid dates and missing required details', async ({ page }) => {
@@ -103,6 +114,13 @@ test.describe('Invoice Generator end-to-end', () => {
   test('exports a readable PDF with automatic pages for long invoices', async ({ page }) => {
     await openInvoice(page);
     await fillValidInvoice(page);
+    await page.locator('#logo-upload').setInputFiles({
+      name: 'studio-logo.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1sAAAAASUVORK5CYII=', 'base64')
+    });
+    await expect(page.locator('#logo-preview')).toBeVisible();
+    await expect(page.locator('#invoice-preview .invoice-logo')).toBeVisible();
     for (let index = 2; index <= 60; index += 1) {
       await page.locator('#add-item-btn').click();
       const row = page.locator('.item-row').nth(index - 1);
