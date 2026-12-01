@@ -201,7 +201,7 @@ export function generateMetaTitleDrafts({ title = "", keyword = "", brand = "" }
   if (!cleanTitle) return { ok: false, drafts: [] };
 
   const candidates = [cleanTitle];
-  if (cleanKeyword && overlapRatio(cleanTitle, cleanKeyword) < 0.55) {
+  if (cleanKeyword && overlapRatio(cleanTitle, cleanKeyword) < 0.3) {
     candidates.push(cleanKeyword + " | " + cleanTitle);
   }
   if (cleanBrand && overlapRatio(cleanTitle, cleanBrand) < 0.55) {
