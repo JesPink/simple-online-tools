@@ -29,7 +29,10 @@ function normalizeFractionGlyphs(value) {
 }
 
 function parseNumber(value) {
-  const normalized = normalizeFractionGlyphs(value).trim();
+  const raw = String(value).trim();
+  const mixedGlyph = raw.match(/^(\\d+)\\s*([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])$/);
+  if (mixedGlyph) return Number(mixedGlyph[1]) + parseNumber(UNICODE_FRACTIONS[mixedGlyph[2]]);
+  const normalized = normalizeFractionGlyphs(raw);
   if (!normalized) return null;
   if (/^\d+\s+\d+\/\d+$/.test(normalized)) {
     const [whole, fraction] = normalized.split(/\s+/);
