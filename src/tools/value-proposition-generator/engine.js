@@ -91,7 +91,7 @@ function buildCandidates(input) {
     {
       id: "headline-3", type: "headline", label: LABELS.headline,
       focus: FOCUS.headline,
-      text: "Addressing " + problem + ": " + product + ".",
+      text: "A clearer way for " + audience + " to address " + problem + ": " + product + ".",
       guidance: "A problem-aware headline for visitors who already recognize the need."
     },
     {
@@ -126,7 +126,7 @@ function buildCandidates(input) {
         id: "usp-3", type: "usp", label: LABELS.usp, focus: FOCUS.usp,
         text: `While ${alternative} may offer ${competitorStrength || "a familiar approach"}, ${product} emphasizes ${differentiator}.`,
         guidance: "A balanced alternative comparison that acknowledges an existing strength instead of making an unsupported blanket claim.",
-        reviewNotes: ["Check that both sides of this comparison are accurate, current, and relevant to the same customer segment."]
+        reviewNotes: ["Verify the comparison against the alternative’s current offer before publishing.", "Check that both sides of this comparison are accurate and relevant to the same customer segment."]
       }
     );
   }
