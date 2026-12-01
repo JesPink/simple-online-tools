@@ -1036,6 +1036,23 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await expect(page.locator('#serp-title')).toHaveText('Remote Work Policy');
   });
 
+
+
+  test('generates selectable SEO title tag options and uses the selected title in the preview', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#page-title').fill('Indoor Herb Gardening Guide');
+    await page.locator('#content-summary').fill('Learn how to choose herbs, containers, soil, and light for an indoor herb garden.');
+    await page.locator('#target-keyword').fill('indoor herb gardening');
+    await page.locator('#brand-name').fill('Green Thumb Studio');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('#title-drafts .title-draft-option')).toHaveCount(3);
+    await expect(page.locator('#serp-title')).toHaveText('Indoor Herb Gardening Guide');
+    await page.locator('#title-drafts .title-draft-option').nth(1).getByRole('button', { name: 'Use this title' }).click();
+    await expect(page.locator('#serp-title')).toHaveText('indoor herb gardening | Indoor Herb Gardening Guide');
+    await expect(page.locator('#copy-tags-btn')).toBeEnabled();
+  });
+
   test('checks title and description together with advisory length guidance', async ({ page }) => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
