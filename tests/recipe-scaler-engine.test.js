@@ -54,7 +54,7 @@ test("serving ratio is precise and validated", () => {
   assert.equal(result.scaledCount, 2);
   assert.equal(result.unchangedCount, 1);
   assert.match(result.warnings.join(" "), /kept unchanged/);
-  assert.match(formatRecipeText(result), /Servings: 4 → 5 (×1.25)/);
+  assert.ok(formatRecipeText(result).includes("Servings: 4 → 5 (×1.25)"));
 });
 
 test("rejects invalid servings and excessive ingredient lines", () => {
