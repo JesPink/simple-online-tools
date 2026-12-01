@@ -172,7 +172,7 @@ export function scaleRecipe(input = {}) {
     targetServings = originalServings * factor;
   } else {
     if (!Number.isFinite(requestedTarget) || requestedTarget < 0.01 || requestedTarget > 10000) {
-      return { ok: false, error: "Enter a target serving count between 1 and 10,000." };
+      return { ok: false, error: "Enter a target serving count greater than 0 and no more than 10,000." };
     }
     targetServings = requestedTarget;
     factor = targetServings / originalServings;
