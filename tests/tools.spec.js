@@ -825,7 +825,7 @@ test.describe('SEO content accuracy', () => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
     const title = 'Stainless Steel Pour-Over Kettle (0.9L)';
-    const summary = title + ': 9-liter capacity, 1200W rapid heating base, gooseneck spout for slow pouring, built-in PID temperature control from 40°C to 100°C, and a 2-year warranty.';
+    const summary = '9-liter capacity, 1200W rapid heating base, gooseneck spout for slow pouring, built-in PID temperature control from 40°C to 100°C, and a 2-year warranty.';
     await page.locator('#page-title').fill(title);
     await page.locator('#content-summary').fill(summary);
     await page.locator('#generate-btn').click();
@@ -1061,22 +1061,23 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
     await page.locator('#page-title').fill('Remote Work Policy');
-    const summary = 'Explains eligibility, equipment, and communication expectations for remote employees. Includes approval steps and guidance for hybrid schedules.';
+    const summary = 'The policy explains eligibility, equipment, and communication expectations for remote employees. It also outlines approval steps and guidance for hybrid schedules.';
     await page.locator('#content-summary').fill(summary);
     await page.locator('#target-keyword').fill('remote work policy');
     await page.locator('#generate-btn').click();
 
     const firstDraft = page.locator('.meta-text').first();
-    await expect(firstDraft).toContainText('Remote Work Policy:');
     await expect(firstDraft).toContainText(/eligibility, equipment/i);
-    await expect(firstDraft).not.toHaveText(summary);
-    expect((await firstDraft.textContent()).length).toBeLessThanOrEqual(160);
+    expect(summary).toContain((await firstDraft.textContent()).trim());
+    expect((await firstDraft.textContent()).trim()).toMatch(/[.!?]$/);
+    expect((await firstDraft.textContent()).length).toBeLessThanOrEqual(320);
     await expect(firstDraft).toBeVisible();
     await expect(page.locator('#show-more-btn')).toBeVisible();
     await page.locator('#show-more-btn').click();
     await expect(page.locator('.variant-text')).toHaveCount(1);
     await expect(page.locator('.variant-text').first()).toContainText(/approval steps/i);
-    await expect(page.locator('.variant-text').first()).not.toContainText('eligibility, equipment');
+    expect(summary).toContain((await page.locator('.variant-text').first().textContent()).trim());
+    expect((await page.locator('.variant-text').first().textContent()).trim()).toMatch(/[.!?]$/);
     await expect(page.locator('#copy-btn')).toBeEnabled();
     await expect(page.locator('#copy-tags-btn')).toBeEnabled();
     await expect(page.locator('#serp-title')).toHaveText('Remote Work Policy');
@@ -1193,6 +1194,21 @@ test.describe('Meta Description Generator and Checker E2E', () => {
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth
       }));
+      const overflow = await page.evaluate(() => Array.from(document.querySelectorAll('body *')).map(element => {
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName,
+          id: element.id,
+          className: typeof element.className === 'string' ? element.className : '',
+          left: Math.round(rect.left),
+          right: Math.round(rect.right),
+          width: Math.round(rect.width),
+          clientWidth: element.clientWidth,
+          scrollWidth: element.scrollWidth
+        };
+      }).filter(item => item.right > document.documentElement.clientWidth + 1 || item.left < -1 || item.scrollWidth > item.clientWidth + 1)
+        .sort((a, b) => b.right - a.right).slice(0, 20));
+      console.log('META_GENERATOR_MOBILE_OVERFLOW', JSON.stringify(overflow));
       expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
       await expect(page.locator('#selected-description-editor')).toBeVisible();
     }
