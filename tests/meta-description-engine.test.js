@@ -141,3 +141,9 @@ test("does not append a target phrase that repeats the page's product category",
   assert.equal(result.drafts[0].text, "Stainless Steel Pour-Over Kettle (0.9L)");
   assert.equal(result.drafts[1].text, "Stainless Steel Pour-Over Kettle (0.9L) | BrewCraft Co.");
 });
+
+
+test("parses grouped English numbers without treating thousands separators as decimals", async () => {
+  const { findNumericConflicts } = await import("../src/tools/meta-description-generator/engine.js");
+  assert.deepEqual(findNumericConflicts("1,200W kettle", "The kettle has a 1200W heating base."), []);
+});
