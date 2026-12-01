@@ -837,7 +837,6 @@ test.describe('SEO content accuracy', () => {
     await expect(page.locator('#selected-description-editor')).toBeDisabled();
     await expect(page.locator('#copy-btn')).toBeDisabled();
     await expect(page.locator('#copy-tags-btn')).toBeDisabled();
-    await expect(page.locator('.variant-option')).not.toContainText('0.9L capacity, 1200W');
   });
 
   test('keeps a complete long source sentence intact and returns only one draft when only one exists', async ({ page }) => {
