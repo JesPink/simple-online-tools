@@ -42,7 +42,7 @@ export function readPdfMetadata(doc, fileSize = 0) {
     fileSize
   };
   metadata.presentCount = METADATA_FIELDS.filter(([key]) => Boolean(metadata[key] && String(metadata[key]).trim())).length;
-  metadata.hasXmpPacket = Boolean(doc.getCatalog()?.get(PDFName.of('Metadata')));
+  metadata.hasXmpPacket = Boolean(doc.catalog?.get(PDFName.of('Metadata')));
   return metadata;
 }
 
@@ -57,7 +57,11 @@ export function applyPdfMetadata(doc, values) {
 
   for (const [key, setter] of [['creationDate', 'setCreationDate'], ['modificationDate', 'setModificationDate']]) {
     const raw = text(key);
-    if (!raw) continue;
+    if (!raw) {
+      const infoRef = doc.context.trailerInfo.Info;
+      if (infoRef) doc.context.lookup(infoRef, PDFDict).delete(PDFName.of(key === 'creationDate' ? 'CreationDate' : 'ModDate'));
+      continue;
+    }
     const parsed = new Date(raw);
     if (Number.isNaN(parsed.getTime())) throw new Error(`Enter a valid ${key === 'creationDate' ? 'creation' : 'modification'} date.`);
     doc[setter](parsed);
@@ -71,7 +75,7 @@ export function clearPdfMetadata(doc) {
     for (const [, , key] of METADATA_FIELDS) info.delete(PDFName.of(key));
   }
   // XMP is a separate catalog stream; remove its reference when present.
-  doc.getCatalog()?.delete(PDFName.of('Metadata'));
+  doc.catalog?.delete(PDFName.of('Metadata'));
 }
 
 export function pdfDownloadName(originalName) {
