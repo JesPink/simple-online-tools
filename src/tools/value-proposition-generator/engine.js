@@ -40,7 +40,7 @@ function phrase(value) {
   return text[0].toLowerCase() + text.slice(1);
 }
 
-const QUANTIFIED_CLAIM_PATTERN = /\\b(\\d+(?:\\.\\d+)?%|\\d+x|double|triple|half|twice|\\d+\\s*(?:hours?|days?|weeks?|months?|dollars?|usd|eur|gbp))\\b/i;
+const QUANTIFIED_CLAIM_PATTERN = /\b(\d+(?:\.\d+)?%|\d+x|double|triple|half|twice|\d+\s*(?:hours?|days?|weeks?|months?|dollars?|usd|eur|gbp))\b/i;
 
 function inferOutcome(problem) {
   const revisionMatch = problem.match(/^losing track of (.+?)(?: across .+)?$/i);
