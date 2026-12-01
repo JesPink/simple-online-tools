@@ -181,3 +181,14 @@ test("fallback sentence parsing preserves decimal measurements when Intl.Segment
     Intl.Segmenter = original;
   }
 });
+
+
+test("detects a conflicting value when the title number is repeated in the summary", () => {
+  const warnings = findNumericConflicts(
+    "Stainless Steel Pour-Over Kettle (0.9L)",
+    "Stainless Steel Pour-Over Kettle (0.9L): 9-liter capacity, 1200W base, and a 2-year warranty."
+  );
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /0.9L/);
+  assert.match(warnings[0], /9-liter/);
+});
