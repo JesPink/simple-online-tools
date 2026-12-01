@@ -43,7 +43,9 @@ function splitSentences(value) {
     const parts = Array.from(segmenter.segment(source), item => tidyText(item.segment)).filter(Boolean);
     if (parts.length) return parts;
   }
-  return source.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map(tidyText).filter(Boolean) || [source];
+  const protectedDecimals = source.replace(/(\d)\.(?=\d)/g, "$1\u0000");
+  return protectedDecimals.match(/[^.!?]+[.!?]+|[^.!?]+$/g)
+    ?.map(part => tidyText(part.replace(/\u0000/g, "."))).filter(Boolean) || [source];
 }
 
 function startsWithDependentReference(sentence) {
@@ -155,12 +157,14 @@ export function generateMetaDescriptionDrafts({ title = "", summary = "", keywor
   const cleanTitle = tidyText(title);
   const cleanSummary = tidyText(summary);
   const cleanKeyword = tidyText(keyword);
+  const warnings = findNumericConflicts(cleanTitle, cleanSummary);
   if (!cleanTitle) {
-    return { ok: false, error: "Add the page title so the drafts can be ranked against the page topic." };
+    return { ok: false, warnings, error: "Add the page title so the drafts can be ranked against the page topic." };
   }
   if (!cleanSummary || tokenize(cleanSummary).length < 5) {
     return {
       ok: false,
+      warnings,
       error: "Add a short, natural-language summary of what the page contains. A title, keyword, or list of isolated terms is not enough."
     };
   }
@@ -170,16 +174,16 @@ export function generateMetaDescriptionDrafts({ title = "", summary = "", keywor
   if (!usableSentences.length) {
     return {
       ok: false,
+      warnings,
       error: "The summary looks like a fragment or feature list. Rewrite it as one or more complete sentences describing what visitors will find. The tool will not invent missing wording or cut fragments into fake sentences."
     };
   }
 
   const drafts = buildSourceCandidates(sentences, cleanTitle, cleanKeyword);
   if (!drafts.length) {
-    return { ok: false, error: "We could not find a complete, distinct sentence to use. Add a clearer page summary and try again." };
+    return { ok: false, warnings, error: "We could not find a complete, distinct sentence to use. Add a clearer page summary and try again." };
   }
 
-  const warnings = findNumericConflicts(cleanTitle, cleanSummary);
   const keywordMissing = cleanKeyword && overlapCoverage(cleanSummary, cleanKeyword) < 0.34;
   return {
     ok: true,
