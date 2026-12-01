@@ -71,9 +71,9 @@ function buildCandidates(input) {
       id: "hero-1", type: "hero", label: LABELS.hero, focus: FOCUS.hero,
       hero: {
         headline: benefit ? benefit.charAt(0).toUpperCase() + benefit.slice(1) : `${feature.charAt(0).toUpperCase() + feature.slice(1)} for ${audience}`,
-        subheadline: `${product} helps ${audience} address ${problem} with ${feature}.`
+        subheadline: `For ${audience} dealing with ${problem}, ${product} provides ${feature}.`
       },
-      text: `${benefit ? benefit.charAt(0).toUpperCase() + benefit.slice(1) : `${feature.charAt(0).toUpperCase() + feature.slice(1)} for ${audience}`}\n${product} helps ${audience} address ${problem} with ${feature}.`,
+      text: `${benefit ? benefit.charAt(0).toUpperCase() + benefit.slice(1) : `${feature.charAt(0).toUpperCase() + feature.slice(1)} for ${audience}`}\nFor ${audience} dealing with ${problem}, ${product} provides ${feature}.`,
       guidance: "A ready-to-edit first-screen structure: lead with the customer outcome, then explain who it is for and how the product helps."
     },
     {
@@ -91,13 +91,13 @@ function buildCandidates(input) {
     {
       id: "headline-3", type: "headline", label: LABELS.headline,
       focus: FOCUS.headline,
-      text: "A clearer way to " + problem + ": " + product + ".",
+      text: "Addressing " + problem + ": " + product + ".",
       guidance: "A problem-aware headline for visitors who already recognize the need."
     },
     {
       id: "elevator-1", type: "elevator", label: LABELS.elevator,
       focus: FOCUS.elevator,
-      text: `${product} is for ${audience}. It uses ${feature} to help address ${problem}.${benefit ? ` The intended outcome is ${benefit}.` : ""}`,
+      text: `${product} is for ${audience}. It uses ${feature} to help them ${input.customerJob || "manage the challenge of " + problem}.${benefit ? ` The intended outcome is ${benefit}.` : ""}`,
       guidance: "A short spoken or email introduction with enough context to explain who it serves and how."
     },
     {
