@@ -362,6 +362,16 @@ export async function init() {
               <div class="value-canvas-cell"><h4>Gain creators</h4><p>${escapeHtml(draft.canvas.gainCreators)}</p></div>
             </section>
           </div>
+        </div>` : draft.hero ? `
+        <div class="result-body hero-draft">
+          <div class="result-label">${escapeHtml(draft.label)}</div>
+          ${draft.guidance ? `<p class="result-guidance">${escapeHtml(draft.guidance)}</p>` : ""}
+          <div class="hero-preview">
+            <div class="hero-preview-label">Headline</div>
+            <h3>${escapeHtml(draft.hero.headline)}</h3>
+            <div class="hero-preview-label">Subheadline</div>
+            <p class="hero-subheadline">${escapeHtml(draft.hero.subheadline)}</p>
+          </div>
         </div>` : `
         <div class="result-body">
           <div class="result-label">${escapeHtml(draft.label)}</div>
