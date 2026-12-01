@@ -1,0 +1,106 @@
+const roundMinor = value => Math.round((Number(value) + Number.EPSILON) * 100);
+
+export function parseNonNegativeNumber(value, field = 'Value') {
+  const text = String(value ?? '').trim();
+  if (!text) return 0;
+  if (!/^(?:\\d+\\.?\\d*|\\.\\d+)$/.test(text)) {
+    throw new TypeError(`${field} must be a valid non-negative number.`);
+  }
+  const number = Number(text);
+  if (!Number.isFinite(number) || number < 0 || number > 1_000_000_000) {
+    throw new RangeError(`${field} must be between 0 and 1,000,000,000.`);
+  }
+  return number;
+}
+
+export function calculateInvoiceTotals(items, options = {}) {
+  if (!Array.isArray(items)) throw new TypeError('Invoice items must be an array.');
+  if (items.length > 200) throw new RangeError('An invoice can contain no more than 200 items.');
+
+  const normalizedItems = items.map((item, index) => {
+    const quantity = parseNonNegativeNumber(item.quantity, `Item ${index + 1} quantity`);
+    const rate = parseNonNegativeNumber(item.rate, `Item ${index + 1} rate`);
+    if (quantity <= 0) throw new RangeError(`Item ${index + 1} quantity must be greater than zero.`);
+    const amountMinor = roundMinor(quantity * rate);
+    return { ...item, quantity, rate, amount: amountMinor / 100, amountMinor };
+  });
+
+  const subtotalMinor = normalizedItems.reduce((sum, item) => sum + item.amountMinor, 0);
+  const discountRate = parseNonNegativeNumber(options.discountRate ?? 0, 'Discount rate');
+  const taxRate = parseNonNegativeNumber(options.taxRate ?? 0, 'Tax rate');
+  const amountPaid = parseNonNegativeNumber(options.amountPaid ?? 0, 'Amount paid');
+  if (discountRate > 100) throw new RangeError('Discount rate cannot exceed 100%.');
+  if (taxRate > 100) throw new RangeError('Tax rate cannot exceed 100%.');
+
+  const discountMinor = Math.min(subtotalMinor, Math.round(subtotalMinor * discountRate / 100));
+  const taxableMinor = subtotalMinor - discountMinor;
+  const taxMinor = Math.round(taxableMinor * taxRate / 100);
+  const totalMinor = taxableMinor + taxMinor;
+  const paidMinor = roundMinor(amountPaid);
+
+  return {
+    items: normalizedItems,
+    subtotal: subtotalMinor / 100,
+    discountAmount: discountMinor / 100,
+    discountedSubtotal: taxableMinor / 100,
+    taxAmount: taxMinor / 100,
+    total: totalMinor / 100,
+    amountPaid: paidMinor / 100,
+    balanceDue: Math.max(0, totalMinor - paidMinor) / 100,
+    creditBalance: Math.max(0, paidMinor - totalMinor) / 100
+  };
+}
+
+export function formatInvoiceCurrency(amount, currency = 'USD', locale = 'en-US') {
+  const value = Number(amount);
+  if (!Number.isFinite(value)) throw new TypeError('Currency amount must be finite.');
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'symbol'
+    }).format(value);
+  } catch {
+    throw new RangeError(`Unsupported currency code: ${currency}`);
+  }
+}
+
+export function validateInvoice(data) {
+  const errors = [];
+  if (!String(data.fromCompany ?? '').trim()) errors.push('Enter your business or name.');
+  if (!String(data.toCompany ?? '').trim()) errors.push('Enter the client or customer name.');
+  if (!String(data.invoiceNumber ?? '').trim()) errors.push('Enter an invoice number.');
+  if (!String(data.invoiceDate ?? '').trim()) errors.push('Choose an invoice date.');
+  if (data.dueDate && data.invoiceDate && data.dueDate < data.invoiceDate) {
+    errors.push('The due date cannot be earlier than the invoice date.');
+  }
+  for (const [label, value] of [['Sender email', data.fromEmail], ['Client email', data.toEmail]]) {
+    if (value && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(value).trim())) {
+      errors.push(`${label} must be a valid email address.`);
+    }
+  }
+  if (!Array.isArray(data.items) || data.items.length === 0) errors.push('Add at least one line item.');
+  else {
+    data.items.forEach((item, index) => {
+      try {
+        if (!String(item.description ?? '').trim()) errors.push(`Enter a description for item ${index + 1}.`);
+        const quantity = parseNonNegativeNumber(item.quantity, `Item ${index + 1} quantity`);
+        if (quantity <= 0) errors.push(`Item ${index + 1} quantity must be greater than zero.`);
+        parseNonNegativeNumber(item.rate, `Item ${index + 1} rate`);
+      } catch (error) {
+        errors.push(error.message);
+      }
+    });
+  }
+  try {
+    const tax = parseNonNegativeNumber(data.taxRate ?? 0, 'Tax rate');
+    if (tax > 100) errors.push('Tax rate cannot exceed 100%.');
+  } catch (error) { errors.push(error.message); }
+  try {
+    const discount = parseNonNegativeNumber(data.discountRate ?? 0, 'Discount rate');
+    if (discount > 100) errors.push('Discount rate cannot exceed 100%.');
+  } catch (error) { errors.push(error.message); }
+  try { parseNonNegativeNumber(data.amountPaid ?? 0, 'Amount paid'); }
+  catch (error) { errors.push(error.message); }
+  return { valid: errors.length === 0, errors };
+}
