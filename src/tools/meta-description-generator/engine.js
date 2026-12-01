@@ -2,19 +2,18 @@ const STOP_WORDS = new Set("a an and are as at be by for from how in into is it 
 const MAX_DESCRIPTION_LENGTH = 160;
 
 const MEASUREMENT_UNITS = new Map([
-  ["l","volume"], ["liter","volume"], ["liters","volume"], ["litre","volume"], ["litres","volume"],
-  ["ml","volume-ml"], ["w","power"], ["watt","power"], ["watts","power"], ["kw","power-kw"],
+  ["l","volume"], ["liter","volume"], ["liters","volume"], ["litre","volume"], ["litres","volume"], ["ml","volume"], ["w","power"], ["watt","power"], ["watts","power"], ["kw","power-kw"],
   ["kg","mass-kg"], ["g","mass-g"], ["cm","length-cm"], ["mm","length-mm"], ["%","percent"],
   ["°c","temperature-c"], ["c","temperature-c"], ["°f","temperature-f"], ["f","temperature-f"],
   ["year","time-years"], ["years","time-years"], ["yr","time-years"]
 ]);
 
 export function findNumericConflicts(title = "", summary = "") {
-  const pattern = /(\d+(?:[.,]\d+)?)\s*(%|°\s?[cf]|lit(?:er|re)s?|ml|kw|w|watts?|kg|g|cm|mm|years?|yr)\b/giu;
+  const pattern = /(\d+(?:[.,]\d+)?)\s*(%|°\s?[cf]|lit(?:er|re)s?|ml|l|kw|w|watts?|kg|g|cm|mm|years?|yr)\b/giu;
   const extract = value => Array.from(String(value ?? "").matchAll(pattern), match => {
     const rawUnit = match[2].toLocaleLowerCase().replace(/\s+/g, "");
     return {
-      value: Number(match[1].replace(",", ".")),
+      value: Number(match[1].replace(",", ".")) * (rawUnit === "ml" ? 0.001 : 1),
       unit: MEASUREMENT_UNITS.get(rawUnit) || rawUnit,
       source: match[0]
     };
