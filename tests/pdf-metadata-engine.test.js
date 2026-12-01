@@ -107,3 +107,13 @@ test('blank editable fields are removed from the PDF Info dictionary', async () 
     assert.equal(info.has((await import('pdf-lib')).PDFName.of(key)), false);
   }
 });
+
+test('rejects invalid dates without partially changing the document', async () => {
+  const doc = await PDFDocument.create();
+  doc.setTitle('Original title');
+  assert.throws(() => applyPdfMetadata(doc, {
+    title: 'Partially changed title', author: 'New author', creationDate: 'not-a-date'
+  }), /valid creation date/);
+  assert.equal(doc.getTitle(), 'Original title');
+  assert.equal(doc.getAuthor() || '', '');
+});
