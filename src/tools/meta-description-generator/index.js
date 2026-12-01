@@ -132,7 +132,7 @@ export function render() {
 
         <section class="seo-content">
           <h2>Free Meta Description Generator and SEO Meta Description Checker</h2>
-          <p>Use this free meta description generator to create page-specific search snippet drafts from a title and a summary of the content. Generate alternatives, add a relevant search phrase, compare character counts, and preview the title and description together. Switch to the meta description checker to review an existing description and page title before publishing.</p>
+          <p>Use this free meta description generator to create page-specific search snippet drafts from a title and a summary of the content. Generate SEO title tag options using the page title, an optional target phrase, and an optional brand name; then create alternative meta descriptions, compare character counts, and preview both together on desktop or mobile. Switch to the meta description checker to review existing metadata before publishing.</p>
           <p>The checker covers common meta description length checks, meta title checks, missing fields, and title-description duplication. You can also paste HTML source to extract the title tag and meta description locally. It does not fetch a website URL, connect to Google Search Console, or report rankings.</p>
 
           <h2>How to Use the Meta Description Maker</h2>
@@ -413,7 +413,7 @@ export async function init() {
       setLengthFeedback("");
       copyBtn.disabled = true;
       copyTagsBtn.disabled = true;
-      setPreview(pageTitle.value, "", "");
+      setPreview(selectedMetaTitle || pageTitle.value, "", "");
       return;
     }
     generatedDrafts = result.drafts;
