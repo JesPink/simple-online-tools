@@ -54,7 +54,7 @@ test.describe('Invoice Generator end-to-end', () => {
     await page.locator('#logo-upload').setInputFiles({
       name: 'studio-logo.png',
       mimeType: 'image/png',
-      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1sAAAAASUVORK5CYII=', 'base64')
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGOUqzjBwMAAAAY6AWAMrjEnAAAAAElFTkSuQmCC', 'base64')
     });
     await expect(page.locator('#logo-preview')).toBeVisible();
     await expect(page.locator('#invoice-preview .invoice-logo')).toBeVisible();
@@ -127,7 +127,7 @@ test.describe('Invoice Generator end-to-end', () => {
     await page.locator('#logo-upload').setInputFiles({
       name: 'studio-logo.png',
       mimeType: 'image/png',
-      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1sAAAAASUVORK5CYII=', 'base64')
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGOUqzjBwMAAAAY6AWAMrjEnAAAAAElFTkSuQmCC', 'base64')
     });
     await expect(page.locator('#logo-preview')).toBeVisible();
     await expect(page.locator('#invoice-preview .invoice-logo')).toBeVisible();
