@@ -765,6 +765,7 @@ test.describe('Recipe Scaler Functionality', () => {
   });
 });
 
+test.describe('Recipe Scaler E2E', () => {
   test("quick scale buttons produce exact half and double quantities", async ({ page }) => {
     await page.goto('/tools/recipe-scaler/');
     await page.waitForLoadState('networkidle');
@@ -828,6 +829,8 @@ test.describe('Recipe Scaler Functionality', () => {
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe('scaled-recipe.txt');
   });
+
+});
 
 // ============================================================
 // SEO CONTENT ACCURACY REGRESSION TESTS
