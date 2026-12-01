@@ -174,7 +174,7 @@ export function generateMetaTitleDrafts({ title = "", keyword = "", brand = "" }
   const drafts = [];
   for (const candidate of candidates) {
     const text = tidyText(candidate);
-    if (text && !drafts.some(item => overlapRatio(item.text, text) > 0.92)) {
+    if (text && !drafts.some(item => item.text.toLocaleLowerCase() === text.toLocaleLowerCase())) {
       drafts.push({ text, characters: countCharacters(text) });
     }
   }
