@@ -79,6 +79,7 @@ export function render() {
                     <option value="invoice">Invoice</option>
                     <option value="estimate">Estimate</option>
                     <option value="quote">Quote</option>
+                    <option value="proforma">Pro Forma Invoice</option>
                   </select>
                 </div>
                 <div class="form-group">
@@ -140,6 +141,11 @@ export function render() {
               <div class="form-group">
                 <label for="payment-terms">Payment Terms</label>
                 <input type="text" id="payment-terms" maxlength="160" placeholder="e.g. Due within 14 days" />
+              </div>
+              <div class="form-group">
+                <label for="logo-upload">Business Logo (PNG or JPG, up to 500 KB)</label>
+                <input type="file" id="logo-upload" accept="image/png,image/jpeg" />
+                <img id="logo-preview" class="invoice-logo-preview" alt="Business logo preview" hidden />
               </div>
               <div class="form-group">
                 <label for="notes">Notes</label>
@@ -295,6 +301,8 @@ export async function init() {
   const invoiceTemplate = document.getElementById('invoice-template');
   const amountPaid = document.getElementById('amount-paid');
   const paymentTerms = document.getElementById('payment-terms');
+  const logoUpload = document.getElementById('logo-upload');
+  const logoPreview = document.getElementById('logo-preview');
   const invoiceStatus = document.getElementById('invoice-status');
   
   const itemsContainer = document.getElementById('items-container');
@@ -308,6 +316,7 @@ export async function init() {
   const zoomLevel = document.getElementById('zoom-level');
 
   let items = [];
+  let logoDataUrl = '';
   let nextItemId = 0;
   let currentZoom = 100;
   let updateTimeout = null;
@@ -360,6 +369,32 @@ export async function init() {
   addItemBtn.addEventListener('click', () => {
     addItem();
     updatePreview();
+  });
+
+  // Keep logo handling local; reject oversized or unsupported image files.
+  logoUpload.addEventListener('change', () => {
+    const file = logoUpload.files?.[0];
+    if (!file) return;
+    if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 512000) {
+      logoUpload.value = '';
+      showStatus('Choose a PNG or JPG logo smaller than 500 KB.', true);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string' || !reader.result.startsWith('data:image/')) {
+        showStatus('The selected logo could not be read.', true);
+        return;
+      }
+      logoDataUrl = reader.result;
+      logoPreview.src = logoDataUrl;
+      logoPreview.hidden = false;
+      updatePreview();
+      saveFormData();
+      showStatus('Logo added to the invoice.');
+    };
+    reader.onerror = () => showStatus('The selected logo could not be read.', true);
+    reader.readAsDataURL(file);
   });
 
   // PDF generation
@@ -538,12 +573,15 @@ export async function init() {
       </tr>
     `).join('');
 
-    const typeLabel = ({ invoice: 'INVOICE', estimate: 'ESTIMATE', quote: 'QUOTE' })[documentType.value] || 'INVOICE';
+    const typeLabel = ({ invoice: 'INVOICE', estimate: 'ESTIMATE', quote: 'QUOTE', proforma: 'PRO FORMA INVOICE' })[documentType.value] || 'INVOICE';
     const previewHtml = `
       <div class="invoice-preview invoice-template-${escapeHtml(invoiceTemplate.value)}">
         <div class="invoice-document">
           <div class="invoice-header">
-            <div class="invoice-title">${typeLabel}</div>
+            <div class="invoice-brand">
+              ${logoDataUrl ? `<img class="invoice-logo" src="${escapeHtml(logoDataUrl)}" alt="Business logo" />` : ''}
+              <div class="invoice-title">${typeLabel}</div>
+            </div>
             <div class="invoice-meta">
               <div class="invoice-number">${typeLabel.charAt(0) + typeLabel.slice(1).toLowerCase()} #${escapeHtml(invoiceNumber.value || 'INV-001')}</div>
               <div class="invoice-dates">
@@ -667,6 +705,7 @@ export async function init() {
       documentType: documentType.value,
       invoiceTemplate: invoiceTemplate.value,
       paymentTerms: paymentTerms.value,
+      logoDataUrl,
       notes: notes.value
     };
     try {
@@ -697,8 +736,14 @@ export async function init() {
     }
     const validCurrencies = new Set(Array.from(currency.options, option => option.value));
     if (!validCurrencies.has(currency.value)) currency.value = 'USD';
-    if (!['invoice', 'estimate', 'quote'].includes(documentType.value)) documentType.value = 'invoice';
+    if (!['invoice', 'estimate', 'quote', 'proforma'].includes(documentType.value)) documentType.value = 'invoice';
     if (!['classic', 'modern', 'minimal'].includes(invoiceTemplate.value)) invoiceTemplate.value = 'classic';
+    if (typeof data.logoDataUrl === 'string' && data.logoDataUrl.length <= 700000 &&
+        /^data:image\/(?:png|jpeg);base64,/i.test(data.logoDataUrl)) {
+      logoDataUrl = data.logoDataUrl;
+      logoPreview.src = logoDataUrl;
+      logoPreview.hidden = false;
+    }
 
     if (Array.isArray(data.items)) {
       data.items.slice(0, 200).forEach(saved => {
@@ -726,6 +771,10 @@ export async function init() {
     currency.value = 'USD';
     documentType.value = 'invoice';
     invoiceTemplate.value = 'classic';
+    logoDataUrl = '';
+    logoUpload.value = '';
+    logoPreview.removeAttribute('src');
+    logoPreview.hidden = true;
     items = [];
     itemsContainer.innerHTML = '';
     addItem();
@@ -754,8 +803,11 @@ export async function init() {
       const pageHeight = doc.internal.pageSize.getHeight();
       const left = 16;
       const right = pageWidth - 16;
-      const typeLabel = ({ invoice: 'INVOICE', estimate: 'ESTIMATE', quote: 'QUOTE' })[documentType.value] || 'INVOICE';
+      const typeLabel = ({ invoice: 'INVOICE', estimate: 'ESTIMATE', quote: 'QUOTE', proforma: 'PRO FORMA INVOICE' })[documentType.value] || 'INVOICE';
       const safeText = value => String(value ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+      const formatPdfCurrency = amount => new Intl.NumberFormat('en-US', {
+        style: 'currency', currency: currency.value, currencyDisplay: 'code'
+      }).format(amount).replace(/\u00a0/g, ' ');
       let y = 18;
       const addPage = () => {
         doc.addPage();
@@ -791,7 +843,11 @@ export async function init() {
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(22);
-      doc.text(typeLabel, left, y);
+      if (logoDataUrl) {
+        const logoFormat = logoDataUrl.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG';
+        doc.addImage(logoDataUrl, logoFormat, left, 8, 28, 18);
+      }
+      doc.text(typeLabel, logoDataUrl ? left + 34 : left, y);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
       doc.text(`# ${safeText(invoiceNumber.value)}`, right, y, { align: 'right' });
@@ -822,8 +878,8 @@ export async function init() {
         doc.setFontSize(8.5);
         doc.text(descriptionLines, left, y);
         doc.text(String(item.quantity), 128, y, { align: 'right' });
-        doc.text(formatCurrency(item.rate), 158, y, { align: 'right' });
-        doc.text(formatCurrency(item.amount), right, y, { align: 'right' });
+        doc.text(formatPdfCurrency(item.rate), 158, y, { align: 'right' });
+        doc.text(formatPdfCurrency(item.amount), right, y, { align: 'right' });
         y += rowHeight + 3;
       }
 
