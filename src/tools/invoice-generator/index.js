@@ -1023,7 +1023,7 @@ export async function init() {
         if (bold) doc.setTextColor(...(minimalLayout ? [31, 41, 55] : accentRgb));
         else doc.setTextColor(55, 65, 81);
         doc.text(label, 125, y);
-        doc.text(formatCurrency(amount), right, y, { align: 'right' });
+        doc.text(formatPdfCurrency(amount), right, y, { align: 'right' });
         doc.setTextColor(31, 41, 55);
         y += 6;
       };
