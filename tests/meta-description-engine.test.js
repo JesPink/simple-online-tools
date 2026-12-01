@@ -112,7 +112,7 @@ test("does not duplicate brand or keyword already represented in the title", () 
 test("requires a page title before generating SEO title options", () => {
   assert.deepEqual(generateMetaTitleDrafts({ keyword: "herb gardening" }), { ok: false, drafts: [] });
 });
-\n
+
 test("detects conflicting numeric measurements between the page title and source summary", async () => {
   const { findNumericConflicts } = await import("../src/tools/meta-description-generator/engine.js");
   const warnings = findNumericConflicts(
