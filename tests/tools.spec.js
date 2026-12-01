@@ -1144,6 +1144,23 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await expect(page.locator('#meta-preview script')).toHaveCount(0);
     await expect(page.locator('#meta-preview')).toContainText('<script>');
   });
+  test('meta generator has no horizontal overflow at narrow mobile widths', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    for (const width of [320, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.locator('#page-title').fill('Stainless Steel Pour-Over Kettle (0.9L)');
+      await page.locator('#content-summary').fill('The kettle has a 9-liter capacity, 1200W heating base, and PID temperature control from 40°C to 100°C.');
+      await page.locator('#generate-btn').click();
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth
+      }));
+      expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
+      await expect(page.locator('#selected-description-editor')).toBeVisible();
+    }
+  });
+
 });
   test('flags conflicting product measurements and lets users edit the selected description live', async ({ page }) => {
     await page.goto('/tools/meta-description-generator/');
