@@ -4,6 +4,7 @@ import {
   analyzeMetadata,
   countCharacters,
   generateMetaDescriptionDrafts,
+  generateMetaTitleDrafts,
   tidyText
 } from "../src/tools/meta-description-generator/engine.js";
 
@@ -75,4 +76,32 @@ test("flags missing metadata, unusually long copy, and identical title/descripti
   });
   assert.ok(long.title.checks.some(check => /longer than/i.test(check.message)));
   assert.ok(long.description.checks.some(check => /longer than/i.test(check.message)));
+});
+
+
+test("generates conservative SEO title options from the supplied title, keyword, and brand", () => {
+  const result = generateMetaTitleDrafts({
+    title: "Indoor Herb Gardening Guide",
+    keyword: "indoor herb gardening",
+    brand: "Green Thumb Studio"
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.drafts.length, 3);
+  assert.equal(result.drafts[0].text, "Indoor Herb Gardening Guide");
+  assert.equal(result.drafts[1].text, "indoor herb gardening | Indoor Herb Gardening Guide");
+  assert.equal(result.drafts[2].text, "Indoor Herb Gardening Guide | Green Thumb Studio");
+  assert.ok(result.drafts.every(draft => draft.characters === countCharacters(draft.text)));
+});
+
+test("does not duplicate brand or keyword when already included in the title", () => {
+  const result = generateMetaTitleDrafts({
+    title: "Indoor Herb Gardening | Green Thumb Studio",
+    keyword: "indoor herb gardening",
+    brand: "Green Thumb Studio"
+  });
+  assert.equal(result.drafts.length, 1);
+});
+
+test("requires a page title before generating SEO title options", () => {
+  assert.deepEqual(generateMetaTitleDrafts({ keyword: "herb gardening" }), { ok: false, drafts: [] });
 });
