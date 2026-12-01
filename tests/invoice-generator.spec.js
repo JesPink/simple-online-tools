@@ -35,6 +35,15 @@ test.describe('Invoice Generator end-to-end', () => {
     await expect(page.locator('#invoice-preview .total-row').filter({ hasText: 'Balance Due:' })).toContainText('$144.05');
   });
 
+
+  test('shows a credit balance when the amount paid exceeds the invoice total', async ({ page }) => {
+    await openInvoice(page);
+    await fillValidInvoice(page);
+    await page.locator('#amount-paid').fill('300');
+    await expect(page.locator('#invoice-preview .total-final').last()).toContainText('Credit Balance:');
+    await expect(page.locator('#invoice-preview .total-final').last()).toContainText('$49.50');
+  });
+
   test('persists all sender, client, item, document and payment fields after reload', async ({ page }) => {
     await openInvoice(page);
     await fillValidInvoice(page);
