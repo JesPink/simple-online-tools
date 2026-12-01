@@ -39,6 +39,12 @@ jobs:
         # GitHub-hosted Ubuntu runners include Chromium's system libraries; avoid refreshing third-party apt feeds.
         run: npx playwright install chromium
 
+      - name: Run Invoice Generator calculation engine tests
+        run: node --test tests/invoice-generator-engine.test.js
+
+      - name: Run focused Invoice Generator desktop E2E tests
+        run: npx playwright test --project="Desktop Chrome" tests/invoice-generator.spec.js
+
       - name: Run desktop regression tests
         run: npx playwright test --project="Desktop Chrome"
 
