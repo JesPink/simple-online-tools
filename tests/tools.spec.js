@@ -820,6 +820,42 @@ test.describe('SEO content accuracy', () => {
     await expect(page.locator('#meta-preview')).toContainText('<img>');
   });
 
+
+  test('rejects the broken kettle feature-list input instead of emitting decimal fragments', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    const title = 'Stainless Steel Pour-Over Kettle (0.9L)';
+    const summary = title + ': 9-liter capacity, 1200W rapid heating base, gooseneck spout for slow pouring, built-in PID temperature control from 40°C to 100°C, and a 2-year warranty.';
+    await page.locator('#page-title').fill(title);
+    await page.locator('#content-summary').fill(summary);
+    await page.locator('#generate-btn').click();
+
+    await expect(page.locator('#meta-preview')).toContainText(/fragment or feature list/i);
+    await expect(page.locator('.meta-fact-warning')).toContainText('0.9L');
+    await expect(page.locator('.meta-fact-warning')).toContainText('9-liter');
+    await expect(page.locator('.variant-option')).toHaveCount(0);
+    await expect(page.locator('#selected-description-editor')).toBeDisabled();
+    await expect(page.locator('#copy-btn')).toBeDisabled();
+    await expect(page.locator('#copy-tags-btn')).toBeDisabled();
+    await expect(page.locator('#meta-preview')).not.toContainText('0.');
+  });
+
+  test('keeps a complete long source sentence intact and returns only one draft when only one exists', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    const summary = 'The stainless steel pour-over kettle has a 0.9L capacity, a 1200W heating base, a gooseneck spout for controlled pouring, PID temperature control from 40°C to 100°C, and a two-year manufacturer warranty.';
+    await page.locator('#page-title').fill('Stainless Steel Pour-Over Kettle');
+    await page.locator('#content-summary').fill(summary);
+    await page.locator('#generate-btn').click();
+
+    await expect(page.locator('.variant-option')).toHaveCount(1);
+    await expect(page.locator('.meta-text')).toHaveText(summary);
+    await expect(page.locator('#selected-description-editor')).toHaveValue(summary);
+    await expect(page.locator('#show-more-btn')).toHaveCount(0);
+    await expect(page.locator('#serp-description')).toContainText(summary);
+    await expect(page.locator('#char-count')).toHaveText(String(summary.length));
+  });
+
   test('recipe scaler explains its actual unit and cooking limitations', async ({ page }) => {
     await page.goto('/tools/recipe-scaler/');
     await page.waitForLoadState('networkidle');
