@@ -4,7 +4,7 @@ import { parseIngredientLine, scaleIngredientLine, scaleRecipe, formatRecipeText
 
 test("scales whole-number quantities even when no unit is written", () => {
   const result = scaleIngredientLine("3 eggs", 1.5);
-  assert.equal(result.displayLine, "4½ eggs");
+  assert.equal(result.displayLine, "4 ½ eggs");
   assert.equal(result.scaled, true);
 });
 
@@ -71,4 +71,27 @@ test("flags fractional egg quantities for manual measurement", () => {
   });
   assert.equal(result.ok, true);
   assert.match(result.warnings.join(" "), /Fractional eggs/);
+});
+
+test("supports direct multipliers and fractional serving outcomes", () => {
+  const result = scaleRecipe({
+    originalServings: 3,
+    factor: 0.5,
+    ingredients: ["3 eggs"]
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.factor, 0.5);
+  assert.equal(result.targetServings, 1.5);
+  assert.equal(result.ingredients[0].displayLine, "1 ½ eggs");
+});
+
+test("supports a custom fractional target serving count", () => {
+  const result = scaleRecipe({
+    originalServings: 4,
+    targetServings: 1.5,
+    ingredients: ["2 cups flour"]
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.factor, 0.375);
+  assert.equal(result.targetServings, 1.5);
 });
