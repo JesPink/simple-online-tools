@@ -768,7 +768,7 @@ test.describe('Recipe Scaler Functionality', () => {
   test("quick scale buttons produce exact half and double quantities", async ({ page }) => {
     await page.goto('/tools/recipe-scaler/');
     await page.waitForLoadState('networkidle');
-    await page.locator('#ingredients-input').fill('2 cups flour\\n3 eggs\\n2-3 cloves garlic');
+    await page.locator('#ingredients-input').fill('2 cups flour\n3 eggs\n2-3 cloves garlic');
     await page.locator('[data-factor="0.5"]').click();
     await expect(page.locator('#scale-factor-display')).toHaveText('×0.5');
     await expect(page.locator('#scaled-recipe')).toContainText('1 cup flour');
@@ -798,7 +798,7 @@ test.describe('Recipe Scaler Functionality', () => {
     await page.waitForLoadState('networkidle');
     await page.locator('#original-servings').fill('4');
     await page.locator('#target-servings').fill('6');
-    await page.locator('#ingredients-input').fill('3 large eggs\\nSalt to taste');
+    await page.locator('#ingredients-input').fill('3 large eggs\nSalt to taste');
     await page.locator('#scale-btn').click();
     await expect(page.locator('#review-notes')).toContainText('Fractional eggs');
     await expect(page.locator('#review-notes')).toContainText('kept unchanged');
