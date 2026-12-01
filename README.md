@@ -125,10 +125,9 @@ npm run pre-commit      # Pre-commit validation check
 - **Static Site:** Served by Cloudflare Pages (`/dist` folder)
 - **API Endpoints:** Served by Cloudflare Workers (`/functions/api/*`)
 
-### Current Complex Tools
-1. **PDF Metadata Editor** (`/api/pdf-metadata-editor`)
-   - File: `/functions/api/pdf-metadata-editor.js`
-   - Handles PDF metadata extraction and editing
+### PDF Metadata Editor
+- PDF processing runs locally in the browser using the bundled `pdf-lib` dependency.
+- No mock server-side PDF metadata endpoint is used.
 
 ### Adding New Complex Tools
 1. Create new tool using the workflow in `/prompts/workflow-4step.md`
