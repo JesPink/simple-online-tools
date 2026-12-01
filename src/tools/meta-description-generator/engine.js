@@ -72,7 +72,7 @@ function isUsableSentence(sentence, title) {
 }
 
 function extractNumericFacts(value) {
-  const pattern = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)[\s-]*(%|°\s?[cf]|lit(?:er|re)s?|ml|l|kw|w|watts?|kg|g|cm|mm|years?|yrs?|yr)\b/giu;
+  const pattern = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)[\s-]*(%|°\s?[cf]|lit(?:er|re)s?|ml|l|kw|w|watts?|kg|g|cm|mm|years?|yrs?|yr)(?=$|[^\p{L}])/giu;
   const unitDimensions = {
     l: "volume", liter: "volume", liters: "volume", litre: "volume", litres: "volume", ml: "volume",
     w: "power", watt: "power", watts: "power", kw: "power",
