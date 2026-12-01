@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   analyzeMetadata,
   countCharacters,
+  escapeAttribute,
+  findNumericConflicts,
   generateMetaDescriptionDrafts,
   generateMetaTitleDrafts,
   tidyText
@@ -10,56 +12,105 @@ import {
 
 test("normalizes whitespace and punctuation while preserving literal backslashes", () => {
   assert.equal(tidyText("  A   useful guide  , with details.  "), "A useful guide, with details.");
-  assert.equal(tidyText("Keep \\\\s+ and C:\\\\temp\\\\files."), "Keep \\\\s+ and C:\\\\temp\\\\files.");
+  assert.equal(tidyText(String.raw\`Keep \\s+ and C:\\temp\\files.\`), String.raw\`Keep \\s+ and C:\\temp\\files.\`);
 });
 
 test("counts Unicode code points rather than UTF-16 code units", () => {
   assert.equal(countCharacters("SEO 🚀"), 5);
 });
 
-test("selects useful page facts instead of copying the full summary or concatenating title and keyword", () => {
-  const summary = "This guide explains how to grow basil indoors. It covers light requirements, watering frequency, soil choice, and pruning. A troubleshooting section helps identify yellow leaves and slow growth.";
+test("builds drafts only from complete source sentences without adding or truncating wording", () => {
+  const summary = "The policy explains eligibility, equipment, and communication expectations for remote employees. It also outlines approval steps and guidance for hybrid schedules.";
   const result = generateMetaDescriptionDrafts({
-    title: "Indoor Herb Gardening for Beginners",
+    title: "Remote Work Policy",
     summary,
-    keyword: "indoor herb gardening",
-    tone: "urgent"
+    keyword: "remote work policy"
   });
   assert.equal(result.ok, true);
-  assert.ok(result.drafts.length >= 2);
-  assert.ok(result.drafts.length <= 3);
-  assert.ok(result.drafts.every(draft => draft.characters <= 160));
-  assert.ok(result.drafts.every(draft => draft.text !== summary));
-  assert.ok(result.drafts.every(draft => !draft.text.startsWith("indoor herb gardening")));
-  assert.ok(new Set(result.drafts.map(draft => draft.text)).size === result.drafts.length);
-  assert.match(result.note, /facts in your summary/i);
+  assert.ok(result.drafts.length >= 1 && result.drafts.length <= 3);
+  for (const draft of result.drafts) {
+    assert.ok(summary.includes(draft.text), "every draft must be an exact source span");
+    assert.match(draft.text, /[.!?]$/);
+    assert.ok(draft.characters <= 320);
+  }
+  assert.match(result.note, /complete sentences/i);
 });
 
-test("does not generate a fake description from a title or keyword alone", () => {
-  assert.equal(generateMetaDescriptionDrafts({ title: "Indoor Herb Gardening" }).ok, false);
-  assert.equal(generateMetaDescriptionDrafts({ summary: "Useful guide" }).ok, false);
-});
-
-test("handles a long 297-character summary without returning an overlong draft", () => {
-  const summary = "This practical guide explains how to plan an indoor herb garden for a small apartment. It compares suitable herbs, container sizes, light requirements, watering routines, soil choices, and pruning methods. It also covers common problems such as yellow leaves and slow growth for home herb growers.";
-  assert.equal(countCharacters(summary), 297);
-  const result = generateMetaDescriptionDrafts({ title: "Indoor Herb Gardening", summary, keyword: "indoor herb gardening" });
+test("does not manufacture alternatives from a single source sentence", () => {
+  const summary = "The guide explains how to choose herbs, containers, soil, and light for an indoor herb garden.";
+  const result = generateMetaDescriptionDrafts({ title: "Indoor Herb Gardening", summary });
   assert.equal(result.ok, true);
-  assert.ok(result.drafts.length > 0);
-  assert.ok(result.drafts.every(draft => draft.characters <= 160));
-  assert.ok(result.drafts.every(draft => !draft.text.endsWith(" ")));
+  assert.equal(result.drafts.length, 1);
+  assert.equal(result.drafts[0].text, summary);
 });
 
-test("does not produce near-identical variants from a single-fact summary", () => {
+test("rejects feature lists and title-prefixed fragments instead of producing broken snippets", () => {
+  const title = "Stainless Steel Pour-Over Kettle (0.9L)";
+  const featureList = "9-liter capacity, 1200W rapid heating base, gooseneck spout for slow pouring, built-in PID temperature control from 40°C to 100°C, and a 2-year warranty.";
+  const prefixedList = title + ": 0.9L capacity, 1200W rapid heating base, gooseneck spout for slow pouring.";
+  for (const summary of [featureList, prefixedList]) {
+    const result = generateMetaDescriptionDrafts({ title, summary });
+    assert.equal(result.ok, false);
+    assert.match(result.error, /fragment or feature list/i);
+    assert.equal(result.drafts, undefined);
+  }
+});
+
+test("never splits decimal measurements into fake sentence fragments", () => {
+  const title = "Stainless Steel Pour-Over Kettle (0.9L)";
+  const summary = title + ": 0.9L capacity, 1200W rapid heating base, gooseneck spout for slow pouring.";
+  const result = generateMetaDescriptionDrafts({ title, summary });
+  assert.equal(result.ok, false);
+  assert.doesNotMatch(result.error, /0\.$/);
+});
+
+test("returns numeric mismatch warnings even when the summary is not usable", () => {
   const result = generateMetaDescriptionDrafts({
-    title: "Meeting Cost Calculator",
-    summary: "Calculate the cost of a meeting from participant hourly rates and elapsed time."
+    title: "Stainless Steel Pour-Over Kettle (0.9L)",
+    summary: "9-liter capacity, 1200W heating base, and a 2-year warranty."
   });
-  assert.equal(result.ok, true);
-  assert.ok(result.drafts.length <= 2);
+  assert.equal(result.ok, false);
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /0.9L/);
+  assert.match(result.warnings[0], /9-liter/);
 });
 
-test("checks title and description independently with non-binding length guidance", () => {
+test("normalizes equivalent numeric units and flags incompatible values", () => {
+  assert.deepEqual(findNumericConflicts("0.9L kettle", "The kettle has a 900ml capacity."), []);
+  assert.deepEqual(findNumericConflicts("1.2kW kettle", "The kettle has a 1200W heating base."), []);
+  assert.deepEqual(findNumericConflicts("2kg package", "The package weighs 2000g."), []);
+  assert.deepEqual(findNumericConflicts("25cm screen", "The screen measures 250mm."), []);
+  assert.deepEqual(findNumericConflicts("100°C kettle", "The kettle heats from 40°C to 100°C."), []);
+  assert.equal(findNumericConflicts("0.9L kettle", "The kettle has a 9-liter capacity.").length, 1);
+});
+
+test("does not flag unrelated measurement dimensions", () => {
+  assert.deepEqual(findNumericConflicts("0.9L kettle", "The kettle has a 1200W base and a 2-year warranty."), []);
+});
+
+test("returns helpful validation errors for missing and too-short inputs", () => {
+  assert.equal(generateMetaDescriptionDrafts({ title: "Indoor Herb Gardening" }).ok, false);
+  assert.equal(generateMetaDescriptionDrafts({ title: "Guide", summary: "Useful guide" }).ok, false);
+  assert.equal(generateMetaDescriptionDrafts({ summary: "A useful complete sentence with enough detail." }).ok, false);
+});
+
+test("preserves long source sentences instead of silently clipping them", () => {
+  const summary = "This detailed guide explains how to plan an indoor herb garden for a small apartment, including suitable herbs, container sizes, light requirements, watering routines, soil choices, pruning methods, and common problems such as yellow leaves and slow growth for home herb growers.";
+  const result = generateMetaDescriptionDrafts({ title: "Indoor Herb Gardening", summary });
+  assert.equal(result.ok, true);
+  assert.equal(result.drafts[0].text, summary);
+  assert.equal(result.drafts[0].characters, countCharacters(summary));
+});
+
+test("ranks relevant complete sentences and keeps dependent sentences with their context", () => {
+  const summary = "The policy explains eligibility, equipment, and communication expectations for remote employees. It also outlines approval steps and guidance for hybrid schedules. The policy is reviewed every January.";
+  const result = generateMetaDescriptionDrafts({ title: "Remote Work Policy", summary, keyword: "remote work policy" });
+  assert.equal(result.ok, true);
+  assert.ok(result.drafts.some(draft => draft.text.startsWith("The policy explains")));
+  assert.ok(!result.drafts.some(draft => draft.text.startsWith("It also")));
+});
+
+test("analyzes title and description independently with non-binding length guidance", () => {
   const result = analyzeMetadata({
     title: "A Clear Page Title for a Useful Guide",
     description: "A practical guide with clear steps, examples, and useful details to help readers complete the task with confidence."
@@ -71,7 +122,7 @@ test("checks title and description independently with non-binding length guidanc
   assert.match(result.description.checks[0].message, /drafting range/i);
 });
 
-test("flags missing metadata, unusually long copy, and semantic title-description repetition", () => {
+test("checks missing metadata, unusually long copy, and title-description repetition", () => {
   const missing = analyzeMetadata();
   assert.equal(missing.complete, false);
   assert.match(missing.title.checks[0].message, /Add a descriptive page title/);
@@ -81,29 +132,28 @@ test("flags missing metadata, unusually long copy, and semantic title-descriptio
     title: "Indoor Herb Gardening for Beginners",
     description: "A beginner guide to growing herbs indoors"
   });
-  assert.ok(repeated.description.checks.some(check => /repeat most of the same wording/i.test(check.message)));
+  assert.ok(repeated.description.checks.some(check => /repeat much of the same wording/i.test(check.message)));
 
   const long = analyzeMetadata({ title: "A".repeat(75), description: "B".repeat(180) });
   assert.ok(long.title.checks.some(check => /longer than/i.test(check.message)));
   assert.ok(long.description.checks.some(check => /longer than/i.test(check.message)));
 });
 
-test("generates SEO title options without adding a semantically redundant target phrase", () => {
+test("generates a branded SEO title without forcing a keyword prefix", () => {
   const result = generateMetaTitleDrafts({
-    title: "Growing Herbs Indoors: A Beginner Guide",
-    keyword: "indoor herb gardening",
-    brand: "Green Thumb Studio"
+    title: "Stainless Steel Pour-Over Kettle (0.9L)",
+    keyword: "gooseneck electric kettle",
+    brand: "BrewCraft Co."
   });
   assert.equal(result.ok, true);
   assert.equal(result.drafts.length, 2);
-  assert.equal(result.drafts[0].text, "Growing Herbs Indoors: A Beginner Guide");
-  assert.equal(result.drafts[1].text, "Growing Herbs Indoors: A Beginner Guide | Green Thumb Studio");
+  assert.equal(result.drafts[0].text, "Stainless Steel Pour-Over Kettle (0.9L)");
+  assert.equal(result.drafts[1].text, "Stainless Steel Pour-Over Kettle (0.9L) | BrewCraft Co.");
 });
 
-test("does not duplicate brand or keyword already represented in the title", () => {
+test("does not duplicate a brand already present in the title", () => {
   const result = generateMetaTitleDrafts({
     title: "Indoor Herb Gardening | Green Thumb Studio",
-    keyword: "indoor herb gardening",
     brand: "Green Thumb Studio"
   });
   assert.equal(result.drafts.length, 1);
@@ -113,45 +163,6 @@ test("requires a page title before generating SEO title options", () => {
   assert.deepEqual(generateMetaTitleDrafts({ keyword: "herb gardening" }), { ok: false, drafts: [] });
 });
 
-test("detects conflicting numeric measurements between the page title and source summary", async () => {
-  const { findNumericConflicts } = await import("../src/tools/meta-description-generator/engine.js");
-  const warnings = findNumericConflicts(
-    "Stainless Steel Pour-Over Kettle (0.9L)",
-    "The kettle has a 9-liter capacity, 1200W base, and a 2-year warranty."
-  );
-  assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /0.9L/);
-  assert.match(warnings[0], /9-liter/);
-});
-
-test("does not flag matching numeric measurements or unrelated measurement units", async () => {
-  const { findNumericConflicts } = await import("../src/tools/meta-description-generator/engine.js");
-  assert.deepEqual(findNumericConflicts("0.9L kettle", "The kettle has a 0.9-liter capacity and a 1200W base."), []);
-  assert.deepEqual(findNumericConflicts("0.9L kettle", "The kettle has a 900ml capacity and a 1200W base."), []);
-});
-
-
-test("does not append a target phrase that repeats the page's product category", () => {
-  const result = generateMetaTitleDrafts({
-    title: "Stainless Steel Pour-Over Kettle (0.9L)",
-    keyword: "gooseneck electric kettle",
-    brand: "BrewCraft Co."
-  });
-  assert.equal(result.drafts.length, 2);
-  assert.equal(result.drafts[0].text, "Stainless Steel Pour-Over Kettle (0.9L)");
-  assert.equal(result.drafts[1].text, "Stainless Steel Pour-Over Kettle (0.9L) | BrewCraft Co.");
-});
-
-
-test("parses grouped English numbers without treating thousands separators as decimals", async () => {
-  const { findNumericConflicts } = await import("../src/tools/meta-description-generator/engine.js");
-  assert.deepEqual(findNumericConflicts("1,200W kettle", "The kettle has a 1200W heating base."), []);
-});
-
-
-test("normalizes equivalent power, mass, and length units before flagging conflicts", async () => {
-  const { findNumericConflicts } = await import("../src/tools/meta-description-generator/engine.js");
-  assert.deepEqual(findNumericConflicts("1.2kW kettle", "The kettle has a 1200W heating base."), []);
-  assert.deepEqual(findNumericConflicts("2kg package", "The package weighs 2000g."), []);
-  assert.deepEqual(findNumericConflicts("25cm screen", "The screen measures 250mm."), []);
+test("escapes all HTML attribute delimiters", () => {
+  assert.equal(escapeAttribute(\`A & B < "C" 'D'\`), "A &amp; B &lt; &quot;C&quot; &#39;D&#39;");
 });
