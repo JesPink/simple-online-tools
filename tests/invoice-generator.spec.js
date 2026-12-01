@@ -91,6 +91,7 @@ test.describe('Invoice Generator end-to-end', () => {
     await openInvoice(page);
     await page.locator('#document-type').selectOption('estimate');
     await page.locator('#invoice-template').selectOption('minimal');
+    await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('ESTIMATE');
     const estimateGeometry = await page.evaluate(() => {
       const title = document.querySelector('#invoice-preview .invoice-title').getBoundingClientRect();
       const number = document.querySelector('#invoice-preview .invoice-number').getBoundingClientRect();
