@@ -29,12 +29,12 @@ export function render() {
                 <div class="form-group">
                   <label for="content-summary">What is actually on this page?</label>
                   <textarea id="content-summary" rows="4" maxlength="1200" placeholder="Summarize the page's main information, product, service, or task..." aria-describedby="content-summary-help"></textarea>
-                  <small id="content-summary-help" class="form-help">Include concrete details a visitor will find. Avoid claims that the page does not support.</small>
+                  <small id="content-summary-help" class="form-help">Write one or more complete sentences about what visitors will find. Include specific facts, but do not paste a comma-separated feature list. Drafts preserve your source wording and are never cut off.</small>
                 </div>
                 <div class="form-group">
                   <label for="target-keyword">Target search phrase <span class="optional-label">(optional)</span></label>
                   <input type="text" id="target-keyword" maxlength="120" placeholder="e.g. indoor herb gardening" />
-                  <small class="form-help">Add it only when it naturally describes the page.</small>
+                  <small class="form-help">Used to prioritize relevant sentences. It is never forced into the description.</small>
                 </div>
                 <div class="form-group">
                   <label for="brand-name">Website or brand name <span class="optional-label">(optional)</span></label>
@@ -42,7 +42,7 @@ export function render() {
                   <small class="form-help">Used only to suggest a branded SEO title option.</small>
                 </div>
                  <div class="form-actions">
-                  <button class="btn btn-primary" id="generate-btn" type="button">Generate description drafts</button>
+                  <button class="btn btn-primary" id="generate-btn" type="button">Create source-based drafts</button>
                   <button class="btn btn-secondary" id="clear-btn" type="button">Clear generator</button>
                 </div>
               </div>
@@ -127,14 +127,14 @@ export function render() {
 
         <section class="seo-content">
           <h2>Free Meta Description Generator and SEO Meta Description Checker</h2>
-          <p>Use this free meta description generator to create page-specific search snippet drafts from a title and a summary of the content. Generate SEO title tag options using the page title, an optional target phrase, and an optional brand name; then create alternative meta descriptions, compare character counts, and preview both together on desktop or mobile. Switch to the meta description checker to review existing metadata before publishing.</p>
+          <p>Use this free meta description generator to create source-based search snippet drafts from a page title and a natural-language summary. It selects complete sentences, ranks them by relevance to the page title and optional search phrase, and combines adjacent sentences only when the result remains readable. It does not invent claims, insert keywords, or truncate sentences. Add an optional brand name for a branded SEO title option, compare source-based drafts, edit the selected description, and preview both together on desktop or mobile.</p>
           <p>The checker covers common meta description length checks, meta title checks, missing fields, and title-description duplication. You can also paste HTML source to extract the title tag and meta description locally. It does not fetch a website URL, connect to Google Search Console, or report rankings.</p>
 
           <h2>How to Use the Meta Description Maker</h2>
           <ol>
-            <li><strong>Describe the page:</strong> Enter its title and summarize the actual information, product, or task visitors will find.</li>
+            <li><strong>Describe the page:</strong> Enter its title and write one or more complete sentences about the actual information, product, service, or task visitors will find. Avoid fragments and feature-only lists.</li>
             <li><strong>Add a target phrase if useful:</strong> Use a phrase that accurately reflects the page instead of forcing extra keywords into the copy.</li>
-            <li><strong>Compare the suggestions:</strong> Review up to three fact-led drafts selected from different details in your summary. Fewer may appear when the source does not support distinct alternatives.</li>
+            <li><strong>Compare the drafts:</strong> Review up to three options built from complete source sentences. Fewer appear when the summary does not support distinct alternatives; the tool never cuts a sentence to manufacture another option.</li>
             <li><strong>Review the result:</strong> Edit unsupported details, check the character count, and copy the description or HTML tag.</li>
             <li><strong>Check existing metadata:</strong> Open the checker to review a title tag and meta description, or paste HTML source to extract them.</li>
           </ol>
@@ -153,11 +153,11 @@ export function render() {
           </ul>
 
           <h2>How This Meta Description Tool Works</h2>
-          <p>Draft suggestions are created locally by selecting, prioritizing, and shortening factual details from the summary you provide. This is not an AI writer: it does not research the page, infer missing facts, validate claims, estimate click-through rates, or predict rankings. It may return fewer than three suggestions when the source does not contain enough distinct information. Review and edit every draft before publishing. The checker evaluates the title and description text you provide. HTML extraction uses the browser's local HTML parser. No page URL is fetched, and the text you enter is not sent to an external writing service.</p>
+          <p>Drafts are created locally from complete sentences in the summary you provide. The generator ranks sentences using page-title and optional search-phrase relevance, then offers distinct source-based combinations. It does not paraphrase, infer missing facts, add claims, or cut sentences to fit a character target. It may return one draft or ask for a clearer summary when the input is a fragment or feature list. This is an extractive drafting workflow, not an AI copywriter or a factual verification service. Review every claim against the page. The checker evaluates the title and description text you provide. HTML extraction uses the browser's local HTML parser. No page URL is fetched, and the text you enter is not sent to an external writing service.</p>
 
           <h2>Frequently Asked Questions</h2>
           <h3>Is this an AI meta description generator?</h3>
-          <p>No. It creates local, fact-led suggestions by selecting and shortening details from your supplied page summary. It does not use an AI model, research the page, or verify factual claims.</p>
+          <p>No. It creates source-based drafts from complete sentences in your summary. It does not use an AI model, invent wording, research the page, or verify factual claims.</p>
           <h3>Can I check a meta description and title together?</h3>
           <p>Yes. Open the checker, paste the page title and meta description, and review their character counts and editorial checks side by side.</p>
           <h3>Can it check a website meta description from a URL?</h3>
@@ -310,7 +310,7 @@ export async function init() {
     card.className = "variant-option";
     const label = document.createElement("div");
     label.className = "variant-label";
-    label.textContent = index === 0 ? "Suggested starting draft" : "Alternative " + index;
+    label.textContent = index === 0 ? "Source-based draft 1" : "Source-based alternative " + (index + 1);
     const text = document.createElement("p");
     text.className = index === 0 ? "meta-text" : "variant-text";
     text.textContent = draft.text;
@@ -461,10 +461,28 @@ export async function init() {
       selectedDescription = "";
       descriptionEditor.value = "";
       descriptionEditor.disabled = true;
-      generatedWarnings = [];
+      generatedWarnings = result.warnings || [];
       draftNote = "";
       renderTitleDrafts();
-      metaPreview.textContent = result.error;
+      metaPreview.replaceChildren();
+      const error = document.createElement("p");
+      error.className = "preview-placeholder";
+      error.textContent = result.error;
+      metaPreview.append(error);
+      if (generatedWarnings.length) {
+        const warning = document.createElement("div");
+        warning.className = "meta-fact-warning";
+        warning.setAttribute("role", "alert");
+        generatedWarnings.forEach(message => {
+          const item = document.createElement("p");
+          item.textContent = message;
+          warning.append(item);
+        });
+        const action = document.createElement("p");
+        action.textContent = "Resolve the mismatch in the page title or summary, then generate again. Copying stays disabled until the source is consistent.";
+        warning.append(action);
+        metaPreview.append(warning);
+      }
       setLengthFeedback("");
       copyBtn.disabled = true;
       copyTagsBtn.disabled = true;
