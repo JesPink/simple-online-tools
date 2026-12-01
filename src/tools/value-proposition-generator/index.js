@@ -178,6 +178,14 @@ export function render() {
           </ul>
           <p>These are hypothetical examples, not customer results. A stronger USP-style statement may name a real difference from an alternative, but only include that comparison when you have evidence that customers notice and value it. The generator cannot identify competitors or verify a unique selling point for you.</p>
 
+          <h2>Homepage Value Proposition: Headline and Subheadline</h2>
+          <p>A homepage hero usually needs two parts: a short headline that states the most important customer outcome, and a subheadline that explains who the product helps, what problem it addresses, and how it works. Choose <strong>Homepage headline + subheadline</strong> to draft both together. For example, a scheduling service might lead with “Reduce appointment back-and-forth” and follow with “ClearSlot helps independent consultants coordinate bookings with a shared page and live availability.” This is a hypothetical example, not a measured result.</p>
+          <p>Keep the headline focused on one benefit. Use the subheadline to add the product mechanism and audience. Avoid generic claims such as “the best solution” unless you can prove them.</p>
+
+          <h2>Value Proposition Builder: From Customer Job to Clear Message</h2>
+          <p>For a more useful value proposition, describe what the customer is trying to accomplish, what makes that difficult, and what changes when they use your offer. A feature is what the product does; a benefit is why that feature matters to the customer. The generator keeps those ideas separate so it does not automatically turn a feature into an unsupported outcome.</p>
+          <p>Use the worked examples as starting points, not as market research. Replace their audience, problem, and benefit with language taken from customer interviews, support conversations, reviews, or sales calls.</p>
+
           <h2>What Makes a Strong Value Proposition?</h2>
           <ul>
             <li><strong>Specific audience:</strong> identify the people the offer is designed to help.</li>
