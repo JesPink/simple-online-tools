@@ -979,7 +979,7 @@ test.describe('PDF Metadata Editor end-to-end', () => {
   }
 
   async function uploadPdf(page, name, buffer) {
-    await page.locator('#pdf-file-input').setInputFiles({
+    await page.locator('#file-input').setInputFiles({
       name, mimeType: 'application/pdf', buffer
     });
   }
@@ -1002,14 +1002,14 @@ test.describe('PDF Metadata Editor end-to-end', () => {
     await expect(metadata).toContainText('Creation date');
 
     await page.locator('#pdf-edit-toggle').click();
-    await page.locator('[name="title"]').fill('Updated title');
-    await page.locator('[name="author"]').fill('Updated author');
-    await page.locator('[name="subject"]').fill('Updated subject');
-    await page.locator('[name="keywords"]').fill('one, two; three');
-    await page.locator('[name="creator"]').fill('Updated creator');
-    await page.locator('[name="producer"]').fill('Updated producer');
-    await page.locator('[name="creationDate"]').fill('2025-03-04T05:06');
-    await page.locator('[name="modificationDate"]').fill('2025-04-05T06:07');
+    await page.locator('#pdf-edit-form [name="title"]').fill('Updated title');
+    await page.locator('#pdf-edit-form [name="author"]').fill('Updated author');
+    await page.locator('#pdf-edit-form [name="subject"]').fill('Updated subject');
+    await page.locator('#pdf-edit-form [name="keywords"]').fill('one, two; three');
+    await page.locator('#pdf-edit-form [name="creator"]').fill('Updated creator');
+    await page.locator('#pdf-edit-form [name="producer"]').fill('Updated producer');
+    await page.locator('#pdf-edit-form [name="creationDate"]').fill('2025-03-04T05:06');
+    await page.locator('#pdf-edit-form [name="modificationDate"]').fill('2025-04-05T06:07');
     await page.locator('#pdf-save-one').click();
     await expect(page.locator('#pdf-status')).toContainText('Properties updated');
     await expect(page.locator('#pdf-download-one')).toBeEnabled();
@@ -1061,16 +1061,17 @@ test.describe('PDF Metadata Editor end-to-end', () => {
     const second = await createPdf({ title: 'Second original' });
     await page.goto('/tools/pdf-metadata-editor/');
     await page.waitForLoadState('networkidle');
-    await page.locator('#pdf-file-input').setInputFiles([
+    await page.locator('#file-input').setInputFiles([
       { name: 'first.pdf', mimeType: 'application/pdf', buffer: first },
       { name: 'second.pdf', mimeType: 'application/pdf', buffer: second }
     ]);
     await expect(page.locator('.pdf-file-row')).toHaveCount(2);
     await page.locator('#pdf-edit-toggle').click();
-    await page.locator('[name="title"]').fill('Shared batch title');
+    await page.locator('#pdf-edit-form [name="title"]').fill('Shared batch title');
     await page.locator('#pdf-apply-all').click();
     await expect(page.locator('#pdf-status')).toContainText('all 2 PDFs');
-    await expect(page.locator('.pdf-file-row')).toContainText('Edited');
+    await expect(page.locator('.pdf-file-row').nth(0)).toContainText('Edited');
+    await expect(page.locator('.pdf-file-row').nth(1)).toContainText('Edited');
 
     const downloadPromise = page.waitForEvent('download');
     await page.locator('[data-download-file="1"]').click();
@@ -1110,6 +1111,6 @@ test.describe('PDF Metadata Editor end-to-end', () => {
       document: document.documentElement.scrollWidth
     }));
     expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
-    await expect(page.locator('#pdf-upload-area')).toBeVisible();
+    await expect(page.locator('#upload-area')).toBeVisible();
   });
 });
