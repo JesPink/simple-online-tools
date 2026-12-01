@@ -566,6 +566,7 @@ export async function init() {
       toCompany: toCompany.value, toAddress: toAddress.value, toEmail: toEmail.value, toPhone: toPhone.value,
       invoiceNumber: invoiceNumber.value, invoiceDate: invoiceDate.value, dueDate: dueDate.value,
       taxRate: taxRate.value, discountRate: discountRate.value, amountPaid: amountPaid.value,
+      currency: currency.value,
       items: items.map(item => ({ description: item.description, quantity: item.quantity, rate: item.rate }))
     };
   }
