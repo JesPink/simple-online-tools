@@ -681,6 +681,38 @@ test.describe('Value Proposition Generator Functionality', () => {
     expect(drafts.join(' ')).not.toMatch(/to work on Losing|help manage Losing|feature gives/i);
   });
 
+  test('should provide a separate homepage headline and subheadline format', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#target-audience').fill('independent consultants');
+    await page.locator('#main-problem').fill('coordinating appointments by email');
+    await page.locator('#product-name').fill('ClearSlot');
+    await page.locator('#key-feature').fill('a shared booking page');
+    await page.locator('#key-benefit').fill('reduce appointment back-and-forth');
+    await page.locator('#output-format').selectOption('hero');
+    await page.locator('#generate-btn').click();
+
+    await expect(page.locator('.hero-preview')).toBeVisible();
+    await expect(page.locator('.hero-preview h3')).toHaveText('Reduce appointment back-and-forth');
+    await expect(page.locator('.hero-subheadline')).toContainText('ClearSlot helps independent consultants');
+    await expect(page.locator('.copy-btn')).toBeVisible();
+  });
+
+  test('should load editable worked examples for common business types', async ({ page }) => {
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#starter-example-select').selectOption('creative');
+    await page.locator('#load-example-btn').click();
+
+    await expect(page.locator('#target-audience')).toHaveValue('Remote creative agencies and freelance designers');
+    await expect(page.locator('#product-name')).toHaveValue('ProofFlow');
+    await expect(page.locator('#differentiator-input')).toHaveValue('comments and approvals tied to the exact creative asset');
+    await expect(page.locator('#generate-btn')).toBeEnabled();
+    await expect(page.locator('#generation-notes')).toContainText('Worked example loaded');
+  });
+
   test('should handle unknown output options without throwing', async ({ page }) => {
     await page.goto('/tools/value-proposition-generator/');
     await page.waitForLoadState('networkidle');
