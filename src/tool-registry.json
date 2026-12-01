@@ -147,8 +147,8 @@
   {
     "slug": "value-proposition-generator",
     "title": "Value Proposition Generator | Free USP Statement Maker",
-    "description": "Generate value propositions, USP statements, headlines, elevator pitches, a six-block Value Proposition Canvas, and evidence-led drafts.",
-    "keywords": "value proposition generator, value proposition maker, value proposition statement, value proposition canvas generator, customer jobs pains gains, pain reliever, gain creator, unique selling proposition generator, USP statement maker, value statement generator, competitor comparison",
+    "description": "Create value propositions, USP statements, homepage headlines and pitches. Build a Value Proposition Canvas, compare alternatives, and check claims before publishing.",
+    "keywords": "value proposition generator, value proposition maker, value proposition builder, value proposition statement, value proposition examples, value proposition canvas generator, customer jobs pains gains, unique selling proposition generator, USP statement maker, USP examples, value statement generator, homepage headline",
     "category": "productivity-tools",
     "primaryCategory": "productivity-and-business",
     "tags": [
@@ -164,17 +164,17 @@
     "jsPath": "/tools/value-proposition-generator/index.js",
     "author": "Simple Online Tools",
     "datePublished": "2025-09-21",
-    "dateModified": "2025-09-21",
+    "dateModified": "2026-12-01",
     "relatedTools": [
       "meta-description-generator",
       "word-counter"
     ],
     "seo": {
       "focusKeyword": "value proposition generator",
-      "metaTitle": "Value Proposition Generator & USP Maker | Free",
-      "metaDescription": "Create value propositions, USP statements, headlines, pitches, and a six-block Value Proposition Canvas. Compare alternatives and draft evidence-led messages.",
+      "metaTitle": "Free Value Proposition Generator & USP Statement Maker",
+      "metaDescription": "Create value propositions, USP statements, homepage headlines and pitches. Build a Value Proposition Canvas, compare alternatives, and check claims before publishing.",
       "canonicalUrl": "/tools/value-proposition-generator/",
-      "lastModified": "2026-11-30",
+      "lastModified": "2026-12-01",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     },
