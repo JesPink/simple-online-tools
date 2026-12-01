@@ -219,7 +219,7 @@ export function render() {
           Security and privacy are paramount in our <strong>online invoice generator</strong>. All processing happens locally in your browser, meaning your sensitive business and client information never leaves your device. This approach provides the convenience of online access while maintaining the security of offline processing, giving you the best of both worlds for your invoicing needs.
         </p>
 
-        <h2>Best Free Invoice Generator Features</h2>
+        <h2>Free Invoice Generator Features</h2>
         <p>
           The free invoice generator includes itemized line items, quantity and rate calculations, percentage discounts, tax calculations, amount-paid and balance-due fields, payment terms, three document layouts, and PDF export. It does not send invoices, process payments, or verify tax compliance.
         </p>
@@ -235,19 +235,25 @@ export function render() {
           Choose a classic, modern, or minimal layout for the document preview and PDF. Switch the document type to invoice, estimate, or quote while keeping the same itemized pricing and calculation workflow. These are editable document layouts, not downloadable Word or Google Docs files.
         </p>
         <p>
-          The template system automatically adapts to your content, expanding sections as needed while maintaining proper spacing and alignment. Whether you're billing for a single service or multiple complex line items, the template ensures consistent, professional presentation that reflects well on your business and builds client confidence.
+          The live preview updates as you edit the invoice. Longer line descriptions and notes wrap in the document, and PDF exports add pages when the line-item list exceeds one page. Add your business logo to brand the document before downloading it.
         </p>
         <p>
           Customization options within our <strong>professional invoice</strong> templates include currency selection, tax rate configuration, discount application, and flexible note sections. These features allow you to adapt the invoice format to your specific business needs, industry requirements, and client preferences while maintaining the professional appearance that facilitates prompt payment.
         </p>
+
+        <h2>Freelance and Small Business Invoice Maker</h2>
+        <p>Use the freelance invoice generator for hourly work, fixed-price projects, consulting, design, and other services. Add a client, describe each service, enter quantities and rates, include payment terms, and show any amount already paid. Small businesses can use the same itemized invoice maker for products and service work.</p>
+
+        <h2>Pro Forma Invoice, Estimate, and Quote Generator</h2>
+        <p>Choose an invoice, pro forma invoice, estimate, or quote before exporting. Pro forma invoices and estimates are preliminary documents, not proof of payment or a guarantee of tax or customs compliance. Confirm the required fields and legal treatment for your jurisdiction before issuing one.</p>
 
         <h2>Frequently Asked Questions</h2>
         
         <h3>Is this invoice generator completely free to use?</h3>
         <p>Yes, our <strong>invoice generator</strong> is completely free with no hidden costs, usage limits, or watermarks. You can create unlimited invoices, download PDFs, and access all features without any payment or subscription requirements.</p>
         
-        <h3>Can I choose an invoice template?</h3>
-        <p>Yes. Choose a classic, modern, or minimal layout and switch between invoice, estimate, and quote documents. Logo upload and saved reusable client profiles are not currently included.</p>
+        <h3>Can I add my business logo and choose a template?</h3>
+        <p>Yes. Upload a PNG or JPG logo up to 500 KB, then choose a classic, modern, or minimal layout. You can switch between invoice, estimate, quote, and pro forma invoice documents. The image is processed locally and saved with the draft when browser storage allows.</p>
         
         <h3>Is my business and client information secure?</h3>
         <p>Absolutely. All invoice generation happens entirely in your browser - no data is sent to our servers. Your business information, client details, and invoice content remain completely private and secure throughout the entire process.</p>
