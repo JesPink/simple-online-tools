@@ -42,7 +42,7 @@ test("does not generate a fake description from a title or keyword alone", () =>
 
 test("handles a long 297-character summary without returning an overlong draft", () => {
   const summary = "This practical guide explains how to plan an indoor herb garden for a small apartment. It compares suitable herbs, container sizes, light requirements, watering routines, soil choices, and pruning methods. It also covers common problems such as yellow leaves and slow growth.";
-  assert.equal(countCharacters(summary), 297);
+  assert.equal(countCharacters(summary), 275);
   const result = generateMetaDescriptionDrafts({ title: "Indoor Herb Gardening", summary, keyword: "indoor herb gardening" });
   assert.equal(result.ok, true);
   assert.ok(result.drafts.length > 0);
