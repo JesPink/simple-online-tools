@@ -55,7 +55,7 @@ test.describe('Invoice Generator end-to-end', () => {
     await fillValidInvoice(page);
     await page.locator('#document-type').selectOption('proforma');
     await page.locator('#invoice-template').selectOption('modern');
-    await page.locator('#invoice-color').selectOption('#0f766e');
+    await page.locator('#invoice-color').selectOption('15,118,110');
     await page.locator('#currency').selectOption('EUR');
     await page.locator('#payment-terms').fill('Due within 14 days');
     await page.locator('#logo-upload').setInputFiles({
@@ -78,7 +78,7 @@ test.describe('Invoice Generator end-to-end', () => {
     await expect(page.locator('#item-rate-0')).toHaveValue('125.25');
     await expect(page.locator('#document-type')).toHaveValue('proforma');
     await expect(page.locator('#invoice-template')).toHaveValue('modern');
-    await expect(page.locator('#invoice-color')).toHaveValue('#0f766e');
+    await expect(page.locator('#invoice-color')).toHaveValue('15,118,110');
     await expect(page.locator('#invoice-preview .invoice-title')).toHaveCSS('color', 'rgb(15, 118, 110)');
     await expect(page.locator('#currency')).toHaveValue('EUR');
     await expect(page.locator('#payment-terms')).toHaveValue('Due within 14 days');
