@@ -130,7 +130,7 @@ test("checks missing metadata, unusually long copy, and title-description repeti
 
   const repeated = analyzeMetadata({
     title: "Indoor Herb Gardening for Beginners",
-    description: "A beginner guide to growing herbs indoors"
+    description: "Indoor herb gardening for beginners with practical examples"
   });
   assert.ok(repeated.description.checks.some(check => /repeat much of the same wording/i.test(check.message)));
 
