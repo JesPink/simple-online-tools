@@ -112,3 +112,20 @@ test("does not duplicate brand or keyword already represented in the title", () 
 test("requires a page title before generating SEO title options", () => {
   assert.deepEqual(generateMetaTitleDrafts({ keyword: "herb gardening" }), { ok: false, drafts: [] });
 });
+\n
+test("detects conflicting numeric measurements between the page title and source summary", async () => {
+  const { findNumericConflicts } = await import("../src/tools/meta-description-generator/engine.js");
+  const warnings = findNumericConflicts(
+    "Stainless Steel Pour-Over Kettle (0.9L)",
+    "The kettle has a 9-liter capacity, 1200W base, and a 2-year warranty."
+  );
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /0.9L/);
+  assert.match(warnings[0], /9-liter/);
+});
+
+test("does not flag matching numeric measurements or unrelated measurement units", async () => {
+  const { findNumericConflicts } = await import("../src/tools/meta-description-generator/engine.js");
+  assert.deepEqual(findNumericConflicts("0.9L kettle", "The kettle has a 0.9-liter capacity and a 1200W base."), []);
+  assert.deepEqual(findNumericConflicts("0.9L kettle", "The kettle has a 900ml capacity and a 1200W base."), []);
+});
