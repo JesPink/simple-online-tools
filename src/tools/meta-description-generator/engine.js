@@ -80,6 +80,10 @@ function buildCandidate(sentences, title, keyword, excluded = []) {
       break;
     }
   }
+  if (title && overlapRatio(title, result) < 0.55) {
+    const contextual = tidyText(title) + ": " + result;
+    if (countCharacters(contextual) <= MAX_DESCRIPTION_LENGTH) result = contextual;
+  }
   return trimAtWord(result);
 }
 
