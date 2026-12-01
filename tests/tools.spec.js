@@ -1080,6 +1080,26 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await expect(page.locator('#check-description')).toHaveValue('');
   });
 
+
+
+  test('switches desktop and mobile SERP previews and marks estimated truncation', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#checker-tab').click();
+    await page.locator('#check-title').fill('An Extremely Detailed and Intentionally Long Page Title That Should Be Cut Off in a Search Result Preview');
+    await page.locator('#check-description').fill('This is a deliberately long meta description with enough words and details to exceed the estimated display width of a typical search snippet and demonstrate the preview truncation behavior on different devices.');
+    await expect(page.locator('#serp-title')).toContainText('…');
+    await expect(page.locator('#preview-title-width')).toContainText('600 px');
+    await expect(page.locator('#preview-description-width')).toContainText('920 px');
+    await page.locator('#preview-device-mobile').click();
+    await expect(page.locator('#serp-preview')).toHaveAttribute('data-device', 'mobile');
+    await expect(page.locator('#preview-device-mobile')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#preview-title-width')).toContainText('360 px');
+    await expect(page.locator('#preview-description-width')).toContainText('340 px');
+    await page.locator('#preview-device-desktop').click();
+    await expect(page.locator('#serp-preview')).toHaveAttribute('data-device', 'desktop');
+  });
+
   test('keeps preview output safe when user text contains HTML', async ({ page }) => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
