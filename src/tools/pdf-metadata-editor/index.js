@@ -96,7 +96,7 @@ export function render() {
         <h2>Remove or Clear PDF Metadata</h2>
         <p>The clear action removes the standard document-information entries supported by this tool and removes the PDF catalog's XMP metadata reference when one is present. It is intended for routine metadata cleanup, not as a certified or forensic sanitization process.</p>
         <h2>What This PDF Metadata Tool Does Not Remove</h2>
-        <p>PDFs can contain information outside the standard document properties, including annotations, comments, attachments, embedded files, hidden text, layers, form data, digital signatures, revision history, and other objects. This is not a complete sanitization tool and does not guarantee removal of every kind of identifying information. It removes the supported standard document-information fields and the catalog-linked XMP metadata packet; creation and modification dates are included among the editable and removable fields. Digital signatures may be invalidated by editing. Do not rely on this tool alone to sanitize confidential, legal, medical, or otherwise sensitive documents.</p>
+        <p>PDFs can contain information outside the standard document properties, including annotations, comments, attachments, embedded files, hidden text, layers, form data, digital signatures, revision history, and other objects. This is not a complete sanitization tool and does not guarantee removal of every kind of identifying information. It removes the supported standard document-information fields and the catalog-linked XMP metadata packet; creation or modification dates are included among the editable and removable fields. Digital signatures may be invalidated by editing. Do not rely on this tool alone to sanitize confidential, legal, medical, or otherwise sensitive documents.</p>
         <h2>Privacy and Browser Processing</h2>
         <p>PDF parsing and editing use the PDF library bundled with this website and run locally in your browser. Your selected PDF content is not sent to our PDF-processing API. Normal website analytics and infrastructure logs are covered by the Privacy Policy.</p>
         <h2>Frequently Asked Questions</h2>
@@ -219,10 +219,12 @@ export async function init() {
       return;
     }
     const request = ++loadSequence;
+    let loadedCount = 0;
+    const errors = [];
     for (const file of selected) {
       const validationError = validatePdfFile(file);
       if (validationError) {
-        setStatus(`${file.name}: ${validationError}`, 'error');
+        errors.push(`${file.name}: ${validationError}`);
         continue;
       }
       try {
@@ -242,16 +244,19 @@ export async function init() {
         };
         records.push(record);
         activeId = record.id;
+        loadedCount++;
       } catch (error) {
-        setStatus(`${file.name}: ${friendlyPdfError(error)}`, 'error');
+        errors.push(`${file.name}: ${friendlyPdfError(error)}`);
       }
     }
     fileInput.value = '';
     renderDetails();
-    if (records.length) {
-      setStatus(`Loaded ${selected.length} selected file(s). Choose a PDF to inspect or edit its properties.`, 'success');
-      window.simpleOnlineToolAnalytics?.trackComplete('inspect_metadata');
+    if (errors.length) {
+      setStatus(`${loadedCount} of ${selected.length} PDF(s) loaded. ${errors.join(' · ')}`, 'error');
+    } else if (loadedCount) {
+      setStatus(`Loaded ${loadedCount} PDF(s). Choose a PDF to inspect or edit its properties.`, 'success');
     }
+    if (loadedCount) window.simpleOnlineToolAnalytics?.trackComplete('inspect_metadata');
   }
 
   async function updateRecord(record, values) {
