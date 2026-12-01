@@ -416,14 +416,27 @@ async function buildSite() {
           }
           
           // Extract tool hash information
-          Object.entries(toolResult.metafile.outputs).forEach(([path, info]) => {
-            const normalizedPath = normalizePath(path);
-            if (info.entryPoint && normalizePath(info.entryPoint) === normalizePath(toolJsPath)) {
+          Object.entries(toolResult.metafile.outputs).forEach(([outputPath, info]) => {
+            const normalizedPath = normalizePath(outputPath);
+            // esbuild may report entryPoint paths with a different relative/absolute
+            // representation. Resolve both paths before matching the actual entry.
+            if (info.entryPoint && path.resolve(info.entryPoint) === path.resolve(toolJsPath)) {
               toolHashes.set(tool.slug, normalizedPath);
             }
           });
-          
-          console.log(`✅ Bundled tool: ${tool.slug} (with content hashing)`);
+
+          if (!toolHashes.has(tool.slug)) {
+            const reportedEntries = Object.values(toolResult.metafile.outputs)
+              .map(info => info.entryPoint)
+              .filter(Boolean);
+            throw new Error(`Could not identify bundled entry point for ${tool.slug}. esbuild reported: ${reportedEntries.join(', ')}`);
+          }
+          const bundledEntry = toolHashes.get(tool.slug);
+          if (!fs.existsSync(bundledEntry)) {
+            throw new Error(`Bundled entry point for ${tool.slug} is missing: ${bundledEntry}`);
+          }
+
+          console.log(`✅ Bundled tool: ${tool.slug} -> ${bundledEntry}`);
         }
       }
     }
