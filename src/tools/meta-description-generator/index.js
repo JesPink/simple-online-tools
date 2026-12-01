@@ -404,6 +404,10 @@ export async function init() {
       keyword: keyword.value,
      });
     if (!result.ok) {
+      generatedDrafts = [];
+      selectedDescription = "";
+      draftNote = "";
+      renderTitleDrafts();
       metaPreview.textContent = result.error;
       setLengthFeedback("");
       copyBtn.disabled = true;
@@ -461,6 +465,7 @@ export async function init() {
     keyword.value = "";
     brand.value = "";
      generatedDrafts = [];
+    draftNote = "";
     generatedTitleDrafts = [];
     selectedMetaTitle = "";
     titleDraftContainer.textContent = "Enter a page title to see SEO title options.";
