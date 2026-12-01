@@ -796,6 +796,7 @@ export async function init() {
     logoPreview.hidden = true;
     items = [];
     itemsContainer.innerHTML = '';
+    nextItemId = 0;
     addItem();
     try {
       localStorage.removeItem('invoiceGeneratorData');
