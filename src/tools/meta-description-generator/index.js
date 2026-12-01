@@ -358,6 +358,11 @@ export async function init() {
   }
 
   function clearGenerator() {
+    if (debounceTimer) {
+      clearTimeout(debounceTimer);
+      activeTimers.delete(debounceTimer);
+      debounceTimer = null;
+    }
     pageTitle.value = "";
     summary.value = "";
     keyword.value = "";
