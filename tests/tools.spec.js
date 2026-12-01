@@ -1176,8 +1176,14 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await editor.fill('Verified 0.9L pour-over kettle with 1200W heating and PID temperature control from 40°C to 100°C.');
     await expect(page.locator('#serp-description')).toContainText('Verified 0.9L pour-over kettle');
     await expect(page.locator('#char-count')).toHaveText(String((await editor.inputValue()).length));
+    await expect(page.locator('#copy-btn')).toBeDisabled();
+    await expect(page.locator('#copy-tags-btn')).toBeDisabled();
+    await expect(page.locator('.variant-option.is-selected')).toContainText('Verified 0.9L pour-over kettle');
+
+    await page.locator('#content-summary').fill('The kettle has a 0.9-liter capacity, 1200W heating base, and PID temperature control from 40°C to 100°C.');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('.meta-fact-warning')).toHaveCount(0);
     await expect(page.locator('#copy-btn')).toBeEnabled();
     await expect(page.locator('#copy-tags-btn')).toBeEnabled();
-    await expect(page.locator('.variant-option.is-selected')).toContainText('Verified 0.9L pour-over kettle');
   });
 
