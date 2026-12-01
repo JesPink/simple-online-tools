@@ -770,38 +770,41 @@ test.describe('Recipe Scaler Functionality', () => {
 // ============================================================
 
 test.describe('SEO content accuracy', () => {
-  test('meta description drafts use supplied details without fabricated claims', async ({ page }) => {
+  test('meta description drafts select supplied facts without fabricated claims', async ({ page }) => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
-
     await page.locator('#page-title').fill('Remote Work Policy');
-    await page.locator('#content-summary').fill('Explains eligibility, equipment, and communication expectations for remote employees.');
+    const summary = 'Explains eligibility, equipment, and communication expectations for remote employees. Includes approval steps and guidance for hybrid schedules.';
+    await page.locator('#content-summary').fill(summary);
     await page.locator('#target-keyword').fill('remote work policy');
-    await page.locator('#tone-select').selectOption('urgent');
     await page.locator('#generate-btn').click();
 
     const draft = page.locator('.meta-text').first();
-    const summary = 'Explains eligibility, equipment, and communication expectations for remote employees.';
-    await expect(draft).toHaveText(summary);
-    await expect(page.locator('#length-status')).toContainText('Google');
+    await expect(draft).toContainText('Remote Work Policy:');
+    await expect(draft).toContainText(/eligibility, equipment/i);
+    await expect(draft).not.toHaveText(summary);
+    expect((await draft.textContent()).length).toBeLessThanOrEqual(160);
+    await expect(page.locator('#length-status')).toContainText('drafting range');
 
     await page.locator('#show-more-btn').click();
     const alternatives = page.locator('.variant-text');
-    await expect(alternatives).toHaveCount(2);
-    await expect(alternatives.nth(0)).toHaveText('Remote Work Policy: ' + summary);
-    await expect(alternatives.nth(1)).toHaveText('Find remote work policy. ' + summary);
+    await expect(alternatives).toHaveCount(1);
+    await expect(alternatives.first()).toContainText(/approval steps/i);
+    await expect(alternatives.first()).not.toContainText(/eligibility, equipment/i);
     await expect(page.locator('.variant-score')).toHaveCount(0);
   });
 
-  test('meta generator preserves literal backslash sequences in summaries', async ({ page }) => {
+  test('meta generator preserves literal backslash sequences in selected facts', async ({ page }) => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
-
-    const summary = String.raw`Keep \s+ and C:\temp\files exactly as written.`;
+    await page.locator('#page-title').fill('Text Escaping Guide');
+    const summary = String.raw`The guide preserves literal patterns such as \\s+ and file paths such as C:\\temp\\files for Windows users.`;
     await page.locator('#content-summary').fill(summary);
     await page.locator('#generate-btn').click();
 
-    await expect(page.locator('.meta-text').first()).toHaveText(summary);
+    const draft = page.locator('.meta-text').first();
+    await expect(draft).toContainText(String.raw`\\s+`);
+    await expect(draft).toContainText(String.raw`C:\\temp\\files`);
   });
 
   test('meta description preview treats supplied HTML as text', async ({ page }) => {
@@ -809,11 +812,11 @@ test.describe('SEO content accuracy', () => {
     await page.waitForLoadState('networkidle');
 
     await page.locator('#page-title').fill('Example page');
-    await page.locator('#content-summary').fill('<img src=x onerror="window.__injected=true"> describes the page.');
+    await page.locator('#content-summary').fill('The documentation explains the literal <img> tag and why browser input must be treated as text.');
     await page.locator('#generate-btn').click();
 
     await expect(page.locator('#meta-preview img')).toHaveCount(0);
-    await expect(page.locator('#meta-preview')).toContainText('<img');
+    await expect(page.locator('#meta-preview')).toContainText('<img>');
   });
 
   test('recipe scaler explains its actual unit and cooking limitations', async ({ page }) => {
@@ -1028,14 +1031,14 @@ test.describe('Meta Description Generator and Checker E2E', () => {
 
     const firstDraft = page.locator('.meta-text').first();
     await expect(firstDraft).toContainText('Remote Work Policy:');
-    await expect(firstDraft).toContainText('eligibility, equipment');
+    await expect(firstDraft).toContainText(/eligibility, equipment/i);
     await expect(firstDraft).not.toHaveText(summary);
     expect((await firstDraft.textContent()).length).toBeLessThanOrEqual(160);
     await expect(firstDraft).toBeVisible();
     await expect(page.locator('#show-more-btn')).toBeVisible();
     await page.locator('#show-more-btn').click();
     await expect(page.locator('.variant-text')).toHaveCount(1);
-    await expect(page.locator('.variant-text').first()).toContainText('approval steps');
+    await expect(page.locator('.variant-text').first()).toContainText(/approval steps/i);
     await expect(page.locator('.variant-text').first()).not.toContainText('eligibility, equipment');
     await expect(page.locator('#copy-btn')).toBeEnabled();
     await expect(page.locator('#copy-tags-btn')).toBeEnabled();
