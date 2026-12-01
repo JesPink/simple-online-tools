@@ -101,7 +101,7 @@ function isCoveredByExplicitRange(titleValue, facts, summary) {
       const second = facts[right];
       const segmentStart = Math.min(first.index, second.index);
       const segmentEnd = Math.max(first.index + first.source.length, second.index + second.source.length);
-      const between = summary.slice(segmentStart, segmentEnd);
+      const between = summary.slice(Math.max(0, segmentStart - 40), segmentEnd);
       const explicitRange = /\bfrom\b[\s\S]{0,40}\bto\b|\bbetween\b[\s\S]{0,40}\band\b|[–—]/i.test(between);
       if (!explicitRange) continue;
       const lower = Math.min(first.value, second.value);
