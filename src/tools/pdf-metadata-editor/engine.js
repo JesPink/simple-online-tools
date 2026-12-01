@@ -64,21 +64,32 @@ export function removeXmpMetadata(doc) {
   doc.catalog?.delete(key);
 }
 
+function deleteInfoField(doc, key) {
+  const infoRef = doc.context.trailerInfo.Info;
+  if (infoRef) doc.context.lookup(infoRef, PDFDict).delete(PDFName.of(key));
+}
+
 export function applyPdfMetadata(doc, values) {
   removeXmpMetadata(doc);
   const text = key => String(values[key] ?? '').trim();
-  doc.setTitle(text('title'));
-  doc.setAuthor(text('author'));
-  doc.setSubject(text('subject'));
-  doc.setKeywords(text('keywords').split(/[;,]/).map(item => item.trim()).filter(Boolean));
-  doc.setCreator(text('creator'));
-  doc.setProducer(text('producer'));
+  for (const [key, infoKey, setter] of [
+    ['title', 'Title', 'setTitle'],
+    ['author', 'Author', 'setAuthor'],
+    ['subject', 'Subject', 'setSubject'],
+    ['keywords', 'Keywords', 'setKeywords'],
+    ['creator', 'Creator', 'setCreator'],
+    ['producer', 'Producer', 'setProducer']
+  ]) {
+    const value = text(key);
+    if (!value) deleteInfoField(doc, infoKey);
+    else if (key === 'keywords') doc.setKeywords(value.split(/[;,]/).map(item => item.trim()).filter(Boolean));
+    else doc[setter](value);
+  }
 
   for (const [key, setter] of [['creationDate', 'setCreationDate'], ['modificationDate', 'setModificationDate']]) {
     const raw = text(key);
     if (!raw) {
-      const infoRef = doc.context.trailerInfo.Info;
-      if (infoRef) doc.context.lookup(infoRef, PDFDict).delete(PDFName.of(key === 'creationDate' ? 'CreationDate' : 'ModDate'));
+      deleteInfoField(doc, key === 'creationDate' ? 'CreationDate' : 'ModDate');
       continue;
     }
     const parsed = new Date(raw);
