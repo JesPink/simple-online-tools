@@ -445,6 +445,9 @@ export async function init() {
     if (!result.ok) {
       generatedDrafts = [];
       selectedDescription = "";
+      descriptionEditor.value = "";
+      descriptionEditor.disabled = true;
+      generatedWarnings = [];
       draftNote = "";
       renderTitleDrafts();
       metaPreview.textContent = result.error;
@@ -629,6 +632,13 @@ export async function init() {
 
   descriptionEditor.addEventListener("input", () => {
     selectedDescription = descriptionEditor.value;
+    const selectedCard = metaPreview.querySelector(".variant-option.is-selected");
+    if (selectedCard) {
+      const selectedText = selectedCard.querySelector(".meta-text, .variant-text");
+      const selectedCount = selectedCard.querySelector(".variant-count");
+      if (selectedText) selectedText.textContent = selectedDescription;
+      if (selectedCount) selectedCount.textContent = countCharacters(selectedDescription) + " characters";
+    }
     setLengthFeedback(selectedDescription);
     setPreview(selectedMetaTitle || pageTitle.value, selectedDescription, "");
     copyBtn.disabled = !selectedDescription.trim();
