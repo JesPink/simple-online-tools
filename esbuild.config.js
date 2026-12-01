@@ -382,7 +382,6 @@ async function buildSite() {
             outdir: toolDistDir,
             minify: process.env.NODE_ENV === 'production',
             sourcemap: process.env.NODE_ENV !== 'production',
-            external: [], // Bundle all dependencies
             entryNames: '[name].[hash]', // Content-based hashing for tool entry points
             metafile: true,
             write: true,
