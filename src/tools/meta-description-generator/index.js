@@ -23,7 +23,7 @@ export function render() {
                 <div class="section-title">Write a page-specific meta description</div>
                 <div class="form-group">
                   <label for="page-title">Page title</label>
-                  <input type="text" id="page-title" maxlength="180" placeholder="e.g. Beginner's Guide to Indoor Herb Gardening" aria-describedby="page-title-help" />
+                  <input type="text" id="page-title" maxlength="180" required placeholder="e.g. Beginner's Guide to Indoor Herb Gardening" aria-describedby="page-title-help" />
                   <small id="page-title-help" class="form-help">Use the title that identifies this page. It also appears in the search preview.</small>
                 </div>
                 <div class="form-group">
@@ -391,6 +391,22 @@ export async function init() {
   }
 
   function generate() {
+    if (!tidyText(pageTitle.value)) {
+      generatedDrafts = [];
+      selectedDescription = "";
+      draftNote = "";
+      generatedTitleDrafts = [];
+      selectedMetaTitle = "";
+      renderTitleDrafts();
+      metaPreview.textContent = "Enter a page title, then add a specific summary of the page to generate accurate description drafts.";
+      setLengthFeedback("");
+      copyBtn.disabled = true;
+      copyTagsBtn.disabled = true;
+      setPreview("", "", "");
+      pageTitle.focus();
+      return;
+    }
+
     const titleResult = generateMetaTitleDrafts({
       title: pageTitle.value,
       keyword: keyword.value,
