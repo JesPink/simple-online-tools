@@ -40,7 +40,7 @@ export function render() {
                 <textarea id="ingredients-input" rows="10" spellcheck="false" placeholder="2 cups all-purpose flour&#10;1 ½ tsp baking powder&#10;½ tsp salt&#10;3 large eggs&#10;¾ cup sugar&#10;115 g butter, melted&#10;2–3 ripe bananas&#10;Salt and pepper to taste"></textarea>
                 <div class="input-footer">
                   <span id="line-count">0 ingredient lines</span>
-                  <button type="button" class="text-button" id="load-example">Load example</button>
+                  <button type="button" class="btn btn-secondary text-button" id="load-example">Load example</button>
                 </div>
               </div>
               <div class="form-options">
