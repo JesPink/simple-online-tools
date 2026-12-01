@@ -412,8 +412,9 @@ export async function init() {
 
   // Zoom controls
   zoomInBtn.addEventListener('click', () => {
-    if (currentZoom < 150) {
-      currentZoom += 10;
+    const maxZoom = window.innerWidth <= 767 ? 100 : 150;
+    if (currentZoom < maxZoom) {
+      currentZoom = Math.min(maxZoom, currentZoom + 10);
       updateZoom();
     }
   });
@@ -546,14 +547,18 @@ export async function init() {
       quantity: Math.max(0.000001, safeNumber(item.quantity)),
       rate: safeNumber(item.rate)
     }));
+    const calculationError = 'Some invoice amounts exceed the supported calculation range. Reduce quantities or rates before downloading.';
     try {
-      return calculateInvoiceTotals(previewItems, {
+      const result = calculateInvoiceTotals(previewItems, {
         currency: currency.value || 'USD',
         taxRate: Math.min(100, safeNumber(taxRate.value)),
         discountRate: Math.min(100, safeNumber(discountRate.value)),
         amountPaid: safeNumber(amountPaid.value)
       });
+      if (invoiceStatus.textContent === calculationError) showStatus('');
+      return result;
     } catch {
+      showStatus(calculationError, true);
       return calculateInvoiceTotals(previewItems.map(item => ({ ...item, rate: 0 })), {
         currency: currency.value || 'USD', taxRate: 0, discountRate: 0, amountPaid: 0
       });
@@ -694,13 +699,13 @@ export async function init() {
   function updateZoom() {
     const previewElement = document.querySelector('#invoice-preview > .invoice-preview');
     if (previewElement) {
-      // On mobile, don't let zoom go above 100% to prevent overflow
       const isMobile = window.innerWidth <= 767;
-      const effectiveZoom = isMobile && currentZoom > 100 ? 100 : currentZoom;
-      
+      const maxZoom = isMobile ? 100 : 150;
+      currentZoom = Math.min(currentZoom, maxZoom);
+      const effectiveZoom = currentZoom;
       previewElement.style.transform = `scale(${effectiveZoom / 100})`;
       previewElement.style.transformOrigin = 'top left';
-      zoomLevel.textContent = `${currentZoom}%`;
+      zoomLevel.textContent = `${effectiveZoom}%`;
       
       // Adjust container width compensation for zoom levels
       if (isMobile) {
