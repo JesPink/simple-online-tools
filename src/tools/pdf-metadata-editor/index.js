@@ -125,6 +125,12 @@ export async function init() {
   const metadataDisplay = $('#pdf-metadata-display');
   const editForm = $('#pdf-edit-form');
   const fieldsGrid = $('#pdf-fields-grid');
+  fieldsGrid.innerHTML = FIELD_DEFINITIONS.map(([key, label, type]) => `
+    <div class="pdf-field">
+      <label for="pdf-field-${key}">${escapeHtml(label)}</label>
+      <input id="pdf-field-${key}" name="${key}" type="${type}" autocomplete="off" />
+    </div>
+  `).join('');
   const xmpNote = $('#pdf-xmp-note');
   const abort = new AbortController();
   const records = [];
@@ -132,7 +138,6 @@ export async function init() {
   let activeId = null;
   let nextId = 1;
   let loadSequence = 0;
-  let busy = false;
 
   const setStatus = (message, kind = 'info') => {
     status.textContent = message;
@@ -210,7 +215,6 @@ export async function init() {
       return;
     }
     const request = ++loadSequence;
-    busy = true;
     for (const file of selected) {
       const validationError = validatePdfFile(file);
       if (validationError) {
@@ -237,7 +241,6 @@ export async function init() {
         setStatus(`${file.name}: ${friendlyPdfError(error)}`, 'error');
       }
     }
-    busy = false;
     fileInput.value = '';
     renderDetails();
     if (records.length) {
