@@ -215,7 +215,7 @@ export async function init() {
     const text = String(value || "");
     if (!context || !text) return { text, width: 0, truncated: false };
     context.font = font;
-    const words = text.split(/\\s+/);
+    const words = text.split(/\s+/);
     const lines = [""];
     let truncated = false;
     for (const word of words) {
@@ -236,7 +236,7 @@ export async function init() {
       lines[lines.length - 1] = last + "…";
     }
     const width = Math.round(Math.max(...lines.map(line => context.measureText(line).width)));
-    return { text: lines.join("\\n"), width, truncated };
+    return { text: lines.join("\n"), width, truncated };
   }
 
   function setPreview(title, description, url) {
