@@ -1060,6 +1060,13 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await expect(page.locator('#check-description')).toHaveValue('Features, sizing, and delivery details for the example product.');
     await expect(page.locator('#import-status')).toContainText('extracted');
     expect(await page.evaluate(() => window.__htmlImportExecuted)).toBeUndefined();
+
+    const duplicateHtml = '<html><head><title>First title</title><title>Second title</title><meta name="description" content="First description"><meta name="description" content="Second description"></head></html>';
+    await page.locator('#html-source').fill(duplicateHtml);
+    await page.locator('#extract-html-btn').click();
+    await expect(page.locator('#check-title')).toHaveValue('First title');
+    await expect(page.locator('#import-status')).toContainText('multiple title tags');
+    await expect(page.locator('#import-status')).toContainText('multiple meta description tags');
   });
 
   test('handles empty inputs and clears generator and checker state', async ({ page }) => {
