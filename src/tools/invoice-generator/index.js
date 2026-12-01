@@ -816,7 +816,7 @@ export async function init() {
     const originalText = generatePdfBtn.innerHTML;
     generatePdfBtn.innerHTML = '<span class="btn-icon" aria-hidden="true">⏳</span>Preparing PDF...';
     try {
-      const { jsPDF } = await import('jspdf');
+      const { jsPDF } = await import('./pdf-export.js');
       const doc = new jsPDF({ unit: 'mm', format: 'a4' });
       const totals = calculateTotals();
       const pageWidth = doc.internal.pageSize.getWidth();
