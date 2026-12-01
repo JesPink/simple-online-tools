@@ -40,19 +40,31 @@ function phrase(value) {
   return text[0].toLowerCase() + text.slice(1);
 }
 
+const QUANTIFIED_CLAIM_PATTERN = /\\b(\\d+(?:\\.\\d+)?%|\\d+x|double|triple|half|twice|\\d+\\s*(?:hours?|days?|weeks?|months?|dollars?|usd|eur|gbp))\\b/i;
+
+function inferOutcome(problem) {
+  const revisionMatch = problem.match(/^losing track of (.+?)(?: across .+)?$/i);
+  if (revisionMatch) return `keep ${revisionMatch[1]} organized`;
+  const timeMatch = problem.match(/^spending too much time on (.+)$/i);
+  if (timeMatch) return `spend less time on ${timeMatch[1]}`;
+  return `manage ${problem}`;
+}
+
 function addNote(notes, note) {
   if (!notes.includes(note)) notes.push(note);
 }
 
 function buildCandidates(input) {
   const { audience, customerJob, problem, product, feature, benefit, alternative, competitorStrength, differentiator, proof } = input;
-  const outcome = benefit || `a clearer way to address ${problem}`;
+  const quantifiedBenefit = Boolean(benefit && QUANTIFIED_CLAIM_PATTERN.test(benefit));
+  const safeBenefit = quantifiedBenefit && !proof ? "" : benefit;
+  const outcome = safeBenefit || inferOutcome(problem);
 
   const candidates = [
     {
       id: "proposition-1", type: "proposition", label: LABELS.proposition,
       focus: FOCUS.proposition,
-      text: `${product} helps ${audience} ${benefit || `address ${problem}`} by ${feature}.`,
+      text: `${product} helps ${audience} ${safeBenefit || inferOutcome(problem)} by ${feature}.`,
       guidance: "Best starting point for a homepage, product page, or short introduction: it connects the audience, outcome, and mechanism."
     },
     {
@@ -64,13 +76,13 @@ function buildCandidates(input) {
     {
       id: "outcome-1", type: "outcome", label: LABELS.outcome,
       focus: FOCUS.outcome,
-      text: `${outcome.charAt(0).toUpperCase() + outcome.slice(1)} for ${audience}. ${product} uses ${feature} to address ${problem}.`,
+      text: `${safeBenefit ? outcome.charAt(0).toUpperCase() + outcome.slice(1) : "A clearer way to " + outcome} for ${audience}. ${product} uses ${feature} to address ${problem}.`,
       guidance: "Put the customer result first. Use this when the benefit is more compelling than the feature."
     },
     {
       id: "hero-1", type: "hero", label: LABELS.hero, focus: FOCUS.hero,
       hero: {
-        headline: benefit ? benefit.charAt(0).toUpperCase() + benefit.slice(1) : `${feature.charAt(0).toUpperCase() + feature.slice(1)} for ${audience}`,
+        headline: safeBenefit ? safeBenefit.charAt(0).toUpperCase() + safeBenefit.slice(1) : `${outcome.charAt(0).toUpperCase() + outcome.slice(1)} for ${audience}`,
         subheadline: `For ${audience} dealing with ${problem}, ${product} provides ${feature}.`
       },
       text: `${benefit ? benefit.charAt(0).toUpperCase() + benefit.slice(1) : `${feature.charAt(0).toUpperCase() + feature.slice(1)} for ${audience}`}\nFor ${audience} dealing with ${problem}, ${product} provides ${feature}.`,
@@ -85,7 +97,7 @@ function buildCandidates(input) {
     {
       id: "headline-2", type: "headline", label: LABELS.headline,
       focus: FOCUS.headline,
-      text: (benefit ? benefit.charAt(0).toUpperCase() + benefit.slice(1) : feature.charAt(0).toUpperCase() + feature.slice(1)) + " — for " + audience + ".",
+      text: (safeBenefit ? safeBenefit.charAt(0).toUpperCase() + safeBenefit.slice(1) : outcome.charAt(0).toUpperCase() + outcome.slice(1)) + " — for " + audience + ".",
       guidance: "A benefit-first headline. Keep it short enough to understand at a glance."
     },
     {
@@ -97,13 +109,13 @@ function buildCandidates(input) {
     {
       id: "elevator-1", type: "elevator", label: LABELS.elevator,
       focus: FOCUS.elevator,
-      text: `${product} is for ${audience}. It uses ${feature} to help them ${input.customerJob || "manage the challenge of " + problem}.${benefit ? ` The intended outcome is ${benefit}.` : ""}`,
+      text: `${product} is for ${audience}. It uses ${feature} to help them ${input.customerJob || inferOutcome(problem)}.${safeBenefit ? ` The intended outcome is ${safeBenefit}.` : ""}`,
       guidance: "A short spoken or email introduction with enough context to explain who it serves and how."
     },
     {
       id: "beforeAfter-1", type: "beforeAfter", label: LABELS.beforeAfter,
       focus: FOCUS.beforeAfter,
-      text: `Before: ${problem}. With ${product}, ${audience} can use ${feature}.${benefit ? ` Desired outcome: ${benefit}.` : ""}`,
+      text: `Before: ${problem}. With ${product}, ${audience} can use ${feature}.${safeBenefit ? ` Desired outcome: ${safeBenefit}.` : ""}`,
       guidance: "Makes the change in the customer's situation explicit. Keep the 'after' claim realistic and supportable."
     }
   ];
