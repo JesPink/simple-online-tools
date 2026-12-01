@@ -265,6 +265,7 @@ export async function init() {
     factorDisplay.textContent = `×${result.factorLabel}`;
     servingSummary.textContent = `${result.originalServings} servings → approximately ${formatServing(result.targetServings)} servings`;
     renderResult(result);
+    window.simpleOnlineToolAnalytics?.trackComplete('scale');
   }
 
   function queueScale() {
