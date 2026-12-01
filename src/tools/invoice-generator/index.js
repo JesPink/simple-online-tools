@@ -3,7 +3,6 @@
  * Creates invoices, estimates and quotes locally with a live preview and PDF export.
  */
 
-import { jsPDF } from 'jspdf';
 import { calculateInvoiceTotals, formatInvoiceCurrency, validateInvoice } from './engine.js';
 
 export function render() {
@@ -146,7 +145,7 @@ export function render() {
               <div class="form-group">
                 <label for="logo-upload">Business Logo (PNG or JPG, up to 500 KB)</label>
                 <input type="file" id="logo-upload" accept="image/png,image/jpeg" />
-                <img id="logo-preview" class="invoice-logo-preview" alt="Business logo preview" hidden />
+                <img id="logo-preview" class="invoice-logo-preview" alt="Business logo preview" width="160" height="72" hidden />
               </div>
               <div class="form-group">
                 <label for="notes">Notes</label>
@@ -817,6 +816,7 @@ export async function init() {
     const originalText = generatePdfBtn.innerHTML;
     generatePdfBtn.innerHTML = '<span class="btn-icon" aria-hidden="true">⏳</span>Preparing PDF...';
     try {
+      const { jsPDF } = await import('jspdf');
       const doc = new jsPDF({ unit: 'mm', format: 'a4' });
       const totals = calculateTotals();
       const pageWidth = doc.internal.pageSize.getWidth();
