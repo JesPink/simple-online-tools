@@ -869,3 +869,35 @@
 .invoice-generator-tool * {
   transition: opacity var(--transition-fast), transform var(--transition-fast);
 }
+
+/* Invoice Generator: layout variants and accessible feedback */
+.invoice-generator-tool .invoice-status {
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+.invoice-generator-tool .invoice-status:empty { display: none; }
+.invoice-generator-tool .invoice-status.is-error { color: var(--error-color, #b42318); }
+.invoice-generator-tool .invoice-template-modern .invoice-header {
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--primary-color);
+  color: var(--text-white);
+}
+.invoice-generator-tool .invoice-template-modern .invoice-title,
+.invoice-generator-tool .invoice-template-modern .invoice-number,
+.invoice-generator-tool .invoice-template-modern .invoice-dates { color: var(--text-white); }
+.invoice-generator-tool .invoice-template-minimal .invoice-header {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: var(--space-4);
+}
+.invoice-generator-tool .invoice-template-minimal .invoice-title {
+  color: var(--text-primary);
+  letter-spacing: .08em;
+}
+.invoice-generator-tool .invoice-template-classic .invoice-header {
+  border-bottom: 2px solid var(--primary-color);
+  padding-bottom: var(--space-4);
+}
+.invoice-generator-tool .invoice-status[role="status"] { overflow-wrap: anywhere; }
