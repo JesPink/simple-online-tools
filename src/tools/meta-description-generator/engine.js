@@ -88,9 +88,28 @@ function extractNumericFacts(value) {
     return {
       value: Number(numeric) * (multipliers[unit] || 1),
       dimension: unitDimensions[unit] || unit,
-      source: match[0]
+      source: match[0],
+      index: match.index
     };
   });
+}
+
+function isCoveredByExplicitRange(titleValue, facts, summary) {
+  for (let left = 0; left < facts.length; left += 1) {
+    for (let right = left + 1; right < facts.length; right += 1) {
+      const first = facts[left];
+      const second = facts[right];
+      const segmentStart = Math.min(first.index, second.index);
+      const segmentEnd = Math.max(first.index + first.source.length, second.index + second.source.length);
+      const between = summary.slice(segmentStart, segmentEnd);
+      const explicitRange = /\bfrom\b[\s\S]{0,40}\bto\b|\bbetween\b[\s\S]{0,40}\band\b|[–—]/i.test(between);
+      if (!explicitRange) continue;
+      const lower = Math.min(first.value, second.value);
+      const upper = Math.max(first.value, second.value);
+      if (titleValue >= lower && titleValue <= upper) return true;
+    }
+  }
+  return false;
 }
 
 export function findNumericConflicts(title = "", summary = "") {
@@ -102,9 +121,8 @@ export function findNumericConflicts(title = "", summary = "") {
     if (!sameDimension.length) continue;
     const distinctValues = [...new Set(sameDimension.map(fact => fact.value))];
     const titleValuePresent = distinctValues.includes(titleFact.value);
-    const summaryDescribesRange = /\b(?:from|between)\b[\s\S]{0,80}\b(?:to|and)\b/i.test(summary);
     if (distinctValues.length === 1 && titleValuePresent) continue;
-    if (titleValuePresent && summaryDescribesRange) continue;
+    if (titleValuePresent && isCoveredByExplicitRange(titleFact.value, sameDimension, summary)) continue;
     const conflictingFacts = sameDimension.filter(fact => fact.value !== titleFact.value);
     if (!conflictingFacts.length) continue;
     const key = titleFact.dimension + ":" + titleFact.value;
