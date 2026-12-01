@@ -104,7 +104,11 @@ export function render() {
 
           <aside class="tool-results">
             <div class="section-title">Search result preview</div>
-            <div class="serp-preview" id="serp-preview" aria-live="polite">
+            <div class="preview-device-switch" role="group" aria-label="Preview device">
+              <button class="btn btn-primary" id="preview-device-desktop" type="button" aria-pressed="true">Desktop</button>
+              <button class="btn btn-secondary" id="preview-device-mobile" type="button" aria-pressed="false">Mobile</button>
+            </div>
+            <div class="serp-preview" id="serp-preview" data-device="desktop" aria-live="polite">
               <div class="serp-title" id="serp-title">Your page title</div>
               <div class="serp-url" id="serp-url">example.com/page</div>
               <div class="serp-description" id="serp-description">Your meta description will appear here as you write or check it.</div>
@@ -191,6 +195,7 @@ export async function init() {
   const checkerUrl = byId("check-url");
 
   let selectedDescription = "";
+  let previewDevice = "desktop";
   let generatedDrafts = [];
   let expanded = false;
   let debounceTimer = null;
@@ -204,23 +209,62 @@ export async function init() {
     return timer;
   };
 
-  function setPreview(title, description, url) {
-    byId("serp-title").textContent = title || "Your page title";
-    byId("serp-description").textContent = description || "Your meta description will appear here as you write or check it.";
-    byId("serp-url").textContent = safeDisplayUrl(url);
+  function wrapPreviewText(value, font, maxWidth, maxLines) {
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
-    if (context) {
-      context.font = "20px Arial";
-      const titleWidth = title ? Math.round(context.measureText(title).width) + " px" : "—";
-      context.font = "14px Arial";
-      const descriptionWidth = description ? Math.round(context.measureText(description).width) + " px" : "—";
-      byId("preview-title-width").textContent = title ? titleWidth + " · " + countCharacters(title) + " chars" : "—";
-      byId("preview-description-width").textContent = description ? descriptionWidth + " · " + countCharacters(description) + " chars" : "—";
-    } else {
-      byId("preview-title-width").textContent = title ? countCharacters(title) + " chars" : "—";
-      byId("preview-description-width").textContent = description ? countCharacters(description) + " chars" : "—";
+    const text = String(value || "");
+    if (!context || !text) return { text, width: 0, truncated: false };
+    context.font = font;
+    const words = text.split(/\\s+/);
+    const lines = [""];
+    let truncated = false;
+    for (const word of words) {
+      const current = lines[lines.length - 1];
+      const candidate = current ? current + " " + word : word;
+      if (context.measureText(candidate).width <= maxWidth) {
+        lines[lines.length - 1] = candidate;
+      } else if (lines.length < maxLines) {
+        lines.push(word);
+      } else {
+        truncated = true;
+        break;
+      }
     }
+    if (truncated) {
+      let last = lines[lines.length - 1];
+      while (last && context.measureText(last + "…").width > maxWidth) last = last.slice(0, -1).trimEnd();
+      lines[lines.length - 1] = last + "…";
+    }
+    const width = Math.round(Math.max(...lines.map(line => context.measureText(line).width)));
+    return { text: lines.join("\\n"), width, truncated };
+  }
+
+  function setPreview(title, description, url) {
+    const mobile = previewDevice === "mobile";
+    const titleLimit = mobile ? 360 : 600;
+    const descriptionLimit = mobile ? 340 : 920;
+    const titleLines = mobile ? 2 : 1;
+    const titleResult = wrapPreviewText(title || "Your page title", "20px Arial", titleLimit, titleLines);
+    const descriptionResult = wrapPreviewText(
+      description || "Your meta description will appear here as you write or check it.",
+      "14px Arial",
+      descriptionLimit,
+      2
+    );
+    byId("serp-preview").setAttribute("data-device", previewDevice);
+    byId("serp-title").textContent = titleResult.text;
+    byId("serp-description").textContent = descriptionResult.text;
+    byId("serp-url").textContent = safeDisplayUrl(url);
+    byId("preview-title-width").textContent = title
+      ? titleResult.width + " / " + titleLimit + " px · " + countCharacters(title) + " chars" + (titleResult.truncated ? " · cut" : "")
+      : "—";
+    byId("preview-description-width").textContent = description
+      ? descriptionResult.width + " / " + descriptionLimit + " px · " + countCharacters(description) + " chars" + (descriptionResult.truncated ? " · cut" : "")
+      : "—";
+    byId("preview-device-desktop").setAttribute("aria-pressed", String(!mobile));
+    byId("preview-device-mobile").setAttribute("aria-pressed", String(mobile));
+    byId("preview-device-desktop").className = "btn " + (!mobile ? "btn-primary" : "btn-secondary");
+    byId("preview-device-mobile").className = "btn " + (mobile ? "btn-primary" : "btn-secondary");
   }
 
   function safeDisplayUrl(value) {
@@ -479,6 +523,16 @@ export async function init() {
   byId("clear-btn").addEventListener("click", clearGenerator, { signal });
   byId("copy-btn").addEventListener("click", () => copyText(selectedDescription, copyBtn), { signal });
   byId("copy-tags-btn").addEventListener("click", () => copyText(metaTagMarkup(pageTitle.value, selectedDescription), copyTagsBtn), { signal });
+  byId("preview-device-desktop").addEventListener("click", () => { previewDevice = "desktop"; setPreview(
+    byId("generator-panel").hidden ? checkerTitle.value : pageTitle.value,
+    byId("generator-panel").hidden ? checkerDescription.value : selectedDescription,
+    byId("generator-panel").hidden ? checkerUrl.value : ""
+  ); }, { signal });
+  byId("preview-device-mobile").addEventListener("click", () => { previewDevice = "mobile"; setPreview(
+    byId("generator-panel").hidden ? checkerTitle.value : pageTitle.value,
+    byId("generator-panel").hidden ? checkerDescription.value : selectedDescription,
+    byId("generator-panel").hidden ? checkerUrl.value : ""
+  ); }, { signal });
   byId("generator-tab").addEventListener("click", () => switchMode("generator"), { signal });
   byId("checker-tab").addEventListener("click", () => switchMode("checker"), { signal });
   byId("clear-checker-btn").addEventListener("click", clearChecker, { signal });
