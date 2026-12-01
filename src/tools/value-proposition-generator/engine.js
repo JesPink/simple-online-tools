@@ -1,218 +1,230 @@
-const FORMULAS = {
-  proposition: [
-    ({ audience, problem, product, feature, benefit }) =>
-      `For ${audience} dealing with ${problem}, ${product} uses ${feature}${benefit ? ` with a focus on ${benefit}` : " to address that need"}.`,
-    ({ audience, problem, product, feature, benefit }) =>
-      `${product} helps ${audience} address ${problem} with ${feature}${benefit ? `, supporting ${benefit}` : ""}.`,
-    ({ audience, problem, product, feature }) =>
-      `A practical option for ${audience} facing ${problem}: ${product} brings ${feature} to the workflow.`,
-    ({ audience, problem, product, feature, benefit }) =>
-      `For ${audience}, ${product} brings ${feature} to the problem of ${problem}${benefit ? `, with a focus on ${benefit}` : ""}.`,
-    ({ audience, problem, product, feature }) =>
-      `A focused way for ${audience} to address ${problem}: ${product} and ${feature}.`
-  ],
-  usp: [
-    ({ audience, problem, product, feature, differentiator, alternative }) =>
-      alternative && differentiator
-        ? `Compared with ${alternative}, ${product} is designed for ${audience} with ${differentiator}.`
-        : differentiator
-          ? `${product} gives ${audience} a distinct approach through ${differentiator}.`
-          : `${product} is designed for ${audience} dealing with ${problem} and looking for ${feature}.`,
-    ({ audience, problem, product, feature, differentiator, alternative, competitorStrength }) =>
-      alternative && differentiator
-        ? competitorStrength
-          ? `Compared with ${alternative}, which ${competitorStrength}, ${product} offers ${differentiator} for ${audience}.`
-          : `For ${audience} choosing between ${alternative} and other options, ${product} offers ${differentiator}.`
-        : `${audience} can use ${product} for ${feature}, focused on ${problem}.`,
-    ({ audience, problem, product, feature, differentiator, alternative }) =>
-      alternative && differentiator
-        ? `For ${audience}, ${product} offers ${differentiator} as an alternative to ${alternative}.`
-        : differentiator
-          ? `The difference for ${audience}: ${product} combines ${feature} with ${differentiator}.`
-          : `${product}: ${feature} for ${audience} dealing with ${problem}.`,
-    ({ audience, problem, product, differentiator, alternative }) =>
-      alternative && differentiator
-        ? `For ${audience} comparing ${alternative}, ${product} focuses on ${differentiator}.`
-        : `${product} gives ${audience} a focused way to address ${problem}.`,
-    ({ audience, problem, product, feature, differentiator }) =>
-      differentiator
-        ? `A different approach for ${audience}: ${product} combines ${feature} and ${differentiator}.`
-        : `${product} brings ${feature} to ${audience} dealing with ${problem}.`
-  ],
-  headline: [
-    ({ audience, product, benefit, feature }) => benefit ? `For ${audience}: ${benefit}, with ${product}.` : `${audience}: ${feature}, built around your needs.`,
-    ({ audience, product, problem }) => `${product} for ${audience}: a clearer way to approach ${problem}.`,
-    ({ audience, product, feature }) => `For ${audience}, make more of ${feature} with ${product}.`,
-    ({ audience, product, problem }) => `A clearer way for ${audience} to approach ${problem} — meet ${product}.`,
-    ({ audience, product, benefit }) => `${audience}: ${product} for ${benefit || "a more focused workflow"}.`
-  ],
-  elevator: [
-    ({ audience, problem, product, feature, benefit }) =>
-      `We built ${product} for ${audience} who face ${problem}. It uses ${feature}${benefit ? ` with a focus on ${benefit}` : ""}.`,
-    ({ audience, product, feature, problem }) =>
-      `${product} helps ${audience} address ${problem} by bringing ${feature} into their workflow.`,
-    ({ audience, product, feature, benefit }) =>
-      `If you are ${audience}, ${product} gives you ${feature}${benefit ? ` to support ${benefit}` : ""}.`,
-    ({ audience, problem, product, feature, differentiator }) =>
-      `${product} is for ${audience} working through ${problem}. It brings ${feature}${differentiator ? ` and ${differentiator}` : ""} into one offer.`,
-    ({ audience, product, benefit, proof }) =>
-      `We help ${audience} with ${product}${benefit ? `, focused on ${benefit}` : ""}. The next step is to check whether that message matches what customers value.`
-  ],
-  beforeAfter: [
-    ({ audience, problem, product, feature, benefit }) =>
-      `Before: ${problem}. With ${product}, ${audience} can use ${feature}${benefit ? ` to work toward ${benefit}` : ""}.`,
-    ({ audience, problem, product, feature }) =>
-      `From ${problem} to a more structured approach: ${product} gives ${audience} ${feature}.`,
-    ({ audience, problem, product, feature, benefit }) =>
-      `${audience} dealing with ${problem} can turn to ${product} for ${feature}${benefit ? `, with ${benefit} as the intended outcome` : ""}.`,
-    ({ audience, problem, product, feature, benefit }) =>
-      `Current state: ${problem}. Next step: ${audience} use ${product} and ${feature}${benefit ? ` to work toward ${benefit}` : ""}.`,
-    ({ audience, problem, product, feature }) =>
-      `Instead of relying on the current approach to ${problem}, ${audience} can consider ${product} and ${feature}.`
-  ],
-  proofLed: [
-    ({ audience, product, feature, proof }) =>
-      `${product} supports ${audience} with ${feature}. Evidence: ${proof}.`,
-    ({ audience, product, benefit, proof }) =>
-      `For ${audience}, ${product} is built around ${benefit || "a defined customer need"}—supported by ${proof}.`,
-    ({ product, differentiator, proof }) =>
-      `${product}${differentiator ? ` is differentiated by ${differentiator}` : " is shaped around a specific customer need"}; supporting evidence: ${proof}.`,
-    ({ audience, product, alternative, differentiator, proof }) =>
-      `For ${audience}, ${product}${alternative && differentiator ? ` differs from ${alternative} through ${differentiator}` : ""}. Evidence to review: ${proof}.`,
-    ({ audience, product, benefit, proof }) =>
-      `${product} aims to support ${audience}${benefit ? ` with ${benefit}` : ""}; supporting proof supplied: ${proof}.`
-  ]
-};
-
 const LABELS = {
-  proposition: "Value proposition",
-  usp: "USP / differentiation",
-  canvas: "Customer fit / value canvas",
+  proposition: "Core value proposition",
+  problemSolution: "Problem → solution",
+  outcome: "Outcome-led message",
   headline: "Website headline",
   elevator: "Elevator pitch",
+  usp: "Unique selling proposition",
   beforeAfter: "Before & after",
-  proofLed: "Proof-led message"
+  proofLed: "Evidence-led message",
+  canvas: "Value Proposition Canvas"
 };
 
 const FOCUS = {
   proposition: ["problem", "feature", "benefit"],
-  usp: ["differentiation"],
-  canvas: ["problem", "feature", "benefit"],
-  headline: ["benefit"],
+  problemSolution: ["problem", "feature"],
+  outcome: ["benefit"],
+  headline: ["benefit", "feature"],
   elevator: ["problem", "feature", "benefit"],
-  beforeAfter: ["problem"],
-  proofLed: ["differentiation"]
+  usp: ["differentiation"],
+  beforeAfter: ["problem", "benefit"],
+  proofLed: ["differentiation", "benefit"],
+  canvas: ["problem", "feature", "benefit"]
 };
+
+const ALLOWED_FORMATS = new Set([...Object.keys(LABELS), "all"]);
+const ALLOWED_FOCUS = new Set(["all", "problem", "feature", "benefit", "differentiation"]);
 
 function clean(value) {
   return String(value ?? "").trim().replace(/\s+/g, " ");
 }
 
-export function generateValuePropositionDrafts(rawInputs, options = {}) {
-  const inputs = Object.fromEntries(
-    ["audience", "customerJob", "problem", "product", "feature", "benefit", "painReliever", "gainCreator", "alternative", "competitorStrength", "differentiator", "proof"]
-      .map(key => [key, clean(rawInputs[key])])
-  );
+// User-entered sentence fragments usually begin with title case. Lowercase only
+// the first ordinary word so fragments read naturally inside generated sentences;
+// preserve product names, acronyms, and camel-case brands.
+function phrase(value) {
+  const text = clean(value);
+  if (!text || /^[A-Z]{2,}(?:\b|$)/.test(text) || /^[a-z]/.test(text) || /^[^A-Za-z]/.test(text)) return text;
+  return text[0].toLowerCase() + text.slice(1);
+}
+
+function addNote(notes, note) {
+  if (!notes.includes(note)) notes.push(note);
+}
+
+function buildCandidates(input) {
+  const { audience, customerJob, problem, product, feature, benefit, alternative, competitorStrength, differentiator, proof } = input;
+  const outcome = benefit || `a clearer way to address ${problem}`;
+  const job = customerJob || problem;
+
+  const candidates = [
+    {
+      id: "proposition-1", type: "proposition", label: LABELS.proposition,
+      focus: FOCUS.proposition,
+      text: `${product} helps ${audience} ${benefit || `address ${problem}`} by ${feature}.`,
+      guidance: "Best starting point for a homepage, product page, or short introduction: it connects the audience, outcome, and mechanism."
+    },
+    {
+      id: "problemSolution-1", type: "problemSolution", label: LABELS.problemSolution,
+      focus: FOCUS.problemSolution,
+      text: `When ${audience} need to ${job}, ${product} provides ${feature} to address ${problem}.`,
+      guidance: "Leads with the situation that triggers a need, then explains what the product contributes."
+    },
+    {
+      id: "outcome-1", type: "outcome", label: LABELS.outcome,
+      focus: FOCUS.outcome,
+      text: `${outcome.charAt(0).toUpperCase() + outcome.slice(1)} for ${audience}. ${product} uses ${feature} to address ${problem}.`,
+      guidance: "Put the customer result first. Use this when the benefit is more compelling than the feature."
+    },
+    {
+      id: "headline-1", type: "headline", label: LABELS.headline,
+      focus: FOCUS.headline,
+      text: `${product}: ${feature.charAt(0).toUpperCase() + feature.slice(1)} for ${audience}.`,
+      guidance: "A concise hero headline when the feature is the clearest differentiator; pair it with a benefit-led subheading."
+    },
+    {
+      id: "elevator-1", type: "elevator", label: LABELS.elevator,
+      focus: FOCUS.elevator,
+      text: `${product} is for ${audience}. It uses ${feature} to help address ${problem}.${benefit ? ` The intended outcome is ${benefit}.` : ""}`,
+      guidance: "A short spoken or email introduction with enough context to explain who it serves and how."
+    },
+    {
+      id: "beforeAfter-1", type: "beforeAfter", label: LABELS.beforeAfter,
+      focus: FOCUS.beforeAfter,
+      text: `Before: ${problem}. With ${product}, ${audience} can use ${feature}.${benefit ? ` Desired outcome: ${benefit}.` : ""}`,
+      guidance: "Makes the change in the customer's situation explicit. Keep the 'after' claim realistic and supportable."
+    }
+  ];
+
+  if (alternative && differentiator) {
+    candidates.push(
+      {
+        id: "usp-1", type: "usp", label: LABELS.usp, focus: FOCUS.usp,
+        text: `Unlike ${alternative}, ${product} is built around ${differentiator} for ${audience}.`,
+        guidance: "A comparison-led USP. Confirm the alternative really lacks this capability and that customers value the difference.",
+        reviewNotes: ["Verify the comparison against the alternative's current offer before publishing."]
+      },
+      {
+        id: "usp-2", type: "usp", label: LABELS.usp, focus: FOCUS.usp,
+        text: `For ${audience} comparing ${alternative}, ${product} focuses on ${differentiator}.`,
+        guidance: "Useful when customers actively compare options; it names the choice context and your supplied distinction.",
+        reviewNotes: ["Verify the comparison against the alternative's current offer before publishing."]
+      },
+      {
+        id: "usp-3", type: "usp", label: LABELS.usp, focus: FOCUS.usp,
+        text: `While ${alternative} may offer ${competitorStrength || "a familiar approach"}, ${product} emphasizes ${differentiator}.`,
+        guidance: "A balanced alternative comparison that acknowledges an existing strength instead of making an unsupported blanket claim.",
+        reviewNotes: ["Check that both sides of this comparison are accurate, current, and relevant to the same customer segment."]
+      }
+    );
+  }
+
+  if (proof) {
+    candidates.push(
+      {
+        id: "proofLed-1", type: "proofLed", label: LABELS.proofLed, focus: FOCUS.proofLed,
+        text: `${product} helps ${audience} address ${problem} with ${feature}. Supporting evidence: ${proof}.`,
+        guidance: "Use only when the evidence directly supports the stated audience, problem, and product capability.",
+        reviewNotes: ["Confirm the supplied evidence is current, representative, and supports every part of the claim."]
+      },
+      {
+        id: "proofLed-2", type: "proofLed", label: LABELS.proofLed, focus: FOCUS.proofLed,
+        text: `For ${audience}, ${product} combines ${feature} with ${benefit || "a focused response to " + problem}. Evidence: ${proof}.`,
+        guidance: "Connects the product's mechanism to an outcome and makes the evidence visible.",
+        reviewNotes: ["Confirm the supplied evidence is current, representative, and supports every part of the claim."]
+      },
+      {
+        id: "proofLed-3", type: "proofLed", label: LABELS.proofLed, focus: FOCUS.proofLed,
+        text: `Why consider ${product}? ${feature} is designed for ${audience} dealing with ${problem}; proof supplied: ${proof}.`,
+        guidance: "A more conversational proof-led message for a sales page or presentation.",
+        reviewNotes: ["Confirm the supplied evidence is current, representative, and supports every part of the claim."]
+      }
+    );
+  }
+
+  return candidates;
+}
+
+export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
+  const inputs = {
+    audience: phrase(rawInputs.audience),
+    customerJob: phrase(rawInputs.customerJob),
+    problem: phrase(rawInputs.problem),
+    product: clean(rawInputs.product),
+    feature: phrase(rawInputs.feature),
+    benefit: phrase(rawInputs.benefit),
+    painReliever: phrase(rawInputs.painReliever),
+    gainCreator: phrase(rawInputs.gainCreator),
+    alternative: phrase(rawInputs.alternative),
+    competitorStrength: phrase(rawInputs.competitorStrength),
+    differentiator: phrase(rawInputs.differentiator),
+    proof: phrase(rawInputs.proof)
+  };
 
   const missing = ["audience", "problem", "product", "feature"].filter(key => !inputs[key]);
-  if (missing.length) return { drafts: [], missing, notes: [] };
+  if (missing.length) return { drafts: [], missing, notes: [], totalAvailable: 0 };
 
-  const format = options.format || "all";
-  const focus = options.focus || "all";
-  const count = Math.max(1, Math.min(8, Number(options.count) || 5));
-  const formats = format === "all" ? [...Object.keys(FORMULAS), "canvas"] : [format];
-  const candidates = [];
+  const format = ALLOWED_FORMATS.has(options.format || "all") ? (options.format || "all") : "all";
+  const focus = ALLOWED_FOCUS.has(options.focus || "all") ? (options.focus || "all") : "all";
+  const count = Math.max(1, Math.min(8, Math.floor(Number(options.count) || 5)));
+  let candidates = buildCandidates(inputs);
 
-  for (const type of formats) {
-    if (focus !== "all" && !FOCUS[type].includes(focus)) continue;
-    if (type === "proofLed" && !inputs.proof) continue;
-    if (type === "usp" && !inputs.differentiator) continue;
-
-    if (type === "canvas") {
-      const canvas = {
-        customerJobs: inputs.customerJob || "Not provided yet",
-        customerPains: inputs.problem || "Not provided yet",
-        customerGains: inputs.benefit || "Not provided yet",
-        productsServices: [inputs.product, inputs.feature].filter(Boolean).join(" — ") || "Not provided yet",
-        painRelievers: inputs.painReliever || "Not provided yet",
-        gainCreators: inputs.gainCreator || "Not provided yet"
-      };
-      const text = [
-        `Customer segment: ${inputs.audience}`,
-        `Customer jobs: ${canvas.customerJobs}`,
-        `Customer pains: ${canvas.customerPains}`,
-        `Customer gains: ${canvas.customerGains}`,
-        `Products and services: ${canvas.productsServices}`,
-        `Pain relievers: ${canvas.painRelievers}`,
-        `Gain creators: ${canvas.gainCreators}`
-      ].join("\n");
-      candidates.push({
-        id: "canvas-1",
-        type: "canvas",
-        label: LABELS.canvas,
-        focus: FOCUS.canvas,
-        text,
-        canvas,
-        reviewNotes: ["Treat this as a fit hypothesis. Validate the customer job, pain, and desired gain with real customer evidence."]
-      });
-      continue;
-    }
-
-    const formulas = FORMULAS[type];
-    if (!formulas) continue;
-    formulas.forEach((build, index) => {
-      const text = build(inputs).replace(/\s+/g, " ").trim();
-      if (text && !candidates.some(item => item.text.toLowerCase() === text.toLowerCase())) {
-        candidates.push({
-          id: `${type}-${index + 1}`,
-          type,
-          label: LABELS[type],
-          focus: FOCUS[type],
-          text,
-          reviewNotes: [
-            ...(type === "usp" && inputs.alternative && inputs.differentiator
-              ? ["Verify the comparison against the alternative's current offer before publishing."]
-              : []),
-            ...(type === "proofLed"
-              ? ["Confirm the supplied evidence is current, representative, and supports the exact claim."]
-              : []),
-            ...(type === "canvas"
-              ? ["Treat this as a fit hypothesis. Validate the customer job, pain, and desired gain with real customer evidence."]
-              : []),
-            ...(!inputs.benefit ? ["Add a specific customer outcome if you can substantiate one."] : []),
-            ...(!inputs.differentiator && type === "usp"
-              ? ["Add a meaningful, customer-relevant difference to make this a stronger USP."]
-              : [])
-          ]
-        });
-      }
-    });
+  if (format === "canvas") {
+    const canvas = {
+      customerJobs: inputs.customerJob || "Not provided yet",
+      customerPains: inputs.problem || "Not provided yet",
+      customerGains: inputs.benefit || "Not provided yet",
+      productsServices: [inputs.product, inputs.feature].filter(Boolean).join(" — "),
+      painRelievers: inputs.painReliever || "Not provided yet",
+      gainCreators: inputs.gainCreator || "Not provided yet"
+    };
+    const text = [
+      `Customer segment: ${inputs.audience}`,
+      `Customer jobs: ${canvas.customerJobs}`,
+      `Customer pains: ${canvas.customerPains}`,
+      `Customer gains: ${canvas.customerGains}`,
+      `Products and services: ${canvas.productsServices}`,
+      `Pain relievers: ${canvas.painRelievers}`,
+      `Gain creators: ${canvas.gainCreators}`
+    ].join("\n");
+    const draft = {
+      id: "canvas-1", type: "canvas", label: LABELS.canvas, focus: FOCUS.canvas, text, canvas,
+      guidance: "Use this to check whether your offer maps to a real customer job, pain, and desired gain.",
+      reviewNotes: ["Treat this as a fit hypothesis. Validate the customer job, pain, and desired gain with customer research."]
+    };
+    return { drafts: [draft], missing: [], notes: [], totalAvailable: 1 };
   }
 
-  // Interleave formats so the first batch explores different messaging angles
-  // instead of showing several near-identical outputs from one format first.
-  const interleaved = [];
-  const maxVariants = Math.max(0, ...formats.map(type =>
-    candidates.filter(item => item.type === type).length
-  ));
-  for (let variantIndex = 0; variantIndex < maxVariants; variantIndex++) {
-    for (const type of formats) {
-      const item = candidates.filter(candidate => candidate.type === type)[variantIndex];
-      if (item) interleaved.push(item);
-    }
-  }
-
-  // Deterministic rotation: "more variations" can request the next batch without
-  // repeating a draft from the previous batch until the available set is exhausted.
-  const offset = Math.max(0, Number(options.offset) || 0) % Math.max(interleaved.length, 1);
-  const rotated = interleaved.slice(offset).concat(interleaved.slice(0, offset));
-  const drafts = rotated.slice(0, count);
+  if (format !== "all") candidates = candidates.filter(item => item.type === format);
+  if (focus !== "all") candidates = candidates.filter(item => item.focus.includes(focus));
 
   const notes = [];
-  if (!inputs.differentiator) notes.push("Add a meaningful, customer-relevant difference to generate USP-specific drafts.");
-  if (inputs.alternative && !inputs.differentiator) notes.push("You named an alternative; add your verified difference before making a comparison.");
-  if (inputs.differentiator && !inputs.alternative) notes.push("Add the main alternative customers use for a more specific comparison.");
-  if (!inputs.proof) notes.push("Add a customer quote, measured result, case study, or other evidence for proof-led messaging.");
+  if (format === "usp" && !inputs.differentiator) {
+    addNote(notes, "Add a meaningful, customer-relevant difference and the alternative customers use. A USP should not be generated from generic product details alone.");
+  }
+  if (format === "proofLed" && !inputs.proof) {
+    addNote(notes, "Add a customer quote, measured result, case study, or other evidence before generating proof-led copy.");
+  }
+  if (inputs.alternative && !inputs.differentiator) {
+    addNote(notes, "You named an alternative. Add a verified, customer-relevant difference before making a comparison.");
+  }
+  if (!inputs.benefit) {
+    addNote(notes, "Add a specific customer outcome to make the message more persuasive. Avoid promising results you cannot substantiate.");
+  }
+  if (!inputs.customerJob) {
+    addNote(notes, "Optional improvement: describe what the customer is trying to accomplish, in their own words.");
+  }
+  if (inputs.benefit && /\b(\d+(?:\.\d+)?%|\d+x|double|triple|half|twice|\d+\s*(?:hours?|days?|weeks?|months?|dollars?|usd|eur|gbp))\b/i.test(inputs.benefit)) {
+    addNote(notes, "Your benefit includes a measurable or quantified claim. Keep it only if you can substantiate it with reliable evidence.");
+  }
+  if (!candidates.length) {
+    addNote(notes, "No drafts match this format and message angle. Add the required differentiation or evidence, or choose another output format.");
+  }
 
-  return { drafts, missing: [], notes, totalAvailable: candidates.length };
+  const unique = candidates.filter((item, index) =>
+    candidates.findIndex(other => other.text.toLowerCase() === item.text.toLowerCase()) === index
+  );
+  const offset = Math.max(0, Math.floor(Number(options.offset) || 0));
+  const drafts = unique.slice(offset, offset + count);
+
+  return {
+    drafts: drafts.map(draft => ({
+      ...draft,
+      reviewNotes: draft.reviewNotes || []
+    })),
+    missing: [],
+    notes,
+    totalAvailable: unique.length,
+    nextOffset: Math.min(offset + drafts.length, unique.length)
+  };
 }
