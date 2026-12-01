@@ -901,3 +901,32 @@
   padding-bottom: var(--space-4);
 }
 .invoice-generator-tool .invoice-status[role="status"] { overflow-wrap: anywhere; }
+
+
+.invoice-generator-tool .invoice-logo-preview {
+  display: block;
+  max-width: 160px;
+  max-height: 72px;
+  margin-top: var(--space-3);
+  object-fit: contain;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  background: #fff;
+}
+.invoice-generator-tool .invoice-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.invoice-generator-tool .invoice-logo {
+  display: block;
+  max-width: 120px;
+  max-height: 64px;
+  object-fit: contain;
+}
+@media (max-width: 767px) {
+  .invoice-generator-tool .invoice-brand { flex-wrap: wrap; justify-content: center; }
+  .invoice-generator-tool .invoice-logo { max-width: 90px; max-height: 48px; }
+}
