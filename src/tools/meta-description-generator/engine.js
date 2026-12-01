@@ -181,7 +181,14 @@ export function generateMetaDescriptionDrafts({ title = "", summary = "", keywor
 
   const drafts = buildSourceCandidates(sentences, cleanTitle, cleanKeyword);
   if (!drafts.length) {
-    return { ok: false, warnings, error: "We could not find a complete, distinct sentence to use. Add a clearer page summary and try again." };
+    const overlong = usableSentences.some(sentence => countCharacters(sentence) > MAX_EDITOR_LENGTH);
+    return {
+      ok: false,
+      warnings,
+      error: overlong
+        ? "A complete source sentence exceeds the 320-character editing limit. Shorten the source sentence yourself and generate again; the tool will not cut it mid-sentence."
+        : "We could not find a complete, distinct sentence to use. Add a clearer page summary and try again."
+    };
   }
 
   const keywordMissing = cleanKeyword && overlapCoverage(cleanSummary, cleanKeyword) < 0.34;
