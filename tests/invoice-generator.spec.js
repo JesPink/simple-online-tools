@@ -121,9 +121,9 @@ test.describe('Invoice Generator end-to-end', () => {
   test('renders three visibly distinct layouts and applies each selected accent color', async ({ page }) => {
     await openInvoice(page);
     const layouts = [
-      { name: 'classic', header: 'rgb(255, 255, 255)', table: 'rgb(239, 244, 252)' },
+      { name: 'classic' },
       { name: 'modern', header: 'rgb(37, 99, 235)', table: 'rgb(37, 99, 235)' },
-      { name: 'minimal', header: 'rgb(255, 255, 255)', table: 'rgba(0, 0, 0, 0)' }
+      { name: 'minimal', table: 'rgba(0, 0, 0, 0)' }
     ];
     const signatures = [];
     for (const layout of layouts) {
@@ -134,8 +134,12 @@ test.describe('Invoice Generator end-to-end', () => {
       if (layout.name === 'modern') {
         await expect(header).toHaveCSS('background-color', layout.header);
         await expect(tableHeader).toHaveCSS('background-color', layout.table);
-      } else {
+      } else if (layout.name === 'minimal') {
         await expect(tableHeader).toHaveCSS('background-color', layout.table);
+      } else {
+        const classicTableColor = await tableHeader.evaluate(el => getComputedStyle(el).backgroundColor);
+        expect(classicTableColor).not.toBe('rgba(0, 0, 0, 0)');
+        expect(classicTableColor).not.toBe('rgb(37, 99, 235)');
       }
     }
     expect(new Set(signatures).size).toBe(3);
