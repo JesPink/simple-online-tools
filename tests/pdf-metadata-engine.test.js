@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
 import {
   applyPdfMetadata, clearPdfMetadata, hasPdfSignature, pdfDownloadName,
-  readPdfMetadata, validatePdfFile
+  readPdfMetadata, validatePdfBatch, validatePdfFile
 } from '../src/tools/pdf-metadata-editor/engine.js';
 
 test('reads all standard document information fields and page count', async () => {
@@ -73,4 +73,10 @@ test('recognizes PDF signatures and rejects other files', () => {
 
 test('creates safe output names', () => {
   assert.equal(pdfDownloadName('My private file.pdf'), 'My-private-file-metadata-edited.pdf');
+});
+
+test('enforces combined file-count and memory limits for a PDF batch', () => {
+  assert.equal(validatePdfBatch([{ size: 40 * 1024 * 1024 }]), null);
+  assert.match(validatePdfBatch([{ size: 60 * 1024 * 1024 }, { size: 50 * 1024 * 1024 }]), /100 MB/);
+  assert.match(validatePdfBatch(Array.from({ length: 10 }, () => ({ size: 1 })), [{ size: 1 }]), /up to 10/);
 });
