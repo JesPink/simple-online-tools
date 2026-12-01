@@ -67,9 +67,9 @@
   },
   {
     "slug": "invoice-generator",
-    "title": "Invoice Generator | Free Online Invoice Maker & Creator",
-    "description": "Create professional invoices instantly. Free invoice generator with customizable templates, PDF download, and no sign-up. Perfect for freelancers.",
-    "keywords": "invoice generator, online invoice generator, free invoice, invoice maker, invoice builder, create invoice, invoice template",
+    "title": "Free Invoice Generator | Online Invoice Maker & PDF Creator",
+    "description": "Create invoices, estimates, and quotes online. Add line items, tax, discounts, and payment details, then download a polished PDF. Free, with no sign-up.",
+    "keywords": "invoice generator, free invoice generator, online invoice maker, invoice maker, create invoice online, PDF invoice generator, freelance invoice generator, invoice template, estimate generator, quote generator, small business invoice",
     "category": "productivity-tools",
     "primaryCategory": "productivity-and-business",
     "tags": [
@@ -85,16 +85,18 @@
     "jsPath": "/tools/invoice-generator/index.js",
     "author": "Simple Online Tools",
     "datePublished": "2025-09-16",
-    "dateModified": "2025-09-16",
+    "dateModified": "2026-12-01",
     "relatedTools": [
-      "pdf-metadata-editor"
+      "meeting-cost-calculator",
+      "pdf-metadata-editor",
+      "value-proposition-generator"
     ],
     "seo": {
       "focusKeyword": "invoice generator",
-      "metaTitle": "Invoice Generator – Create Free Invoices Online",
-      "metaDescription": "Create professional invoices instantly. Free invoice generator with customizable templates, PDF download, and no sign-up. Perfect for freelancers.",
+      "metaTitle": "Free Invoice Generator & PDF Invoice Maker",
+      "metaDescription": "Create invoices, estimates, and quotes online. Add line items, tax, discounts, and payment details, then download a polished PDF. Free, with no sign-up.",
       "canonicalUrl": "/tools/invoice-generator/",
-      "lastModified": "2026-11-25",
+      "lastModified": "2026-12-01",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     },
