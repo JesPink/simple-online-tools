@@ -478,8 +478,10 @@ export async function init() {
     }
     try {
       const parsed = new DOMParser().parseFromString(source, "text/html");
-      const title = parsed.querySelector("title")?.textContent?.trim() || "";
-      const description = parsed.querySelector('meta[name="description" i]')?.getAttribute("content") || "";
+      const titleTags = parsed.querySelectorAll("title");
+      const descriptionTags = parsed.querySelectorAll('meta[name="description" i]');
+      const title = titleTags[0]?.textContent?.trim() || "";
+      const description = descriptionTags[0]?.getAttribute("content") || "";
       if (!title && !description) {
         status.textContent = "No title tag or meta description was found in the pasted HTML.";
         return;
@@ -487,7 +489,11 @@ export async function init() {
       checkerTitle.value = title;
       checkerDescription.value = description;
       renderChecks();
-      status.textContent = "Metadata extracted. Review the values before using them.";
+      const duplicateNotes = [];
+      if (titleTags.length > 1) duplicateNotes.push("multiple title tags (" + titleTags.length + ")");
+      if (descriptionTags.length > 1) duplicateNotes.push("multiple meta description tags (" + descriptionTags.length + ")");
+      status.textContent = "Metadata extracted. Review the values before using them." +
+        (duplicateNotes.length ? " Duplicate tags detected: " + duplicateNotes.join(" and ") + "." : " No duplicate title or description tags detected.");
       window.simpleOnlineToolAnalytics?.trackAction("extract_html");
     } catch {
       status.textContent = "Could not parse this HTML source. Check that it is complete text.";
