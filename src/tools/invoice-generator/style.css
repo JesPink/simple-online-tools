@@ -912,7 +912,7 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   padding: var(--space-2);
-  background: #fff;
+  background: rgb(255, 255, 255);
 }
 .invoice-generator-tool .invoice-logo-preview[hidden] {
   display: none;
@@ -945,10 +945,10 @@
 
 /* Invoice Generator: distinct document systems and user-selected accent palette */
 .invoice-generator-tool .invoice-preview {
-  --invoice-accent: #2563eb;
+  --invoice-accent: rgb(37, 99, 235);
   --invoice-accent-soft: color-mix(in srgb, var(--invoice-accent) 9%, white);
 }
-.invoice-generator-tool .invoice-document { color: #1f2937; }
+.invoice-generator-tool .invoice-document { color: rgb(31, 41, 55); }
 .invoice-generator-tool .invoice-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(210px, 42%);
@@ -981,7 +981,7 @@
   border-bottom: 3px solid var(--invoice-accent);
   padding-bottom: 1.25rem;
 }
-.invoice-generator-tool .invoice-template-classic .table-container { border-radius: 0; border-color: #dbe2ea; }
+.invoice-generator-tool .invoice-template-classic .table-container { border-radius: 0; border-color: rgb(219, 226, 234); }
 .invoice-generator-tool .invoice-template-classic .items-table thead { background: var(--invoice-accent-soft); }
 
 /* Modern: bold color band, compact metadata and softly grouped customer details. */
@@ -991,21 +991,21 @@
   border: 0;
   border-radius: 10px 10px 0 0;
   background: var(--invoice-accent);
-  color: #fff;
+  color: rgb(255, 255, 255);
 }
 .invoice-generator-tool .invoice-template-modern .invoice-title,
 .invoice-generator-tool .invoice-template-modern .invoice-number,
 .invoice-generator-tool .invoice-template-modern .invoice-dates,
-.invoice-generator-tool .invoice-template-modern .invoice-meta { color: #fff; }
+.invoice-generator-tool .invoice-template-modern .invoice-meta { color: rgb(255, 255, 255); }
 .invoice-generator-tool .invoice-template-modern .invoice-parties > div {
   padding: 1rem;
-  border: 1px solid #e5eaf1;
+  border: 1px solid rgb(229, 234, 241);
   border-top: 3px solid var(--invoice-accent);
   border-radius: 8px;
-  background: #fbfcfe;
+  background: rgb(251, 252, 254);
 }
 .invoice-generator-tool .invoice-template-modern .items-table thead { background: var(--invoice-accent); }
-.invoice-generator-tool .invoice-template-modern .items-table th { color: #fff; border-bottom: 0; }
+.invoice-generator-tool .invoice-template-modern .items-table th { color: rgb(255, 255, 255); border-bottom: 0; }
 .invoice-generator-tool .invoice-template-modern .table-container { border-radius: 8px; }
 .invoice-generator-tool .invoice-template-modern .total-final {
   padding: .65rem .8rem;
@@ -1016,7 +1016,7 @@
 
 /* Minimal: restrained typography, open whitespace and hairline separators. */
 .invoice-generator-tool .invoice-template-minimal .invoice-header {
-  border-bottom: 1px solid #d8dee8;
+  border-bottom: 1px solid rgb(216, 222, 232);
   padding-bottom: 1.75rem;
 }
 .invoice-generator-tool .invoice-template-minimal .invoice-title { color: #111827; letter-spacing: .13em; font-weight: 600; }
@@ -1024,9 +1024,9 @@
 .invoice-generator-tool .invoice-template-minimal .invoice-parties > div { padding: .25rem 0; }
 .invoice-generator-tool .invoice-template-minimal .party-label { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
 .invoice-generator-tool .invoice-template-minimal .table-container { border: 0; border-radius: 0; }
-.invoice-generator-tool .invoice-template-minimal .items-table th { color: #374151; border-bottom: 1px solid #9ca3af; background: transparent; }
-.invoice-generator-tool .invoice-template-minimal .items-table td { border-bottom: 1px solid #edf0f4; }
-.invoice-generator-tool .invoice-template-minimal .total-final { border-top: 1px solid #9ca3af; color: #111827; }
+.invoice-generator-tool .invoice-template-minimal .items-table th { color: rgb(55, 65, 81); border-bottom: 1px solid rgb(156, 163, 175); background: transparent; }
+.invoice-generator-tool .invoice-template-minimal .items-table td { border-bottom: 1px solid rgb(237, 240, 244); }
+.invoice-generator-tool .invoice-template-minimal .total-final { border-top: 1px solid rgb(156, 163, 175); color: #111827; }
 
 @media (max-width: 767px) {
   .invoice-generator-tool .invoice-header { grid-template-columns: minmax(0, 1fr); gap: .85rem; text-align: center; }
