@@ -401,17 +401,37 @@ export async function init() {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result !== 'string' || !reader.result.startsWith('data:image/')) {
+        logoUpload.value = '';
         showStatus('The selected logo could not be read.', true);
         return;
       }
-      logoDataUrl = reader.result;
-      logoPreview.src = logoDataUrl;
-      logoPreview.hidden = false;
-      updatePreview();
-      saveFormData();
-      showStatus('Logo added to the invoice.');
+      // MIME types can be spoofed. Decode the actual image before storing it or
+      // exposing it to the preview/PDF renderer, and reject extreme dimensions.
+      const image = new Image();
+      image.onload = () => {
+        const pixelCount = image.naturalWidth * image.naturalHeight;
+        if (!image.naturalWidth || !image.naturalHeight || pixelCount > 25_000_000) {
+          logoUpload.value = '';
+          showStatus('Choose a valid logo image no larger than 25 megapixels.', true);
+          return;
+        }
+        logoDataUrl = reader.result;
+        logoPreview.src = logoDataUrl;
+        logoPreview.hidden = false;
+        updatePreview();
+        saveFormData();
+        showStatus('Logo added to the invoice.');
+      };
+      image.onerror = () => {
+        logoUpload.value = '';
+        showStatus('The selected file is not a valid PNG or JPG image.', true);
+      };
+      image.src = reader.result;
     };
-    reader.onerror = () => showStatus('The selected logo could not be read.', true);
+    reader.onerror = () => {
+      logoUpload.value = '';
+      showStatus('The selected logo could not be read.', true);
+    };
     reader.readAsDataURL(file);
   });
 
