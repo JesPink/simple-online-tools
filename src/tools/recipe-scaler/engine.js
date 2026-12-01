@@ -85,7 +85,7 @@ function formatAmount(value, useFractions = true) {
       const difference = Math.abs(remainder - fraction);
       if (!best || difference < best.difference) best = { difference, glyph };
     }
-    if (best && best.difference <= 0.0125) return whole ? `${whole} ${best.glyph}` : best.glyph;
+    if (best && best.difference <= 0.004) return whole ? `${whole} ${best.glyph}` : best.glyph;
   }
   const rounded = Math.round(value * 1000) / 1000;
   return String(rounded);
