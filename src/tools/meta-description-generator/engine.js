@@ -9,11 +9,11 @@ const MEASUREMENT_UNITS = new Map([
 ]);
 
 export function findNumericConflicts(title = "", summary = "") {
-  const pattern = /(\d+(?:[.,]\d+)?)[-\s]*(%|°\s?[cf]|lit(?:er|re)s?|ml|l|kw|w|watts?|kg|g|cm|mm|years?|yr)\b/giu;
+  const pattern = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)[-\s]*(%|°\s?[cf]|lit(?:er|re)s?|ml|l|kw|w|watts?|kg|g|cm|mm|years?|yr)\b/giu;
   const extract = value => Array.from(String(value ?? "").matchAll(pattern), match => {
     const rawUnit = match[2].toLocaleLowerCase().replace(/\s+/g, "");
     return {
-      value: Number(match[1].replace(",", ".")) * (rawUnit === "ml" ? 0.001 : 1),
+      value: Number(/,\d{3}(?:\.|$)/.test(match[1]) ? match[1].replace(/,/g, "") : match[1].replace(",", ".")) * (rawUnit === "ml" ? 0.001 : 1),
       unit: MEASUREMENT_UNITS.get(rawUnit) || rawUnit,
       source: match[0]
     };
