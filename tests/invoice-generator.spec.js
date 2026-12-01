@@ -60,7 +60,7 @@ test.describe('Invoice Generator end-to-end', () => {
     await expect(page.locator('#item-description-0')).toHaveValue('Website design');
     await expect(page.locator('#item-quantity-0')).toHaveValue('2');
     await expect(page.locator('#item-rate-0')).toHaveValue('125.25');
-    await expect(page.locator('#document-type')).toHaveValue('quote');
+    await expect(page.locator('#document-type')).toHaveValue('proforma');
     await expect(page.locator('#invoice-template')).toHaveValue('modern');
     await expect(page.locator('#currency')).toHaveValue('EUR');
     await expect(page.locator('#payment-terms')).toHaveValue('Due within 14 days');
@@ -75,7 +75,7 @@ test.describe('Invoice Generator end-to-end', () => {
     await page.locator('#invoice-template').selectOption('minimal');
     await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('ESTIMATE');
     await expect(page.locator('#invoice-preview > .invoice-preview')).toHaveClass(/invoice-template-minimal/);
-    await page.locator('#document-type').selectOption('quote');
+    await page.locator('#document-type').selectOption('proforma');
     await page.locator('#invoice-template').selectOption('modern');
     await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('PRO FORMA INVOICE');
     await expect(page.locator('#invoice-preview > .invoice-preview')).toHaveClass(/invoice-template-modern/);
@@ -137,6 +137,20 @@ test.describe('Invoice Generator end-to-end', () => {
     for await (const chunk of stream) chunks.push(chunk);
     const pdf = await PDFDocument.load(Buffer.concat(chunks));
     expect(pdf.getPageCount()).toBeGreaterThan(1);
+  });
+
+
+  test('removes the selected line item correctly after earlier rows were removed', async ({ page }) => {
+    await openInvoice(page);
+    await page.locator('#add-item-btn').click();
+    await page.locator('#add-item-btn').click();
+    await expect(page.locator('.item-row')).toHaveCount(3);
+    await page.locator('.item-row').nth(0).locator('.remove-item-btn').click();
+    await expect(page.locator('.item-row')).toHaveCount(2);
+    await page.locator('#add-item-btn').click();
+    await expect(page.locator('.item-row')).toHaveCount(3);
+    await page.locator('.item-row').nth(2).locator('.remove-item-btn').click();
+    await expect(page.locator('.item-row')).toHaveCount(2);
   });
 
   test('clears the form and saved draft', async ({ page }) => {
