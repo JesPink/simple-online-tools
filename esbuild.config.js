@@ -404,6 +404,15 @@ async function buildSite() {
               write: true,
               define: { 'global': 'globalThis' }
             });
+            const pdfExportOutputPath = path.join(toolDistDir, 'pdf-export.js');
+            if (!fs.existsSync(pdfExportOutputPath)) {
+              throw new Error(`Expected lazy PDF export bundle was not generated for ${tool.slug}`);
+            }
+            const pdfExportOutput = fs.readFileSync(pdfExportOutputPath, 'utf8');
+            if (/\\bfrom\\s*['\"]jspdf['\"]/.test(pdfExportOutput)) {
+              throw new Error(`The lazy PDF export bundle for ${tool.slug} still contains an unresolved jspdf import`);
+            }
+            console.log(`✅ Built lazy PDF export for ${tool.slug} (${Buffer.byteLength(pdfExportOutput)} bytes)`);
           }
           
           // Extract tool hash information
@@ -784,8 +793,9 @@ function copyToolFiles(src, dest, toolRegistry) {
         const toolFileSrc = path.join(srcPath, toolFile);
         const toolFileDest = path.join(destPath, toolFile);
         
-        // Skip copying index.js if it was bundled (esbuild already created it)
-        if (toolFile === 'index.js' && isBundled) {
+        // Preserve esbuild outputs: both the tool entry and optional PDF module
+        // have already been bundled into their final dist paths.
+        if (isBundled && (toolFile === 'index.js' || toolFile === 'pdf-export.js')) {
           continue;
         }
         
