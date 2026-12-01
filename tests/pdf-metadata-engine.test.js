@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
 import {
-  applyPdfMetadata, clearPdfMetadata, hasPdfSignature, pdfDownloadName,
+  applyPdfMetadata, clearPdfMetadata, hasPdfSignature, pdfDownloadName, removeXmpMetadata,
   readPdfMetadata, validatePdfBatch, validatePdfFile
 } from '../src/tools/pdf-metadata-editor/engine.js';
 
@@ -79,4 +79,15 @@ test('enforces combined file-count and memory limits for a PDF batch', () => {
   assert.equal(validatePdfBatch([{ size: 40 * 1024 * 1024 }]), null);
   assert.match(validatePdfBatch([{ size: 60 * 1024 * 1024 }, { size: 50 * 1024 * 1024 }]), /100 MB/);
   assert.match(validatePdfBatch(Array.from({ length: 10 }, () => ({ size: 1 })), [{ size: 1 }]), /up to 10/);
+});
+
+test('removes the XMP metadata object as well as its catalog reference', async () => {
+  const doc = await PDFDocument.create();
+  const metadataRef = doc.context.nextRef();
+  doc.context.assign(metadataRef, doc.context.obj({ Type: 'Metadata', Subtype: 'XML' }));
+  doc.catalog.set((await import('pdf-lib')).PDFName.of('Metadata'), metadataRef);
+  assert.equal(doc.context.enumerateIndirectObjects().some(([ref]) => ref === metadataRef), true);
+  removeXmpMetadata(doc);
+  assert.equal(doc.catalog.get((await import('pdf-lib')).PDFName.of('Metadata')), undefined);
+  assert.equal(doc.context.enumerateIndirectObjects().some(([ref]) => ref === metadataRef), false);
 });
