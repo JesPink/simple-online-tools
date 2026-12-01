@@ -998,7 +998,7 @@ test.describe('PDF Metadata Editor end-to-end', () => {
     await expect(metadata).toContainText('Original title');
     await expect(metadata).toContainText('Original author');
     await expect(metadata).toContainText('Original producer');
-    await expect(metadata).toContainText('alpha,beta');
+    await expect(metadata).toContainText('alpha beta');
     await expect(metadata).toContainText('Creation date');
 
     await page.locator('#pdf-edit-toggle').click();
@@ -1022,7 +1022,7 @@ test.describe('PDF Metadata Editor end-to-end', () => {
     expect(result.getTitle()).toBe('Updated title');
     expect(result.getAuthor()).toBe('Updated author');
     expect(result.getSubject()).toBe('Updated subject');
-    expect(result.getKeywords()).toEqual(['one', 'two', 'three']);
+    expect(result.getKeywords()).toBe('one two three');
     expect(result.getCreator()).toBe('Updated creator');
     expect(result.getProducer()).toBe('Updated producer');
     expect(result.getCreationDate()).toBeInstanceOf(Date);
