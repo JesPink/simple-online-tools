@@ -29,6 +29,18 @@ test.describe('Invoice Generator end-to-end', () => {
     await expect(page.locator('#logo-preview')).toHaveAttribute('hidden', '');
   });
 
+  test('rejects a corrupt image even when its filename and MIME type look valid', async ({ page }) => {
+    await openInvoice(page);
+    await page.locator('#logo-upload').setInputFiles({
+      name: 'corrupt-logo.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('this is not a PNG image')
+    });
+    await expect(page.locator('#invoice-status')).toContainText('not a valid PNG or JPG image');
+    await expect(page.locator('#logo-preview')).toBeHidden();
+    await expect(page.locator('#invoice-preview .invoice-logo')).toHaveCount(0);
+  });
+
   test('calculates line items, discount, tax, amount paid and balance due', async ({ page }) => {
     await openInvoice(page);
     await fillValidInvoice(page);
