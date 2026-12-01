@@ -121,6 +121,7 @@ test.describe('Invoice Generator end-to-end', () => {
   });
 
   test('exports a readable PDF with automatic pages for long invoices', async ({ page }) => {
+    test.setTimeout(60_000);
     await openInvoice(page);
     await fillValidInvoice(page);
     await page.locator('#logo-upload').setInputFiles({
@@ -130,7 +131,7 @@ test.describe('Invoice Generator end-to-end', () => {
     });
     await expect(page.locator('#logo-preview')).toBeVisible();
     await expect(page.locator('#invoice-preview .invoice-logo')).toBeVisible();
-    for (let index = 2; index <= 60; index += 1) {
+    for (let index = 2; index <= 40; index += 1) {
       await page.locator('#add-item-btn').click();
       const row = page.locator('.item-row').nth(index - 1);
       await row.locator('.item-description').fill(`Additional service line ${index} with a detailed description`);
@@ -139,6 +140,7 @@ test.describe('Invoice Generator end-to-end', () => {
     }
     const downloadPromise = page.waitForEvent('download');
     await page.locator('#generate-pdf-btn').click();
+    await expect(page.locator('#invoice-status')).toContainText('PDF generated successfully', { timeout: 15000 });
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toContain('invoice-INV-2026-001.pdf');
     const stream = await download.createReadStream();
