@@ -55,6 +55,7 @@ test.describe('Invoice Generator end-to-end', () => {
     await fillValidInvoice(page);
     await page.locator('#document-type').selectOption('proforma');
     await page.locator('#invoice-template').selectOption('modern');
+    await page.locator('#invoice-color').selectOption('#0f766e');
     await page.locator('#currency').selectOption('EUR');
     await page.locator('#payment-terms').fill('Due within 14 days');
     await page.locator('#logo-upload').setInputFiles({
@@ -77,6 +78,8 @@ test.describe('Invoice Generator end-to-end', () => {
     await expect(page.locator('#item-rate-0')).toHaveValue('125.25');
     await expect(page.locator('#document-type')).toHaveValue('proforma');
     await expect(page.locator('#invoice-template')).toHaveValue('modern');
+    await expect(page.locator('#invoice-color')).toHaveValue('#0f766e');
+    await expect(page.locator('#invoice-preview .invoice-title')).toHaveCSS('color', 'rgb(15, 118, 110)');
     await expect(page.locator('#currency')).toHaveValue('EUR');
     await expect(page.locator('#payment-terms')).toHaveValue('Due within 14 days');
     await expect(page.locator('#notes')).toHaveValue('Thank you for your business.');
@@ -88,12 +91,19 @@ test.describe('Invoice Generator end-to-end', () => {
     await openInvoice(page);
     await page.locator('#document-type').selectOption('estimate');
     await page.locator('#invoice-template').selectOption('minimal');
+    const estimateGeometry = await page.evaluate(() => {
+      const title = document.querySelector('#invoice-preview .invoice-title').getBoundingClientRect();
+      const number = document.querySelector('#invoice-preview .invoice-number').getBoundingClientRect();
+      return { titleRight: title.right, numberLeft: number.left, titleBottom: title.bottom, numberTop: number.top };
+    });
+    expect(estimateGeometry.titleRight).toBeLessThanOrEqual(estimateGeometry.numberLeft + 1);
     await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('ESTIMATE');
     await expect(page.locator('#invoice-preview > .invoice-preview')).toHaveClass(/invoice-template-minimal/);
     await page.locator('#document-type').selectOption('proforma');
     await page.locator('#invoice-template').selectOption('modern');
     await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('PRO FORMA INVOICE');
     await expect(page.locator('#invoice-preview > .invoice-preview')).toHaveClass(/invoice-template-modern/);
+    await expect(page.locator('#invoice-preview .invoice-header')).toHaveCSS('background-color', 'rgb(37, 99, 235)');
     await page.locator('#document-type').selectOption('quote');
     await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('QUOTE');
   });
