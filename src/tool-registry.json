@@ -68,8 +68,8 @@
   {
     "slug": "invoice-generator",
     "title": "Free Invoice Generator | Online Invoice Maker & PDF Creator",
-    "description": "Create invoices, estimates, and quotes online. Add line items, tax, discounts, and payment details, then download a polished PDF. Free, with no sign-up.",
-    "keywords": "invoice generator, free invoice generator, online invoice maker, invoice maker, create invoice online, PDF invoice generator, freelance invoice generator, invoice template, estimate generator, quote generator, small business invoice",
+    "description": "Create invoices, estimates, quotes, and pro forma invoices online. Add your logo, itemized lines, tax, discounts, and payment details. Download a free PDF.",
+    "keywords": "invoice generator, free invoice generator, online invoice maker, invoice maker, create invoice online, PDF invoice generator, invoice generator with logo, freelance invoice generator, small business invoice, invoice template, pro forma invoice generator, estimate generator, quote generator",
     "category": "productivity-tools",
     "primaryCategory": "productivity-and-business",
     "tags": [
@@ -94,7 +94,7 @@
     "seo": {
       "focusKeyword": "invoice generator",
       "metaTitle": "Free Invoice Generator & PDF Invoice Maker",
-      "metaDescription": "Create invoices, estimates, and quotes online. Add line items, tax, discounts, and payment details, then download a polished PDF. Free, with no sign-up.",
+      "metaDescription": "Create invoices, estimates, quotes, and pro forma invoices online. Add your logo, itemized lines, tax, discounts, and payment details. Download a free PDF.",
       "canonicalUrl": "/tools/invoice-generator/",
       "lastModified": "2026-12-01",
       "author": "Simple Online Tools",
@@ -103,8 +103,7 @@
     "seoMetadata": {
       "canonicalUrl": "/tools/invoice-generator/",
       "openGraph": {
-        "type": "website",
-        "image": "/images/invoice-generator-preview.jpg"
+        "type": "website"
       },
       "structuredData": {
         "applicationCategory": "BusinessApplication",
