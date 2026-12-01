@@ -41,18 +41,8 @@ export function render() {
                   <input type="text" id="brand-name" maxlength="80" placeholder="e.g. Green Thumb Studio" />
                   <small class="form-help">Used only to suggest a branded SEO title option.</small>
                 </div>
-                <div class="form-group">
-                  <label for="tone-select">Writing style</label>
-                  <select id="tone-select">
-                    <option value="professional">Professional</option>
-                    <option value="friendly">Friendly</option>
-                    <option value="urgent">Action-oriented</option>
-                    <option value="informative">Informative</option>
-                    <option value="creative">Curious and engaging</option>
-                  </select>
-                </div>
-                <div class="form-actions">
-                  <button class="btn btn-primary" id="generate-btn" type="button">Generate 3 description drafts</button>
+                 <div class="form-actions">
+                  <button class="btn btn-primary" id="generate-btn" type="button">Generate description drafts</button>
                   <button class="btn btn-secondary" id="clear-btn" type="button">Clear generator</button>
                 </div>
               </div>
@@ -139,7 +129,7 @@ export function render() {
           <ol>
             <li><strong>Describe the page:</strong> Enter its title and summarize the actual information, product, or task visitors will find.</li>
             <li><strong>Add a target phrase if useful:</strong> Use a phrase that accurately reflects the page instead of forcing extra keywords into the copy.</li>
-            <li><strong>Choose a writing style:</strong> Generate up to three template-based alternatives and compare their wording.</li>
+            <li><strong>Compare the suggestions:</strong> Review up to three fact-led drafts selected from different details in your summary. Fewer may appear when the source does not support distinct alternatives.</li>
             <li><strong>Review the result:</strong> Edit unsupported details, check the character count, and copy the description or HTML tag.</li>
             <li><strong>Check existing metadata:</strong> Open the checker to review a title tag and meta description, or paste HTML source to extract them.</li>
           </ol>
@@ -158,11 +148,11 @@ export function render() {
           </ul>
 
           <h2>How This Meta Description Tool Works</h2>
-          <p>Generation uses built-in writing templates in your browser, not an AI model. It combines the details you enter into alternative drafts; it does not research the page, validate facts, estimate click-through rates, or decide which wording will rank. The checker evaluates the title and description text you provide. HTML extraction uses the browser's local HTML parser. No page URL is fetched, and the text you enter is not sent to an external writing service.</p>
+          <p>Draft suggestions are created locally by selecting, prioritizing, and shortening factual details from the summary you provide. This is not an AI writer: it does not research the page, infer missing facts, validate claims, estimate click-through rates, or predict rankings. It may return fewer than three suggestions when the source does not contain enough distinct information. Review and edit every draft before publishing. The checker evaluates the title and description text you provide. HTML extraction uses the browser's local HTML parser. No page URL is fetched, and the text you enter is not sent to an external writing service.</p>
 
           <h2>Frequently Asked Questions</h2>
           <h3>Is this an AI meta description generator?</h3>
-          <p>No. It is a free, template-based meta description writer that runs in your browser. It can create alternative drafts from your page details, but it does not use an AI model or verify factual claims.</p>
+          <p>No. It creates local, fact-led suggestions by selecting and shortening details from your supplied page summary. It does not use an AI model, research the page, or verify factual claims.</p>
           <h3>Can I check a meta description and title together?</h3>
           <p>Yes. Open the checker, paste the page title and meta description, and review their character counts and editorial checks side by side.</p>
           <h3>Can it check a website meta description from a URL?</h3>
@@ -193,8 +183,7 @@ export async function init() {
   const pageTitle = byId("page-title");
   const summary = byId("content-summary");
   const keyword = byId("target-keyword");
-  const tone = byId("tone-select");
-  const brand = byId("brand-name");
+   const brand = byId("brand-name");
   const titleDraftContainer = byId("title-drafts");
   const metaPreview = byId("meta-preview");
   const charCount = byId("char-count");
@@ -211,6 +200,7 @@ export async function init() {
   let previewDevice = "desktop";
   let generatedDrafts = [];
   let expanded = false;
+  let draftNote = "";
   let debounceTimer = null;
 
   const schedule = callback => {
@@ -375,6 +365,12 @@ export async function init() {
     previewTitle.className = "result-subheading";
     previewTitle.textContent = "Choose a description draft";
     metaPreview.append(previewTitle);
+    if (draftNote) {
+      const note = document.createElement("p");
+      note.className = "form-help";
+      note.textContent = draftNote;
+      metaPreview.append(note);
+    }
     generatedDrafts.forEach((draft, index) => {
       if (index > 0 && !expanded) return;
       const card = makeDraftCard(draft, index);
@@ -406,8 +402,7 @@ export async function init() {
       title: pageTitle.value,
       summary: summary.value,
       keyword: keyword.value,
-      tone: tone.value
-    });
+     });
     if (!result.ok) {
       metaPreview.textContent = result.error;
       setLengthFeedback("");
@@ -417,6 +412,7 @@ export async function init() {
       return;
     }
     generatedDrafts = result.drafts;
+    draftNote = result.note || "";
     selectedDescription = generatedDrafts[0]?.text || "";
     expanded = false;
     renderDrafts();
@@ -464,8 +460,7 @@ export async function init() {
     summary.value = "";
     keyword.value = "";
     brand.value = "";
-    tone.value = "professional";
-    generatedDrafts = [];
+     generatedDrafts = [];
     generatedTitleDrafts = [];
     selectedMetaTitle = "";
     titleDraftContainer.textContent = "Enter a page title to see SEO title options.";
@@ -603,8 +598,7 @@ export async function init() {
   byId("copy-checked-tags-btn").addEventListener("click", () => copyText(metaTagMarkup(checkerTitle.value, checkerDescription.value), byId("copy-checked-tags-btn")), { signal });
 
   [pageTitle, summary, keyword, brand].forEach(input => input.addEventListener("input", onGeneratorInput, { signal }));
-  tone.addEventListener("change", onGeneratorInput, { signal });
-  [checkerTitle, checkerDescription, checkerUrl].forEach(input => input.addEventListener("input", renderChecks, { signal }));
+   [checkerTitle, checkerDescription, checkerUrl].forEach(input => input.addEventListener("input", renderChecks, { signal }));
 
   setPreview("", "", "");
   renderChecks();
