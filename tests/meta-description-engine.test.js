@@ -37,7 +37,8 @@ test("does not invent a target phrase when none is supplied", () => {
     summary: "Explains eligibility and equipment expectations for remote employees."
   });
   assert.equal(result.ok, true);
-  assert.equal(result.drafts.length, 2);
+  assert.equal(result.drafts.length, 3);
+  assert.equal(result.drafts[2].text, "Explore Remote Work Policy. Explains eligibility and equipment expectations for remote employees.");
   assert.ok(result.drafts.every(draft => !/thousands|award-winning|guaranteed|best in class/i.test(draft.text)));
 });
 
