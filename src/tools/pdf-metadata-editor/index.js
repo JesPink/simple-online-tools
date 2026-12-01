@@ -189,7 +189,7 @@ export async function init() {
       </div>
     `).join('') + `
       <div class="pdf-metadata-item"><span class="pdf-metadata-label">Pages</span><span class="pdf-metadata-value">${record.metadata.pageCount}</span></div>
-      <div class="pdf-metadata-item"><span class="pdf-metadata-label">File size</span><span class="pdf-metadata-value">${escapeHtml(formatBytes(record.file.size))}</span></div>
+      <div class="pdf-metadata-item"><span class="pdf-metadata-label">File size</span><span class="pdf-metadata-value">${escapeHtml(formatBytes(record.outputSize))}</span></div>
     `;
     xmpNote.hidden = !record.metadata.hasXmpPacket;
     xmpNote.textContent = record.metadata.hasXmpPacket
