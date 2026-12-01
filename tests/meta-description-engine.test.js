@@ -147,3 +147,11 @@ test("parses grouped English numbers without treating thousands separators as de
   const { findNumericConflicts } = await import("../src/tools/meta-description-generator/engine.js");
   assert.deepEqual(findNumericConflicts("1,200W kettle", "The kettle has a 1200W heating base."), []);
 });
+
+
+test("normalizes equivalent power, mass, and length units before flagging conflicts", async () => {
+  const { findNumericConflicts } = await import("../src/tools/meta-description-generator/engine.js");
+  assert.deepEqual(findNumericConflicts("1.2kW kettle", "The kettle has a 1200W heating base."), []);
+  assert.deepEqual(findNumericConflicts("2kg package", "The package weighs 2000g."), []);
+  assert.deepEqual(findNumericConflicts("25cm screen", "The screen measures 250mm."), []);
+});
