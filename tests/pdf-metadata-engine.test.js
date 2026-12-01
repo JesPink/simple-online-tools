@@ -21,7 +21,7 @@ test('reads all standard document information fields and page count', async () =
   assert.equal(metadata.title, 'A title');
   assert.equal(metadata.author, 'An author');
   assert.equal(metadata.subject, 'A subject');
-  assert.equal(metadata.keywords, 'alpha,beta');
+  assert.equal(metadata.keywords, 'alpha beta');
   assert.equal(metadata.creator, 'Test creator');
   assert.equal(metadata.producer, 'Test producer');
   assert.equal(metadata.creationDate, '2025-01-02T03:04:05.000Z');
@@ -43,7 +43,7 @@ test('edits supported fields including producer and dates', async () => {
   const metadata = readPdfMetadata(reopened);
   assert.equal(metadata.title, 'Updated title');
   assert.equal(metadata.author, 'Updated author');
-  assert.equal(metadata.keywords, 'one,two,three');
+  assert.equal(metadata.keywords, 'one two three');
   assert.equal(metadata.producer, 'Tool');
   assert.ok(metadata.creationDate);
   assert.ok(metadata.modificationDate);
