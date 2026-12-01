@@ -193,7 +193,7 @@ export async function init() {
     `;
     xmpNote.hidden = !record.metadata.hasXmpPacket;
     xmpNote.textContent = record.metadata.hasXmpPacket
-      ? 'This PDF contains an XMP metadata reference. Clear metadata removes that catalog reference, but this tool does not perform a forensic scan of every embedded object.'
+      ? 'This PDF contains an XMP metadata packet. Saving edits or clearing metadata removes that packet to prevent stale duplicate properties; custom XMP-only fields are not preserved.'
       : 'No XMP metadata reference was detected in the PDF catalog. This does not prove the file contains no other embedded information.';
   }
 
