@@ -103,9 +103,10 @@ export function render() {
           
           <div class="tool-results">
             <h2>Generated Value Propositions <span id="results-counter"></span></h2>
+            <p class="results-intro">Each draft uses a different messaging angle. Choose the one that best matches your customer evidence, then edit it into your own voice.</p>
             <div class="results-content">
               <div id="results-container">
-                <p class="placeholder-text">Fill in the form and click "Generate Value Propositions" to see your results.</p>
+                <p class="placeholder-text">Add your audience, their problem, your product, and its key feature. Generate a first value proposition, then add a benefit, differentiator, or proof point to make it more specific.</p>
               </div>
               <div class="results-actions" id="results-actions" style="display: none;">
                 <button class="btn btn-secondary" id="select-all-btn">Select All Text</button>
@@ -118,7 +119,7 @@ export function render() {
         </div>
         
         <div class="seo-content">
-          <h2>Free Value Proposition and USP Generator</h2>
+          <h2>Free Value Proposition Generator and USP Statement Maker</h2>
           <p>Use this free value proposition generator to create customer-focused positioning, USP statements, website headlines, elevator pitches, before-and-after messages, proof-led copy, and a structured Value Proposition Canvas. Enter your audience, the problem they face, your product or service, its key feature, and an optional benefit. Add customer-job, pain-reliever, and gain-creator details to build a more complete value-fit hypothesis.</p>
           <p>For differentiation, enter the alternative customers use, what that alternative does well, your meaningful difference, and supporting evidence. The generator turns those inputs into comparison-led drafts instead of inventing competitor claims. It runs locally with predefined templates; it does not browse competitor websites, validate market demand, or independently verify claims. Review every comparison and proof point before publishing.</p>
 
@@ -145,7 +146,7 @@ export function render() {
           <p>A value proposition explains the value a customer can expect: who the offer is for, what problem it addresses, and what benefit it provides. A unique selling proposition (USP) focuses more specifically on the distinctive reason to choose one offer over alternatives. The ideas overlap, but they are not interchangeable: a useful value proposition does not need to claim that a product is completely unique.</p>
           <p>Choose the USP / differentiation output and provide the main alternative plus a customer-relevant difference. If you also describe what the alternative does well, the generator can frame a more balanced comparison. These are user-supplied inputs—not scraped competitor data—so verify that the comparison is current and fair before making a public claim.</p>
 
-          <h2>Value Proposition Statement Examples</h2>
+          <h2>Value Proposition Templates, Statement Examples, and USP Ideas</h2>
           <p>Consider a hypothetical scheduling service for independent consultants:</p>
           <ul>
             <li><strong>Audience:</strong> independent consultants</li>
@@ -189,6 +190,8 @@ export function render() {
           <p>Yes. Choose the Value Proposition Canvas output to see the customer profile (jobs, pains, and gains) beside the value map (products and services, pain relievers, and gain creators). The result is a structured hypothesis to validate with customers, not proof of product-market fit.</p>
           <h3>Can I use the output as website or sales copy?</h3>
           <p>Yes, as a starting draft. Edit it for clarity and make sure every factual, performance, pricing, and comparative claim is accurate and supported before publishing.</p>
+          <h3>Can this tool create a value proposition from a product feature?</h3>
+          <p>Yes. Enter the audience, the problem they face, and the feature your product provides. For a stronger statement, add the customer outcome and a meaningful difference from the alternative they use. The generator will not assume a feature automatically creates a benefit.</p>
           <h3>How long should a value proposition be?</h3>
           <p>Start with one clear sentence. Include only the audience, problem, solution, and most relevant benefit; add detail only when it helps a customer understand the offer.</p>
 
@@ -308,6 +311,7 @@ export async function init() {
         </div>` : `
         <div class="result-body">
           <div class="result-label">${escapeHtml(draft.label)}</div>
+          ${draft.guidance ? `<p class="result-guidance">${escapeHtml(draft.guidance)}</p>` : ""}
           <p class="result-text">${escapeHtml(draft.text)}</p>
         </div>`;
       return `
