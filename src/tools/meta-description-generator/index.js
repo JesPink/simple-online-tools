@@ -249,6 +249,14 @@ export async function init() {
     return { text: lines.join("\n"), width, truncated };
   }
 
+  function measureTextWidth(value, font) {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) return 0;
+    context.font = font;
+    return Math.round(context.measureText(String(value || "")).width);
+  }
+
   function setPreview(title, description, url) {
     const mobile = previewDevice === "mobile";
     const titleLimit = mobile ? 360 : 600;
@@ -350,7 +358,9 @@ export async function init() {
       text.textContent = draft.text;
       const meta = document.createElement("span");
       meta.className = "variant-count";
-      meta.textContent = draft.characters + " characters";
+      const estimatedWidth = measureTextWidth(draft.text, "20px Arial");
+      meta.textContent = draft.characters + " characters · approx. " + estimatedWidth + " px" +
+        (estimatedWidth > 600 ? " · may truncate on desktop" : "");
       const use = document.createElement("button");
       use.type = "button";
       use.className = "btn btn-secondary btn-sm";
