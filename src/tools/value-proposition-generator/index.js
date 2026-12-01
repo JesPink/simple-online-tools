@@ -8,6 +8,19 @@ export function render() {
           <div class="tool-main">
             <div class="form-section">
               <div class="section-title">Business Information</div>
+              <div class="starter-example">
+                <label for="starter-example-select">Start with a worked example</label>
+                <div class="starter-example-controls">
+                  <select id="starter-example-select" class="form-control">
+                    <option value="">Choose an example…</option>
+                    <option value="creative">Creative agency review tool</option>
+                    <option value="saas">Small business SaaS</option>
+                    <option value="booking">Appointment booking service</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary" id="load-example-btn">Load example</button>
+                </div>
+                <p class="example-text">Examples are illustrative. Replace them with customer language and facts from your own business.</p>
+              </div>
               <div class="form-group">
                 <label for="target-audience">Target Audience <span class="help-text">(Who you serve)</span></label>
                 <input type="text" id="target-audience" placeholder="e.g., small business owners, marketers, students" />
@@ -69,7 +82,7 @@ export function render() {
                   <option value="all">Explore all formats</option>
                   <option value="proposition">Value proposition statement</option>
                   <option value="usp">USP / differentiation statement</option>
-                  <option value="headline">Website headline</option>
+                  <option value="hero">Homepage headline + subheadline</option>\n                  <option value="headline">Short website headline</option>
                   <option value="elevator">Elevator pitch</option>
                   <option value="beforeAfter">Before-and-after message</option>
                   <option value="canvas">Customer jobs, pains &amp; gains summary</option>
@@ -220,6 +233,47 @@ export async function init() {
     differentiator: byId('differentiator-input'),
     proof: byId('proof-input')
   };
+  const starterExamples = {
+    creative: {
+      audience: 'Remote creative agencies and freelance designers',
+      problem: 'Losing track of client revisions across scattered emails and chats',
+      product: 'ProofFlow',
+      feature: 'Visual annotation and one-click client approval links',
+      benefit: 'keep revisions and approvals moving in one shared workflow',
+      customerJob: 'collect clear feedback and approve creative work',
+      painReliever: 'visual comments attached directly to each design',
+      gainCreator: 'one-click approval links and a clear review status',
+      alternative: 'email threads and chat messages',
+      competitorStrength: 'familiar and flexible',
+      differentiator: 'comments and approvals tied to the exact creative asset'
+    },
+    saas: {
+      audience: 'Small business owners who prepare recurring reports',
+      problem: 'Spending too much time compiling figures from separate spreadsheets',
+      product: 'Report Helper',
+      feature: 'automated report drafts from connected data sources',
+      benefit: 'prepare recurring reports with less manual formatting',
+      customerJob: 'turn business data into a report they can share',
+      painReliever: 'pulling key figures into one draft',
+      gainCreator: 'a repeatable reporting workflow',
+      alternative: 'manual spreadsheet reporting',
+      competitorStrength: 'flexible and familiar',
+      differentiator: 'report drafts built from the same connected data each cycle'
+    },
+    booking: {
+      audience: 'Independent consultants',
+      problem: 'Spending too much time coordinating appointments by email',
+      product: 'ClearSlot',
+      feature: 'a shared booking page with live availability',
+      benefit: 'reduce appointment back-and-forth',
+      customerJob: 'let clients book suitable appointment times',
+      painReliever: 'clients select available slots themselves',
+      gainCreator: 'automatic confirmations and reminders',
+      alternative: 'email scheduling and generic calendar links',
+      competitorStrength: 'widely recognized and easy to share',
+      differentiator: 'booking rules tailored to each service'
+    }
+  };
   const generateBtn = byId('generate-btn');
   const refineBtn = byId('refine-btn');
   const resultsContainer = byId('results-container');
@@ -346,6 +400,23 @@ export async function init() {
     nextOffset = offset + result.drafts.length;
     refineBtn.disabled = !result.drafts.length || nextOffset >= result.totalAvailable;
   }
+
+  byId('load-example-btn').addEventListener('click', () => {
+    const example = starterExamples[byId('starter-example-select').value];
+    if (!example) {
+      generationNotes.textContent = 'Choose a worked example first.';
+      return;
+    }
+    Object.entries(example).forEach(([key, value]) => {
+      if (fields[key]) fields[key].value = value;
+    });
+    byId('output-format').value = 'all';
+    byId('message-focus').value = 'all';
+    nextOffset = 0;
+    refineBtn.disabled = true;
+    checkFormValidity();
+    generationNotes.textContent = 'Worked example loaded. Edit the inputs to match your product, then generate your own drafts.';
+  });
 
   generateBtn.addEventListener('click', () => runGeneration(0));
   refineBtn.addEventListener('click', () => runGeneration(nextOffset));
