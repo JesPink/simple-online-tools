@@ -115,12 +115,12 @@ test.describe('Invoice Generator end-to-end', () => {
         const geometry = await page.evaluate(() => {
           const title = document.querySelector('#invoice-preview .invoice-title').getBoundingClientRect();
           const meta = document.querySelector('#invoice-preview .invoice-meta').getBoundingClientRect();
-          const document = document.querySelector('#invoice-preview .invoice-document').getBoundingClientRect();
+          const previewDoc = window.document.querySelector('#invoice-preview .invoice-document').getBoundingClientRect();
           return {
             overlaps: title.left < meta.right && title.right > meta.left &&
               title.top < meta.bottom && title.bottom > meta.top,
-            titleWithinDocument: title.left >= document.left - 1 && title.right <= document.right + 1,
-            metaWithinDocument: meta.left >= document.left - 1 && meta.right <= document.right + 1
+            titleWithinDocument: title.left >= previewDoc.left - 1 && title.right <= previewDoc.right + 1,
+            metaWithinDocument: meta.left >= previewDoc.left - 1 && meta.right <= previewDoc.right + 1
           };
         });
         expect(geometry.overlaps, `${label} heading overlaps its document number at ${width}px`).toBe(false);
@@ -140,6 +140,7 @@ test.describe('Invoice Generator end-to-end', () => {
     const signatures = [];
     for (const layout of layouts) {
       await page.locator('#invoice-template').selectOption(layout.name);
+      await expect(page.locator('#invoice-preview > .invoice-preview')).toHaveClass(new RegExp(`invoice-template-${layout.name}`));
       const header = page.locator('#invoice-preview .invoice-header');
       const tableHeader = page.locator('#invoice-preview .items-table th').first();
       signatures.push(await header.evaluate(el => getComputedStyle(el).borderBottomWidth + '|' + getComputedStyle(el).backgroundColor));
