@@ -89,6 +89,17 @@ export function render() {
                     <option value="minimal">Minimal</option>
                   </select>
                 </div>
+                <div class="form-group">
+                  <label for="invoice-color">Accent Color</label>
+                  <select id="invoice-color" aria-label="Invoice accent color">
+                    <option value="#2563eb">Ocean Blue</option>
+                    <option value="#0f766e">Emerald</option>
+                    <option value="#6d28d9">Violet</option>
+                    <option value="#334155">Slate</option>
+                    <option value="#be123c">Rose</option>
+                    <option value="#b45309">Amber</option>
+                  </select>
+                </div>
               </div>
               <div class="form-group">
                 <label for="currency">Currency</label>
@@ -282,7 +293,7 @@ export function render() {
 }
 
 export async function init() {
-  // jsPDF is now bundled with esbuild - no dynamic loading needed
+  // Load the PDF export dependency only when the user requests a PDF.
 
   // Initialize form elements
   const fromCompany = document.getElementById('from-company');
@@ -305,6 +316,7 @@ export async function init() {
   const notes = document.getElementById('notes');
   const documentType = document.getElementById('document-type');
   const invoiceTemplate = document.getElementById('invoice-template');
+  const invoiceColor = document.getElementById('invoice-color');
   const amountPaid = document.getElementById('amount-paid');
   const paymentTerms = document.getElementById('payment-terms');
   const logoUpload = document.getElementById('logo-upload');
@@ -366,7 +378,7 @@ export async function init() {
   // Form field event listeners
   [fromCompany, fromAddress, fromEmail, fromPhone, toCompany, toAddress, 
    toEmail, toPhone, invoiceNumber, invoiceDate, dueDate, currency, 
-   taxRate, discountRate, notes, documentType, invoiceTemplate, amountPaid, paymentTerms].forEach(field => {
+   taxRate, discountRate, notes, documentType, invoiceTemplate, invoiceColor, amountPaid, paymentTerms].forEach(field => {
     field.addEventListener('input', debounceUpdate);
     field.addEventListener('change', debounceUpdate);
   });
@@ -593,7 +605,7 @@ export async function init() {
 
     const typeLabel = ({ invoice: 'INVOICE', estimate: 'ESTIMATE', quote: 'QUOTE', proforma: 'PRO FORMA INVOICE' })[documentType.value] || 'INVOICE';
     const previewHtml = `
-      <div class="invoice-preview invoice-template-${escapeHtml(invoiceTemplate.value)}">
+      <div class="invoice-preview invoice-template-${escapeHtml(invoiceTemplate.value)}" style="--invoice-accent:${invoiceColor.value}">
         <div class="invoice-document">
           <div class="invoice-header">
             <div class="invoice-brand">
@@ -722,6 +734,7 @@ export async function init() {
       currency: currency.value,
       documentType: documentType.value,
       invoiceTemplate: invoiceTemplate.value,
+      invoiceColor: invoiceColor.value,
       paymentTerms: paymentTerms.value,
       logoDataUrl,
       notes: notes.value
@@ -747,7 +760,7 @@ export async function init() {
     const fields = {
       fromCompany, fromAddress, fromEmail, fromPhone, toCompany, toAddress, toEmail, toPhone,
       invoiceNumber, invoiceDate, dueDate, currency, taxRate, discountRate, notes,
-      documentType, invoiceTemplate, amountPaid, paymentTerms
+      documentType, invoiceTemplate, invoiceColor, amountPaid, paymentTerms
     };
     for (const [key, field] of Object.entries(fields)) {
       if (data[key] !== undefined && data[key] !== null) field.value = String(data[key]);
@@ -756,6 +769,8 @@ export async function init() {
     if (!validCurrencies.has(currency.value)) currency.value = 'USD';
     if (!['invoice', 'estimate', 'quote', 'proforma'].includes(documentType.value)) documentType.value = 'invoice';
     if (!['classic', 'modern', 'minimal'].includes(invoiceTemplate.value)) invoiceTemplate.value = 'classic';
+    const validInvoiceColors = new Set(Array.from(invoiceColor.options, option => option.value));
+    if (!validInvoiceColors.has(invoiceColor.value)) invoiceColor.value = '#2563eb';
     if (typeof data.logoDataUrl === 'string' && data.logoDataUrl.length <= 700000 &&
         /^data:image\/(?:png|jpeg);base64,/i.test(data.logoDataUrl)) {
       logoDataUrl = data.logoDataUrl;
@@ -789,6 +804,7 @@ export async function init() {
     currency.value = 'USD';
     documentType.value = 'invoice';
     invoiceTemplate.value = 'classic';
+    invoiceColor.value = '#2563eb';
     logoDataUrl = '';
     logoUpload.value = '';
     logoPreview.removeAttribute('src');
