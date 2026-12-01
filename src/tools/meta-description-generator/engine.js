@@ -122,7 +122,7 @@ export function findNumericConflicts(title = "", summary = "") {
     const distinctValues = [...new Set(sameDimension.map(fact => fact.value))];
     const titleValuePresent = distinctValues.includes(titleFact.value);
     if (distinctValues.length === 1 && titleValuePresent) continue;
-    if (titleValuePresent && isCoveredByExplicitRange(titleFact.value, sameDimension, summary)) continue;
+    if (isCoveredByExplicitRange(titleFact.value, sameDimension, summary)) continue;
     const conflictingFacts = sameDimension.filter(fact => fact.value !== titleFact.value);
     if (!conflictingFacts.length) continue;
     const key = titleFact.dimension + ":" + titleFact.value;
