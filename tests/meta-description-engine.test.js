@@ -163,5 +163,5 @@ test("requires a page title before generating SEO title options", () => {
 });
 
 test("escapes all HTML attribute delimiters", () => {
-  assert.equal(escapeAttribute(\`A & B < "C" 'D'\`), "A &amp; B &lt; &quot;C&quot; &#39;D&#39;");
+  assert.equal(escapeAttribute("A & B < \"C\" 'D'"), "A &amp; B &lt; &quot;C&quot; &#39;D&#39;");
 });
