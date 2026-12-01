@@ -244,7 +244,7 @@ export async function init() {
     const original = Number(originalInput.value);
     const target = Number(targetInput.value);
     const rawIngredients = ingredientsInput.value;
-    lineCount.textContent = `${rawIngredients.split(/\\r?\\n/).filter(line => line.trim()).length} ingredient lines`;
+    lineCount.textContent = `${rawIngredients.split(/\r?\n/).filter(line => line.trim()).length} ingredient lines`;
     if (!rawIngredients.trim()) {
       if (showValidation) showError("Add at least one ingredient line to scale your recipe.");
       else showPlaceholder();
@@ -259,7 +259,7 @@ export async function init() {
       useFractions: roundInput.checked
     });
     if (!result.ok) {
-      if (showValidation) showError(result.error);
+      showError(result.error);
       return;
     }
     factorDisplay.textContent = `×${result.factorLabel}`;
