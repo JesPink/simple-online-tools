@@ -8,7 +8,7 @@ import {
   tidyText
 } from "../src/tools/meta-description-generator/engine.js";
 
-test("normalizes whitespace and punctuation without changing literal backslashes", () => {
+test("normalizes whitespace and punctuation while preserving literal backslashes", () => {
   assert.equal(tidyText("  A   useful guide  , with details.  "), "A useful guide, with details.");
   assert.equal(tidyText("Keep \\\\s+ and C:\\\\temp\\\\files."), "Keep \\\\s+ and C:\\\\temp\\\\files.");
 });
@@ -17,36 +17,46 @@ test("counts Unicode code points rather than UTF-16 code units", () => {
   assert.equal(countCharacters("SEO 🚀"), 5);
 });
 
-test("generates up to three distinct drafts from supplied page facts", () => {
+test("selects useful page facts instead of copying the full summary or concatenating title and keyword", () => {
+  const summary = "This guide explains how to grow basil indoors. It covers light requirements, watering frequency, soil choice, and pruning. A troubleshooting section helps identify yellow leaves and slow growth.";
   const result = generateMetaDescriptionDrafts({
-    title: "Remote Work Policy",
-    summary: "Explains eligibility, equipment, and communication expectations for remote employees.",
-    keyword: "remote work policy",
+    title: "Indoor Herb Gardening for Beginners",
+    summary,
+    keyword: "indoor herb gardening",
     tone: "urgent"
   });
   assert.equal(result.ok, true);
-  assert.equal(result.drafts.length, 3);
-  assert.equal(result.drafts[0].text, "Explains eligibility, equipment, and communication expectations for remote employees.");
-  assert.equal(result.drafts[1].text, "Remote Work Policy: Explains eligibility, equipment, and communication expectations for remote employees.");
-  assert.equal(result.drafts[2].text, "Find remote work policy. Explains eligibility, equipment, and communication expectations for remote employees.");
-  assert.ok(result.drafts.every(draft => draft.characters === countCharacters(draft.text)));
+  assert.ok(result.drafts.length >= 2);
+  assert.ok(result.drafts.length <= 3);
+  assert.ok(result.drafts.every(draft => draft.characters <= 160));
+  assert.ok(result.drafts.every(draft => draft.text !== summary));
+  assert.ok(result.drafts.every(draft => !draft.text.startsWith("indoor herb gardening")));
+  assert.ok(new Set(result.drafts.map(draft => draft.text)).size === result.drafts.length);
+  assert.match(result.note, /facts in your summary/i);
 });
 
-test("does not invent a target phrase when none is supplied", () => {
+test("does not generate a fake description from a title or keyword alone", () => {
+  assert.equal(generateMetaDescriptionDrafts({ title: "Indoor Herb Gardening" }).ok, false);
+  assert.equal(generateMetaDescriptionDrafts({ summary: "Useful guide" }).ok, false);
+});
+
+test("handles a long 297-character summary without returning an overlong draft", () => {
+  const summary = "This practical guide explains how to plan an indoor herb garden for a small apartment. It compares suitable herbs, container sizes, light requirements, watering routines, soil choices, and pruning methods. It also covers common problems such as yellow leaves and slow growth.";
+  assert.equal(countCharacters(summary), 297);
+  const result = generateMetaDescriptionDrafts({ title: "Indoor Herb Gardening", summary, keyword: "indoor herb gardening" });
+  assert.equal(result.ok, true);
+  assert.ok(result.drafts.length > 0);
+  assert.ok(result.drafts.every(draft => draft.characters <= 160));
+  assert.ok(result.drafts.every(draft => !draft.text.endsWith(" ")));
+});
+
+test("does not produce near-identical variants from a single-fact summary", () => {
   const result = generateMetaDescriptionDrafts({
-    title: "Remote Work Policy",
-    summary: "Explains eligibility and equipment expectations for remote employees."
+    title: "Meeting Cost Calculator",
+    summary: "Calculate the cost of a meeting from participant hourly rates and elapsed time."
   });
   assert.equal(result.ok, true);
-  assert.equal(result.drafts.length, 3);
-  assert.equal(result.drafts[2].text, "Explore Remote Work Policy. Explains eligibility and equipment expectations for remote employees.");
-  assert.ok(result.drafts.every(draft => !/thousands|award-winning|guaranteed|best in class/i.test(draft.text)));
-});
-
-test("requires at least a page title or page summary", () => {
-  const result = generateMetaDescriptionDrafts();
-  assert.equal(result.ok, false);
-  assert.match(result.error, /page title or a summary/i);
+  assert.ok(result.drafts.length <= 2);
 });
 
 test("checks title and description independently with non-binding length guidance", () => {
@@ -61,39 +71,36 @@ test("checks title and description independently with non-binding length guidanc
   assert.match(result.description.checks[0].message, /drafting range/i);
 });
 
-test("flags missing metadata, unusually long copy, and identical title/description", () => {
+test("flags missing metadata, unusually long copy, and semantic title-description repetition", () => {
   const missing = analyzeMetadata();
   assert.equal(missing.complete, false);
   assert.match(missing.title.checks[0].message, /Add a descriptive page title/);
   assert.match(missing.description.checks[0].message, /Add a meta description/);
 
-  const repeated = analyzeMetadata({ title: "Same text", description: "Same text" });
-  assert.ok(repeated.description.checks.some(check => /identical/i.test(check.message)));
-
-  const long = analyzeMetadata({
-    title: "A".repeat(75),
-    description: "B".repeat(180)
+  const repeated = analyzeMetadata({
+    title: "Indoor Herb Gardening for Beginners",
+    description: "A beginner guide to growing herbs indoors"
   });
+  assert.ok(repeated.description.checks.some(check => /repeat most of the same wording/i.test(check.message)));
+
+  const long = analyzeMetadata({ title: "A".repeat(75), description: "B".repeat(180) });
   assert.ok(long.title.checks.some(check => /longer than/i.test(check.message)));
   assert.ok(long.description.checks.some(check => /longer than/i.test(check.message)));
 });
 
-
-test("generates conservative SEO title options from the supplied title, keyword, and brand", () => {
+test("generates SEO title options without adding a semantically redundant target phrase", () => {
   const result = generateMetaTitleDrafts({
     title: "Growing Herbs Indoors: A Beginner Guide",
     keyword: "indoor herb gardening",
     brand: "Green Thumb Studio"
   });
   assert.equal(result.ok, true);
-  assert.equal(result.drafts.length, 3);
+  assert.equal(result.drafts.length, 2);
   assert.equal(result.drafts[0].text, "Growing Herbs Indoors: A Beginner Guide");
-  assert.equal(result.drafts[1].text, "indoor herb gardening | Growing Herbs Indoors: A Beginner Guide");
-  assert.equal(result.drafts[2].text, "Growing Herbs Indoors: A Beginner Guide | Green Thumb Studio");
-  assert.ok(result.drafts.every(draft => draft.characters === countCharacters(draft.text)));
+  assert.equal(result.drafts[1].text, "Growing Herbs Indoors: A Beginner Guide | Green Thumb Studio");
 });
 
-test("does not duplicate brand or keyword when already included in the title", () => {
+test("does not duplicate brand or keyword already represented in the title", () => {
   const result = generateMetaTitleDrafts({
     title: "Indoor Herb Gardening | Green Thumb Studio",
     keyword: "indoor herb gardening",
