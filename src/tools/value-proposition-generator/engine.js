@@ -172,7 +172,7 @@ function buildCandidates(input) {
       "Products and services: " + canvas.productsServices,
       "Pain relievers: " + canvas.painRelievers,
       "Gain creators: " + canvas.gainCreators
-    ].join("\\n"),
+    ].join("\n"),
     canvas,
     guidance: "Use this to check whether your offer maps to a real customer job, pain, and desired gain.",
     reviewNotes: ["Treat this as a fit hypothesis. Validate the customer job, pain, and desired gain with customer research."]
