@@ -765,6 +765,70 @@ test.describe('Recipe Scaler Functionality', () => {
   });
 });
 
+  test("quick scale buttons produce exact half and double quantities", async ({ page }) => {
+    await page.goto('/tools/recipe-scaler/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#ingredients-input').fill('2 cups flour\\n3 eggs\\n2-3 cloves garlic');
+    await page.locator('[data-factor="0.5"]').click();
+    await expect(page.locator('#scale-factor-display')).toHaveText('×0.5');
+    await expect(page.locator('#scaled-recipe')).toContainText('1 cup flour');
+    await expect(page.locator('#scaled-recipe')).toContainText('1 ½ eggs');
+    await expect(page.locator('#scaled-recipe')).toContainText('1–1 ½ cloves garlic');
+
+    await page.locator('[data-factor="2"]').click();
+    await expect(page.locator('#scale-factor-display')).toHaveText('×2');
+    await expect(page.locator('#scaled-recipe')).toContainText('4 cups flour');
+    await expect(page.locator('#scaled-recipe')).toContainText('6 eggs');
+    await expect(page.locator('#scaled-recipe')).toContainText('4–6 cloves garlic');
+  });
+
+  test("recipe scaler safely renders user-supplied HTML as text", async ({ page }) => {
+    await page.goto('/tools/recipe-scaler/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#recipe-title').fill('<img src=x onerror=window.__recipeInjected=true>');
+    await page.locator('#ingredients-input').fill('<img src=x onerror=window.__recipeInjected=true>');
+    await page.locator('#scale-btn').click();
+    await expect(page.locator('#scaled-recipe img')).toHaveCount(0);
+    await expect(page.locator('#scaled-recipe')).toContainText('<img src=x');
+    expect(await page.evaluate(() => window.__recipeInjected)).toBeUndefined();
+  });
+
+  test("recipe scaler flags unchanged lines and fractional egg quantities", async ({ page }) => {
+    await page.goto('/tools/recipe-scaler/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#original-servings').fill('4');
+    await page.locator('#target-servings').fill('6');
+    await page.locator('#ingredients-input').fill('3 large eggs\\nSalt to taste');
+    await page.locator('#scale-btn').click();
+    await expect(page.locator('#review-notes')).toContainText('Fractional eggs');
+    await expect(page.locator('#review-notes')).toContainText('kept unchanged');
+  });
+
+  test("recipe scaler clears results and validates invalid serving counts", async ({ page }) => {
+    await page.goto('/tools/recipe-scaler/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#ingredients-input').fill('2 cups flour');
+    await page.locator('#scale-btn').click();
+    await expect(page.locator('#copy-btn')).toBeEnabled();
+    await page.locator('#target-servings').fill('0');
+    await page.locator('#scale-btn').click();
+    await expect(page.locator('#scaled-recipe')).toContainText('target serving count');
+    await expect(page.locator('#copy-btn')).toBeDisabled();
+    await page.locator('#clear-btn').click();
+    await expect(page.locator('#scaled-recipe')).toContainText('Your adjusted ingredient list');
+  });
+
+  test("recipe scaler can download the adjusted ingredient list", async ({ page }) => {
+    await page.goto('/tools/recipe-scaler/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#ingredients-input').fill('2 cups flour');
+    await page.locator('#scale-btn').click();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download-btn').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('scaled-recipe.txt');
+  });
+
 // ============================================================
 // SEO CONTENT ACCURACY REGRESSION TESTS
 // ============================================================
