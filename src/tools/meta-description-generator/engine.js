@@ -1,6 +1,42 @@
 const STOP_WORDS = new Set("a an and are as at be by for from how in into is it of on or that the their this to with your you".split(" "));
 const MAX_DESCRIPTION_LENGTH = 160;
 
+const MEASUREMENT_UNITS = new Map([
+  ["l","volume"], ["liter","volume"], ["liters","volume"], ["litre","volume"], ["litres","volume"],
+  ["ml","volume-ml"], ["w","power"], ["watt","power"], ["watts","power"], ["kw","power-kw"],
+  ["kg","mass-kg"], ["g","mass-g"], ["cm","length-cm"], ["mm","length-mm"], ["%","percent"],
+  ["°c","temperature-c"], ["c","temperature-c"], ["°f","temperature-f"], ["f","temperature-f"],
+  ["year","time-years"], ["years","time-years"], ["yr","time-years"]
+]);
+
+export function findNumericConflicts(title = "", summary = "") {
+  const pattern = /(\d+(?:[.,]\d+)?)\s*(%|°\s?[cf]|lit(?:er|re)s?|ml|kw|w|watts?|kg|g|cm|mm|years?|yr)\b/giu;
+  const extract = value => Array.from(String(value ?? "").matchAll(pattern), match => {
+    const rawUnit = match[2].toLocaleLowerCase().replace(/\s+/g, "");
+    return {
+      value: Number(match[1].replace(",", ".")),
+      unit: MEASUREMENT_UNITS.get(rawUnit) || rawUnit,
+      source: match[0]
+    };
+  });
+  const titleFacts = extract(title);
+  const summaryFacts = extract(summary);
+  const conflicts = [];
+  for (const titleFact of titleFacts) {
+    for (const summaryFact of summaryFacts) {
+      if (titleFact.unit === summaryFact.unit && titleFact.value !== summaryFact.value) {
+        const key = titleFact.unit + ":" + titleFact.value + ":" + summaryFact.value;
+        if (!conflicts.some(item => item.key === key)) {
+          conflicts.push({ key, titleValue: titleFact.source, summaryValue: summaryFact.source });
+        }
+      }
+    }
+  }
+  return conflicts.map(item => "Conflicting numeric details: the page title says “" + item.titleValue +
+    "” but the summary says “" + item.summaryValue + "”. Verify the correct value before publishing.");
+}
+
+
 export function tidyText(value) {
   return String(value ?? "")
     .replace(/&nbsp;|&#160;/gi, " ")
@@ -120,6 +156,7 @@ export function generateMetaDescriptionDrafts({ title = "", summary = "", keywor
   return {
     ok: true,
     drafts,
+    warnings: findNumericConflicts(cleanTitle, cleanSummary),
     note: "Suggestions are selected and shortened from facts in your summary. Review for accuracy and edit before publishing."
   };
 }
