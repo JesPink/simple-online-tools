@@ -1,0 +1,147 @@
+import { test, expect } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
+
+async function openInvoice(page) {
+  await page.goto('/tools/invoice-generator/');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('#invoice-preview')).toBeVisible();
+}
+
+async function fillValidInvoice(page) {
+  await page.locator('#from-company').fill('Northstar Design Studio');
+  await page.locator('#from-address').fill('10 Market Street\nSan Francisco, CA');
+  await page.locator('#from-email').fill('billing@example.com');
+  await page.locator('#to-company').fill('Acme Client');
+  await page.locator('#to-address').fill('20 Main Street\nNew York, NY');
+  await page.locator('#to-email').fill('accounts@acme.example');
+  await page.locator('#invoice-number').fill('INV-2026-001');
+  await page.locator('#invoice-date').fill('2026-12-01');
+  await page.locator('#due-date').fill('2026-12-31');
+  await page.locator('#item-description-0').fill('Website design');
+  await page.locator('#item-quantity-0').fill('2');
+  await page.locator('#item-rate-0').fill('125.25');
+}
+
+test.describe('Invoice Generator end-to-end', () => {
+  test('calculates line items, discount, tax, amount paid and balance due', async ({ page }) => {
+    await openInvoice(page);
+    await fillValidInvoice(page);
+    await page.locator('#discount-rate').fill('10');
+    await page.locator('#tax-rate').fill('8.25');
+    await page.locator('#amount-paid').fill('100');
+    await expect(page.locator('#invoice-preview .total-row').filter({ hasText: 'Subtotal:' })).toContainText('$250.50');
+    await expect(page.locator('#invoice-preview .total-row').filter({ hasText: 'Discount (10%)' })).toContainText('$25.05');
+    await expect(page.locator('#invoice-preview .total-row').filter({ hasText: 'Tax (8.25%)' })).toContainText('$18.60');
+    await expect(page.locator('#invoice-preview .total-row').filter({ hasText: 'Balance Due:' })).toContainText('$144.05');
+  });
+
+  test('persists all sender, client, item, document and payment fields after reload', async ({ page }) => {
+    await openInvoice(page);
+    await fillValidInvoice(page);
+    await page.locator('#document-type').selectOption('quote');
+    await page.locator('#invoice-template').selectOption('modern');
+    await page.locator('#currency').selectOption('EUR');
+    await page.locator('#payment-terms').fill('Due within 14 days');
+    await page.locator('#notes').fill('Thank you for your business.');
+    await page.locator('#amount-paid').fill('50');
+    await page.waitForTimeout(500);
+    await page.reload();
+    await expect(page.locator('#from-company')).toHaveValue('Northstar Design Studio');
+    await expect(page.locator('#to-company')).toHaveValue('Acme Client');
+    await expect(page.locator('#to-email')).toHaveValue('accounts@acme.example');
+    await expect(page.locator('#item-description-0')).toHaveValue('Website design');
+    await expect(page.locator('#item-quantity-0')).toHaveValue('2');
+    await expect(page.locator('#item-rate-0')).toHaveValue('125.25');
+    await expect(page.locator('#document-type')).toHaveValue('quote');
+    await expect(page.locator('#invoice-template')).toHaveValue('modern');
+    await expect(page.locator('#currency')).toHaveValue('EUR');
+    await expect(page.locator('#payment-terms')).toHaveValue('Due within 14 days');
+    await expect(page.locator('#notes')).toHaveValue('Thank you for your business.');
+    await expect(page.locator('#amount-paid')).toHaveValue('50');
+  });
+
+  test('supports estimate and quote document labels plus all three layouts', async ({ page }) => {
+    await openInvoice(page);
+    await page.locator('#document-type').selectOption('estimate');
+    await page.locator('#invoice-template').selectOption('minimal');
+    await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('ESTIMATE');
+    await expect(page.locator('#invoice-preview > .invoice-preview')).toHaveClass(/invoice-template-minimal/);
+    await page.locator('#document-type').selectOption('quote');
+    await page.locator('#invoice-template').selectOption('modern');
+    await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('QUOTE');
+    await expect(page.locator('#invoice-preview > .invoice-preview')).toHaveClass(/invoice-template-modern/);
+  });
+
+  test('uses zero-decimal currency precision for JPY', async ({ page }) => {
+    await openInvoice(page);
+    await page.locator('#currency').selectOption('JPY');
+    await page.locator('#item-description-0').fill('Consulting');
+    await page.locator('#item-quantity-0').fill('1');
+    await page.locator('#item-rate-0').fill('1234.56');
+    await expect(page.locator('#invoice-preview .total-final').first()).toContainText('￥1,235');
+  });
+
+  test('blocks PDF generation for invalid dates and missing required details', async ({ page }) => {
+    await openInvoice(page);
+    await page.locator('#generate-pdf-btn').click();
+    await expect(page.locator('#invoice-status')).toContainText('Enter your business or name');
+    await fillValidInvoice(page);
+    await page.locator('#due-date').fill('2026-11-30');
+    await page.locator('#generate-pdf-btn').click();
+    await expect(page.locator('#invoice-status')).toContainText('due date cannot be earlier');
+  });
+
+  test('renders untrusted business and item text without creating HTML elements', async ({ page }) => {
+    await openInvoice(page);
+    await page.locator('#from-company').fill('<img src=x onerror=alert(1)>');
+    await page.locator('#to-company').fill('Client');
+    await page.locator('#item-description-0').fill('<svg onload=alert(1)>');
+    await expect(page.locator('#invoice-preview img, #invoice-preview svg')).toHaveCount(0);
+    await expect(page.locator('#invoice-preview .company-name').first()).toContainText('<img src=x onerror=alert(1)>');
+  });
+
+  test('exports a readable PDF with automatic pages for long invoices', async ({ page }) => {
+    await openInvoice(page);
+    await fillValidInvoice(page);
+    for (let index = 2; index <= 60; index += 1) {
+      await page.locator('#add-item-btn').click();
+      const row = page.locator('.item-row').nth(index - 1);
+      await row.locator('.item-description').fill(`Additional service line ${index} with a detailed description`);
+      await row.locator('.item-quantity').fill('1');
+      await row.locator('.item-rate').fill('12.50');
+    }
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#generate-pdf-btn').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toContain('invoice-INV-2026-001.pdf');
+    const stream = await download.createReadStream();
+    const chunks = [];
+    for await (const chunk of stream) chunks.push(chunk);
+    const pdf = await PDFDocument.load(Buffer.concat(chunks));
+    expect(pdf.getPageCount()).toBeGreaterThan(1);
+  });
+
+  test('clears the form and saved draft', async ({ page }) => {
+    await openInvoice(page);
+    await fillValidInvoice(page);
+    await page.waitForTimeout(400);
+    await page.locator('#clear-form-btn').click();
+    await expect(page.locator('#from-company')).toHaveValue('');
+    await expect(page.locator('#to-company')).toHaveValue('');
+    await expect(page.locator('#item-description-0')).toHaveValue('');
+    await page.reload();
+    await expect(page.locator('#from-company')).toHaveValue('');
+    await expect(page.locator('#to-company')).toHaveValue('');
+  });
+
+  test('keeps the tool within a narrow mobile viewport', async ({ page }) => {
+    await openInvoice(page);
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      page: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport + 1);
+    await expect(page.locator('#generate-pdf-btn')).toBeVisible();
+    await expect(page.locator('#currency')).toBeVisible();
+  });
+});
