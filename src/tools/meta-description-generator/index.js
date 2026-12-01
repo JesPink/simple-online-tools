@@ -208,8 +208,19 @@ export async function init() {
     byId("serp-title").textContent = title || "Your page title";
     byId("serp-description").textContent = description || "Your meta description will appear here as you write or check it.";
     byId("serp-url").textContent = safeDisplayUrl(url);
-    byId("preview-title-width").textContent = title ? countCharacters(title) + " chars" : "—";
-    byId("preview-description-width").textContent = description ? countCharacters(description) + " chars" : "—";
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (context) {
+      context.font = "20px Arial";
+      const titleWidth = title ? Math.round(context.measureText(title).width) + " px" : "—";
+      context.font = "14px Arial";
+      const descriptionWidth = description ? Math.round(context.measureText(description).width) + " px" : "—";
+      byId("preview-title-width").textContent = title ? titleWidth + " · " + countCharacters(title) + " chars" : "—";
+      byId("preview-description-width").textContent = description ? descriptionWidth + " · " + countCharacters(description) + " chars" : "—";
+    } else {
+      byId("preview-title-width").textContent = title ? countCharacters(title) + " chars" : "—";
+      byId("preview-description-width").textContent = description ? countCharacters(description) + " chars" : "—";
+    }
   }
 
   function safeDisplayUrl(value) {
@@ -246,11 +257,13 @@ export async function init() {
     const count = document.createElement("span");
     count.className = "variant-count";
     count.textContent = draft.characters + " characters";
+    const isSelected = draft.text === selectedDescription;
+    if (isSelected) card.classList.add("is-selected");
     const use = document.createElement("button");
     use.type = "button";
     use.className = "btn btn-secondary btn-sm use-variant-btn";
-    use.textContent = index === 0 ? "Selected" : "Use this draft";
-    use.disabled = index === 0;
+    use.textContent = isSelected ? "Selected" : "Use this draft";
+    use.disabled = isSelected;
     use.addEventListener("click", () => selectDraft(draft.text), { signal });
     footer.append(count, use);
     card.append(label, text, footer);
@@ -274,8 +287,8 @@ export async function init() {
     previewTitle.textContent = "Choose a description draft";
     metaPreview.append(previewTitle);
     generatedDrafts.forEach((draft, index) => {
+      if (index > 0 && !expanded) return;
       const card = makeDraftCard(draft, index);
-      if (draft.text === selectedDescription) card.classList.add("is-selected");
       metaPreview.append(card);
     });
     if (generatedDrafts.length > 1 && !expanded) {
