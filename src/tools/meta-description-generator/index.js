@@ -340,8 +340,9 @@ export async function init() {
     descriptionEditor.value = text;
     setLengthFeedback(text);
     setPreview(selectedMetaTitle || pageTitle.value, text, "");
-    copyBtn.disabled = false;
-    copyTagsBtn.disabled = false;
+    const hasFactConflicts = generatedWarnings.length > 0;
+    copyBtn.disabled = hasFactConflicts;
+    copyTagsBtn.disabled = hasFactConflicts;
   }
 
   function renderTitleDrafts() {
@@ -399,6 +400,9 @@ export async function init() {
         item.textContent = message;
         warning.append(item);
       });
+      const action = document.createElement("p");
+      action.textContent = "Correct the page title or source summary, then regenerate. Copying is disabled until the conflict is resolved.";
+      warning.append(action);
       metaPreview.append(warning);
     }
     generatedDrafts.forEach((draft, index) => {
@@ -478,8 +482,9 @@ export async function init() {
     setLengthFeedback(selectedDescription);
     renderTitleDrafts();
     setPreview(selectedMetaTitle || pageTitle.value, selectedDescription, "");
-    copyBtn.disabled = !selectedDescription;
-    copyTagsBtn.disabled = !selectedDescription;
+    const hasFactConflicts = generatedWarnings.length > 0;
+    copyBtn.disabled = !selectedDescription || hasFactConflicts;
+    copyTagsBtn.disabled = !selectedDescription || hasFactConflicts;
     window.simpleOnlineToolAnalytics?.trackComplete("generate");
   }
 
@@ -651,8 +656,9 @@ export async function init() {
     }
     setLengthFeedback(selectedDescription);
     setPreview(selectedMetaTitle || pageTitle.value, selectedDescription, "");
-    copyBtn.disabled = !selectedDescription.trim();
-    copyTagsBtn.disabled = !selectedDescription.trim();
+    const hasFactConflicts = generatedWarnings.length > 0;
+    copyBtn.disabled = !selectedDescription.trim() || hasFactConflicts;
+    copyTagsBtn.disabled = !selectedDescription.trim() || hasFactConflicts;
   }, { signal });
 
   byId("generate-btn").addEventListener("click", generate, { signal });
