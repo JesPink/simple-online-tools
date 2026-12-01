@@ -1,13 +1,11 @@
 const STOP_WORDS = new Set("a an and are as at be by for from how in into is it of on or that the their this to with your you".split(" "));
 const MAX_DESCRIPTION_LENGTH = 160;
-const MAX_TITLE_LENGTH = 70;
 
 export function tidyText(value) {
   return String(value ?? "")
-    .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;|&#160;/gi, " ")
-    .replace(/\s+/g, " ")
-    .replace(/\s+([.,!?:;])/g, "$1")
+    .replace(/\\s+/g, " ")
+    .replace(/\\s+([.,!?:;])/g, "$1")
     .trim();
 }
 
@@ -16,7 +14,13 @@ export function countCharacters(value) {
 }
 
 function words(value) {
-  return (tidyText(value).toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+  return (tidyText(value).toLocaleLowerCase().match(/[\\p{L}\\p{N}]+/gu) || [])
+    .map(word => {
+      if (word.length > 6 && word.endsWith("ing")) return word.slice(0, -3);
+      if (word.length > 4 && word.endsWith("s")) return word.slice(0, -1);
+      if (word.length > 5 && word.endsWith("ed")) return word.slice(0, -2);
+      return word;
+    })
     .filter(word => word.length > 1 && !STOP_WORDS.has(word));
 }
 
@@ -46,15 +50,16 @@ function trimAtWord(value, limit = MAX_DESCRIPTION_LENGTH) {
   const slice = Array.from(text).slice(0, limit - 1).join("");
   const boundary = slice.lastIndexOf(" ");
   const safe = boundary >= Math.floor(limit * 0.65) ? slice.slice(0, boundary) : slice;
-  return safe.replace(/[\s,;:—-]+$/g, "") + "…";
+  return safe.replace(/[\\s,;:—-]+$/g, "") + "…";
 }
 
 function cleanLead(value) {
-  return tidyText(value)
-    .replace(/^(?:in this (?:article|guide|post|page)|this (?:article|guide|page) (?:explains|covers|shows|discusses)|learn about)\s+/i, "")
-    .replace(/^(?:the page|this page)\s+(?:is about|covers|explains)\s+/i, "")
-    .replace(/\s+/g, " ")
+  const cleaned = tidyText(value)
+    .replace(/^(?:in this (?:article|guide|post|page)|this (?:article|guide|page) (?:explains|covers|shows|discusses)|(?:explains|covers|describes|outlines|details|includes|provides|shows|introduces)\\s+|learn about)\\s*/i, "")
+    .replace(/^(?:the page|this page)\\s+(?:is about|covers|explains)\\s+/i, "")
+    .replace(/\\s+/g, " ")
     .trim();
+  return cleaned.replace(/^([a-z])/, character => character.toLocaleUpperCase());
 }
 
 function sentenceScore(sentence, title, keyword, index) {
@@ -62,7 +67,7 @@ function sentenceScore(sentence, title, keyword, index) {
   const relevance = overlapRatio(sentence, query);
   const detailWords = words(sentence).length;
   const usefulLength = Math.min(countCharacters(sentence), 150) / 150;
-  const penalty = /^(?:welcome|introduction|in this article|in this post)\b/i.test(sentence) ? 0.35 : 0;
+  const penalty = /^(?:welcome|introduction|in this article|in this post)\\b/i.test(sentence) ? 0.35 : 0;
   return relevance * 5 + Math.min(detailWords, 18) * 0.08 + usefulLength * 0.4 - penalty - index * 0.015;
 }
 
@@ -97,7 +102,7 @@ function uniqueDrafts(candidates) {
   return drafts.slice(0, 3);
 }
 
-export function generateMetaDescriptionDrafts({ title = "", summary = "", keyword = "", tone = "professional" } = {}) {
+export function generateMetaDescriptionDrafts({ title = "", summary = "", keyword = "" } = {}) {
   const cleanTitle = tidyText(title);
   const cleanSummary = tidyText(summary);
   const cleanKeyword = tidyText(keyword);
@@ -121,7 +126,7 @@ export function generateMetaDescriptionDrafts({ title = "", summary = "", keywor
   return {
     ok: true,
     drafts,
-    note: "Drafts are selected and shortened from the facts in your summary. Review them for accuracy and edit before publishing."
+    note: "Suggestions are selected and shortened from facts in your summary. Review for accuracy and edit before publishing."
   };
 }
 
@@ -134,7 +139,7 @@ export function analyzeMetadata({ title = "", description = "" } = {}) {
   const descriptionChecks = [];
 
   if (!cleanTitle) titleChecks.push({ type: "warning", message: "Add a descriptive page title." });
-  else if (titleLength > MAX_TITLE_LENGTH) titleChecks.push({ type: "warning", message: "This title is longer than a common 50–60 character drafting range. Review its wording and preview." });
+  else if (titleLength > 60) titleChecks.push({ type: "warning", message: "This title is longer than a common 50–60 character drafting range. Review its wording and preview." });
   else if (titleLength < 25) titleChecks.push({ type: "info", message: "This title is concise. Check that it identifies the page clearly." });
   else titleChecks.push({ type: "success", message: "The title is within a common drafting range." });
 
@@ -143,7 +148,7 @@ export function analyzeMetadata({ title = "", description = "" } = {}) {
   else if (descriptionLength < 70) descriptionChecks.push({ type: "info", message: "This description is short. Consider adding a useful page-specific detail if one is missing." });
   else descriptionChecks.push({ type: "success", message: "The description is within a common drafting range." });
 
-  if (cleanTitle && cleanDescription && overlapRatio(cleanTitle, cleanDescription) > 0.85) {
+  if (cleanTitle && cleanDescription && overlapRatio(cleanTitle, cleanDescription) > 0.65) {
     descriptionChecks.push({ type: "warning", message: "The title and description repeat most of the same wording. Use the description to add a distinct page detail." });
   }
   return {
