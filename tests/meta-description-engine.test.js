@@ -166,3 +166,18 @@ test("requires a page title before generating SEO title options", () => {
 test("escapes all HTML attribute delimiters", () => {
   assert.equal(escapeAttribute("A & B < \"C\" 'D'"), "A &amp; B &lt; &quot;C&quot; &#39;D&#39;");
 });
+
+
+test("fallback sentence parsing preserves decimal measurements when Intl.Segmenter is unavailable", () => {
+  const original = Intl.Segmenter;
+  try {
+    Intl.Segmenter = undefined;
+    const title = "Stainless Steel Pour-Over Kettle (0.9L)";
+    const summary = title + ": 0.9L capacity, 1200W heating base, and a 2-year warranty.";
+    const result = generateMetaDescriptionDrafts({ title, summary });
+    assert.equal(result.ok, false);
+    assert.match(result.error, /fragment or feature list/i);
+  } finally {
+    Intl.Segmenter = original;
+  }
+});
