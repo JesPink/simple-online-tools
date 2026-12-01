@@ -77,3 +77,26 @@ export function escapeAttribute(value) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[character]);
 }
+
+
+export function generateMetaTitleDrafts({ title = "", keyword = "", brand = "" } = {}) {
+  const cleanTitle = tidyText(title);
+  const cleanKeyword = tidyText(keyword);
+  const cleanBrand = tidyText(brand);
+  if (!cleanTitle) return { ok: false, drafts: [] };
+  const candidates = [cleanTitle];
+  if (cleanKeyword && !cleanTitle.toLocaleLowerCase().includes(cleanKeyword.toLocaleLowerCase())) {
+    candidates.push(cleanKeyword + " | " + cleanTitle);
+  }
+  if (cleanBrand && !cleanTitle.toLocaleLowerCase().includes(cleanBrand.toLocaleLowerCase())) {
+    candidates.push(cleanTitle + " | " + cleanBrand);
+  }
+  const drafts = [];
+  for (const candidate of candidates) {
+    const text = tidyText(candidate);
+    if (text && !drafts.some(item => item.text.toLocaleLowerCase() === text.toLocaleLowerCase())) {
+      drafts.push({ text, characters: countCharacters(text) });
+    }
+  }
+  return { ok: true, drafts: drafts.slice(0, 3) };
+}
