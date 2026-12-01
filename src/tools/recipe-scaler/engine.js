@@ -156,23 +156,35 @@ export function scaleIngredientLine(rawLine, factor, options = {}) {
 
 export function scaleRecipe(input = {}) {
   const originalServings = Number(input.originalServings);
-  const targetServings = Number(input.targetServings);
-  const lines = Array.isArray(input.ingredients) ? input.ingredients : String(input.ingredients ?? "").split(/\r?\n/);
+  const suppliedFactor = input.factor == null ? null : Number(input.factor);
+  const requestedTarget = input.targetServings == null ? null : Number(input.targetServings);
+  const lines = Array.isArray(input.ingredients) ? input.ingredients : String(input.ingredients ?? "").split(/\\r?\\n/);
   if (!Number.isFinite(originalServings) || !Number.isInteger(originalServings) || originalServings < 1 || originalServings > 10000) {
     return { ok: false, error: "Enter an original serving count between 1 and 10,000." };
   }
-  if (!Number.isFinite(targetServings) || !Number.isInteger(targetServings) || targetServings < 1 || targetServings > 10000) {
-    return { ok: false, error: "Enter a target serving count between 1 and 10,000." };
+  let factor;
+  let targetServings;
+  if (suppliedFactor != null) {
+    if (!Number.isFinite(suppliedFactor) || suppliedFactor < 0.01 || suppliedFactor > 1000) {
+      return { ok: false, error: "Choose a scale factor between 0.01× and 1,000×." };
+    }
+    factor = suppliedFactor;
+    targetServings = originalServings * factor;
+  } else {
+    if (!Number.isFinite(requestedTarget) || !Number.isInteger(requestedTarget) || requestedTarget < 1 || requestedTarget > 10000) {
+      return { ok: false, error: "Enter a target serving count between 1 and 10,000." };
+    }
+    targetServings = requestedTarget;
+    factor = targetServings / originalServings;
   }
   const nonEmptyLines = lines.map(String).filter(line => line.trim());
   if (!nonEmptyLines.length) return { ok: false, error: "Add at least one ingredient line." };
   if (nonEmptyLines.length > 300) return { ok: false, error: "A recipe can contain up to 300 ingredient lines." };
-  const factor = targetServings / originalServings;
   const ingredients = nonEmptyLines.map(line => scaleIngredientLine(line, factor, { useFractions: input.useFractions }));
   const unchangedCount = ingredients.filter(item => !item.scaled).length;
   const warnings = [];
   if (unchangedCount) warnings.push(`${unchangedCount} line(s) were kept unchanged because no leading quantity was recognized. Review them manually.`);
-  if (ingredients.some(item => item.scaled && /\b(?:egg|eggs)\b/i.test(item.ingredient) && !Number.isInteger(item.scaledMin))) {
+  if (ingredients.some(item => item.scaled && /\\b(?:egg|eggs)\\b/i.test(item.ingredient) && !Number.isInteger(item.scaledMin))) {
     warnings.push("Fractional eggs are approximate: beat the egg and weigh or measure the portion you need.");
   }
   if (factor >= 3 || factor <= 0.25) warnings.push("Large scaling changes can affect seasoning, pan capacity, texture, and cooking time. Check the recipe as it cooks.");
