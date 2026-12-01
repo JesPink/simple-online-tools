@@ -325,7 +325,7 @@ export async function init() {
   // Set due date to 30 days from now
   const dueDateTime = new Date();
   dueDateTime.setDate(dueDateTime.getDate() + 30);
-  dueDate.value = dueDateTime.toISOString().split('T')[0];
+  dueDate.value = toLocalDateInput(dueDateTime);
 
   // Generate unique invoice number
   invoiceNumber.value = `INV-${Date.now().toString().slice(-6)}`;
@@ -341,8 +341,8 @@ export async function init() {
     
     // Smart debouncing: longer delay for complex operations
     const delay = items.length > 10 ? 300 : 100;
-    
     window.invoiceGeneratorTimeout = setTimeout(() => {
+      items.forEach(updateItemAmount);
       updatePreview();
       saveFormData();
     }, delay);
@@ -384,6 +384,10 @@ export async function init() {
   });
 
   function addItem() {
+    if (items.length >= 200) {
+      showStatus('An invoice can contain no more than 200 line items.', true);
+      return;
+    }
     const itemIndex = nextItemId++;
     const itemHtml = `
       <div class="item-row" data-index="${itemIndex}">
@@ -463,7 +467,13 @@ export async function init() {
   }
 
   function updateItemAmount(item) {
-    item.amount = item.quantity * item.rate;
+    const quantity = Math.max(0.000001, Math.min(Number(item.quantity) || 0, 1_000_000));
+    const rate = Math.max(0, Math.min(Number(item.rate) || 0, 1_000_000));
+    try {
+      item.amount = calculateInvoiceTotals([{ quantity, rate }], { currency: currency.value }).items[0].amount;
+    } catch {
+      item.amount = 0;
+    }
     item.elements.amountEl.value = formatCurrency(item.amount);
   }
 
@@ -485,10 +495,20 @@ export async function init() {
   }
 
   function calculateTotals() {
-    return calculateInvoiceTotals(items, {
-      taxRate: taxRate.value || 0,
-      discountRate: discountRate.value || 0,
-      amountPaid: amountPaid.value || 0
+    const safeNumber = value => {
+      const number = Number(value);
+      return Number.isFinite(number) && number >= 0 ? Math.min(number, 1_000_000) : 0;
+    };
+    const previewItems = items.map(item => ({
+      ...item,
+      quantity: Math.max(0.000001, safeNumber(item.quantity)),
+      rate: safeNumber(item.rate)
+    }));
+    return calculateInvoiceTotals(previewItems, {
+      currency: currency.value || 'USD',
+      taxRate: Math.min(100, safeNumber(taxRate.value)),
+      discountRate: Math.min(100, safeNumber(discountRate.value)),
+      amountPaid: safeNumber(amountPaid.value)
     });
   }
 
@@ -509,9 +529,7 @@ export async function init() {
 
   function updatePreview() {
     const totals = calculateTotals();
-    const symbol = currencySymbols[currency.value] || '$';
-
-    const itemsHtml = items.map(item => `
+    const itemsHtml = totals.items.map(item => `
       <tr>
         <td class="item-desc">${escapeHtml(item.description || 'Service/Product')}</td>
         <td class="item-qty">${item.quantity}</td>
@@ -622,7 +640,7 @@ export async function init() {
   }
 
   function updateZoom() {
-    const previewElement = document.querySelector('.invoice-preview');
+    const previewElement = document.querySelector('#invoice-preview > .invoice-preview');
     if (previewElement) {
       // On mobile, don't let zoom go above 100% to prevent overflow
       const isMobile = window.innerWidth <= 767;
@@ -643,9 +661,14 @@ export async function init() {
   }
 
   function saveFormData() {
-    const data = { ...getInvoiceData(), fromAddress: fromAddress.value, toAddress: toAddress.value,
-      currency: currency.value, documentType: documentType.value, invoiceTemplate: invoiceTemplate.value,
-      paymentTerms: paymentTerms.value, notes: notes.value };
+    const data = {
+      ...getInvoiceData(),
+      currency: currency.value,
+      documentType: documentType.value,
+      invoiceTemplate: invoiceTemplate.value,
+      paymentTerms: paymentTerms.value,
+      notes: notes.value
+    };
     try {
       localStorage.setItem('invoiceGeneratorData', JSON.stringify(data));
     } catch (error) {
@@ -665,7 +688,34 @@ export async function init() {
       return;
     }
     const fields = {
-      fromCompany, fromAddress, fromEmail, fromPhone, toCompany, toAddress,  function clearForm() {
+      fromCompany, fromAddress, fromEmail, fromPhone, toCompany, toAddress, toEmail, toPhone,
+      invoiceNumber, invoiceDate, dueDate, currency, taxRate, discountRate, notes,
+      documentType, invoiceTemplate, amountPaid, paymentTerms
+    };
+    for (const [key, field] of Object.entries(fields)) {
+      if (data[key] !== undefined && data[key] !== null) field.value = String(data[key]);
+    }
+    const validCurrencies = new Set(Array.from(currency.options, option => option.value));
+    if (!validCurrencies.has(currency.value)) currency.value = 'USD';
+    if (!['invoice', 'estimate', 'quote'].includes(documentType.value)) documentType.value = 'invoice';
+    if (!['classic', 'modern', 'minimal'].includes(invoiceTemplate.value)) invoiceTemplate.value = 'classic';
+
+    if (Array.isArray(data.items)) {
+      data.items.slice(0, 200).forEach(saved => {
+        addItem();
+        const item = items[items.length - 1];
+        item.description = String(saved.description ?? '');
+        item.quantity = Number(saved.quantity) || 1;
+        item.rate = Number(saved.rate) || 0;
+        item.elements.descriptionEl.value = item.description;
+        item.elements.quantityEl.value = String(item.quantity);
+        item.elements.rateEl.value = String(item.rate);
+        updateItemAmount(item);
+      });
+    }
+  }
+
+  function clearForm() {
     [fromCompany, fromAddress, fromEmail, fromPhone, toCompany, toAddress,
      toEmail, toPhone, taxRate, discountRate, notes, amountPaid, paymentTerms].forEach(field => { field.value = ''; });
     invoiceDate.value = today;
@@ -679,9 +729,12 @@ export async function init() {
     items = [];
     itemsContainer.innerHTML = '';
     addItem();
-    try { localStorage.removeItem('invoiceGeneratorData'); }
-    catch (error) { showStatus('The form was cleared, but the saved draft could not be removed from browser storage.', true); return; }
-    showStatus('Form cleared. Your next invoice is ready.');
+    try {
+      localStorage.removeItem('invoiceGeneratorData');
+      showStatus('Form cleared. Your next invoice is ready.');
+    } catch (error) {
+      showStatus('The form was cleared, but the saved draft could not be removed from browser storage.', true);
+    }
     updatePreview();
   }
 
