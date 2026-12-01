@@ -1014,3 +1014,80 @@ test.describe('PDF Metadata Editor behavior', () => {
     await expect(page.locator('#metadata-display')).not.toContainText('First selected PDF');
   });
 });
+
+
+test.describe('Meta Description Generator and Checker E2E', () => {
+  test('generates distinct drafts from supplied page details without inventing claims', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#page-title').fill('Remote Work Policy');
+    await page.locator('#content-summary').fill('Explains eligibility, equipment, and communication expectations for remote employees.');
+    await page.locator('#target-keyword').fill('remote work policy');
+    await page.locator('#tone-select').selectOption('urgent');
+    await page.locator('#generate-btn').click();
+
+    await expect(page.locator('.meta-text').first()).toHaveText('Explains eligibility, equipment, and communication expectations for remote employees.');
+    await page.locator('#show-more-btn').click();
+    await expect(page.locator('.variant-text')).toHaveCount(2);
+    await expect(page.locator('.variant-text').nth(0)).toHaveText('Remote Work Policy: Explains eligibility, equipment, and communication expectations for remote employees.');
+    await expect(page.locator('.variant-text').nth(1)).toHaveText('Find remote work policy. Explains eligibility, equipment, and communication expectations for remote employees.');
+    await expect(page.locator('#copy-btn')).toBeEnabled();
+    await expect(page.locator('#copy-tags-btn')).toBeEnabled();
+    await expect(page.locator('#serp-title')).toHaveText('Remote Work Policy');
+  });
+
+  test('checks title and description together with advisory length guidance', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#checker-tab').click();
+    await page.locator('#check-title').fill('A Clear Page Title for a Useful Guide');
+    await page.locator('#check-description').fill('A practical guide with clear steps, examples, and useful details to help readers complete the task with confidence.');
+    await expect(page.locator('#check-results')).toContainText('characters');
+    await expect(page.locator('#check-results')).toContainText('common drafting range');
+    await expect(page.locator('#serp-title')).toHaveText('A Clear Page Title for a Useful Guide');
+    await expect(page.locator('#serp-description')).toContainText('A practical guide');
+    await expect(page.locator('#copy-checked-tags-btn')).toBeEnabled();
+  });
+
+  test('extracts title and meta description from pasted HTML without rendering supplied markup', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#checker-tab').click();
+    const html = '<!doctype html><html><head><title>Example Product Page</title><meta name="description" content="Features, sizing, and delivery details for the example product."><script>window.__htmlImportExecuted = true</script></head><body><img src=x onerror="window.__htmlImportExecuted = true"></body></html>';
+    await page.locator('#html-source').fill(html);
+    await page.locator('#extract-html-btn').click();
+    await expect(page.locator('#check-title')).toHaveValue('Example Product Page');
+    await expect(page.locator('#check-description')).toHaveValue('Features, sizing, and delivery details for the example product.');
+    await expect(page.locator('#import-status')).toContainText('extracted');
+    expect(await page.evaluate(() => window.__htmlImportExecuted)).toBeUndefined();
+  });
+
+  test('handles empty inputs and clears generator and checker state', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('#meta-preview')).toContainText('Enter a page title');
+    await page.locator('#page-title').fill('Example guide');
+    await page.locator('#content-summary').fill('A guide with practical examples.');
+    await page.locator('#generate-btn').click();
+    await page.locator('#clear-btn').click();
+    await expect(page.locator('#page-title')).toHaveValue('');
+    await expect(page.locator('#copy-btn')).toBeDisabled();
+    await page.locator('#checker-tab').click();
+    await page.locator('#check-title').fill('Example guide');
+    await page.locator('#clear-checker-btn').click();
+    await expect(page.locator('#check-title')).toHaveValue('');
+    await expect(page.locator('#check-description')).toHaveValue('');
+  });
+
+  test('keeps preview output safe when user text contains HTML', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#page-title').fill('<img src=x onerror=alert(1)>');
+    await page.locator('#content-summary').fill('A safe text summary with <script> tags as literal input.');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('#serp-preview img')).toHaveCount(0);
+    await expect(page.locator('#meta-preview script')).toHaveCount(0);
+    await expect(page.locator('#meta-preview')).toContainText('<script>');
+  });
+});
