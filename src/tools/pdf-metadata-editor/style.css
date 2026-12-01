@@ -1,6 +1,29 @@
-.pdf-metadata-editor-tool .pdf-workspace {
+.pdf-metadata-editor-tool .tool-container {
+  width: 100%;
+  max-width: 100%;
+}
+.pdf-metadata-editor-tool .tool-interface.pdf-workspace {
   display: grid;
-  gap: var(--space-5);
+  grid-template-columns: minmax(220px, .85fr) minmax(0, 1.5fr);
+  gap: var(--space-4);
+  align-items: start;
+  width: 100%;
+}
+.pdf-metadata-editor-tool .tool-main {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  width: 100%;
+}
+.pdf-metadata-editor-tool .tool-results.pdf-detail-panel {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-primary);
 }
 .pdf-metadata-editor-tool #pdf-file-input {
   position: absolute;
@@ -63,12 +86,7 @@
   border-color: var(--success-color);
   color: var(--success-color);
 }
-.pdf-metadata-editor-tool .pdf-editor-grid {
-  display: grid;
-  grid-template-columns: minmax(220px, .8fr) minmax(0, 2fr);
-  gap: var(--space-4);
-  align-items: start;
-}
+
 .pdf-metadata-editor-tool .pdf-file-panel,
 .pdf-metadata-editor-tool .pdf-detail-panel {
   min-width: 0;
@@ -216,7 +234,7 @@
   outline-offset: 2px;
 }
 @media (max-width: 800px) {
-  .pdf-metadata-editor-tool .pdf-editor-grid { grid-template-columns: 1fr; }
+  .pdf-metadata-editor-tool .tool-interface.pdf-workspace { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .pdf-metadata-editor-tool .pdf-metadata-grid,
