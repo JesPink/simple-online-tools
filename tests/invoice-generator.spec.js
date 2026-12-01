@@ -88,28 +88,71 @@ test.describe('Invoice Generator end-to-end', () => {
     await expect(page.locator('#amount-paid')).toHaveValue('50');
   });
 
-  test('supports estimate and quote document labels plus all three layouts', async ({ page }) => {
+  test('keeps every document heading clear of its number across narrow and desktop widths', async ({ page }) => {
     await openInvoice(page);
-    await page.locator('#document-type').selectOption('estimate');
-    await page.locator('#invoice-template').selectOption('minimal');
-    await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('ESTIMATE');
-    const estimateGeometry = await page.evaluate(() => {
-      const title = document.querySelector('#invoice-preview .invoice-title').getBoundingClientRect();
-      const number = document.querySelector('#invoice-preview .invoice-number').getBoundingClientRect();
-      return { titleRight: title.right, numberLeft: number.left, titleBottom: title.bottom, numberTop: number.top };
-    });
-    expect(estimateGeometry.titleRight).toBeLessThanOrEqual(estimateGeometry.numberLeft + 1);
-    await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('ESTIMATE');
-    await expect(page.locator('#invoice-preview > .invoice-preview')).toHaveClass(/invoice-template-minimal/);
-    await expect(page.locator('#invoice-preview .items-table th').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await page.locator('#document-type').selectOption('proforma');
+    for (const width of [320, 360, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [type, label] of [
+        ['invoice', 'INVOICE'],
+        ['estimate', 'ESTIMATE'],
+        ['quote', 'QUOTE'],
+        ['proforma', 'PRO FORMA INVOICE']
+      ]) {
+        await page.locator('#document-type').selectOption(type);
+        await expect(page.locator('#invoice-preview .invoice-title')).toHaveText(label);
+        const geometry = await page.evaluate(() => {
+          const title = document.querySelector('#invoice-preview .invoice-title').getBoundingClientRect();
+          const meta = document.querySelector('#invoice-preview .invoice-meta').getBoundingClientRect();
+          const document = document.querySelector('#invoice-preview .invoice-document').getBoundingClientRect();
+          return {
+            overlaps: title.left < meta.right && title.right > meta.left &&
+              title.top < meta.bottom && title.bottom > meta.top,
+            titleWithinDocument: title.left >= document.left - 1 && title.right <= document.right + 1,
+            metaWithinDocument: meta.left >= document.left - 1 && meta.right <= document.right + 1
+          };
+        });
+        expect(geometry.overlaps, `${label} heading overlaps its document number at ${width}px`).toBe(false);
+        expect(geometry.titleWithinDocument, `${label} heading overflows at ${width}px`).toBe(true);
+        expect(geometry.metaWithinDocument, `${label} number overflows at ${width}px`).toBe(true);
+      }
+    }
+  });
+
+  test('renders three visibly distinct layouts and applies each selected accent color', async ({ page }) => {
+    await openInvoice(page);
+    const layouts = [
+      { name: 'classic', header: 'rgb(255, 255, 255)', table: 'rgb(239, 244, 252)' },
+      { name: 'modern', header: 'rgb(37, 99, 235)', table: 'rgb(37, 99, 235)' },
+      { name: 'minimal', header: 'rgb(255, 255, 255)', table: 'rgba(0, 0, 0, 0)' }
+    ];
+    const signatures = [];
+    for (const layout of layouts) {
+      await page.locator('#invoice-template').selectOption(layout.name);
+      const header = page.locator('#invoice-preview .invoice-header');
+      const tableHeader = page.locator('#invoice-preview .items-table th').first();
+      signatures.push(await header.evaluate(el => getComputedStyle(el).borderBottomWidth + '|' + getComputedStyle(el).backgroundColor));
+      if (layout.name === 'modern') {
+        await expect(header).toHaveCSS('background-color', layout.header);
+        await expect(tableHeader).toHaveCSS('background-color', layout.table);
+      } else {
+        await expect(tableHeader).toHaveCSS('background-color', layout.table);
+      }
+    }
+    expect(new Set(signatures).size).toBe(3);
+
     await page.locator('#invoice-template').selectOption('modern');
-    await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('PRO FORMA INVOICE');
-    await expect(page.locator('#invoice-preview > .invoice-preview')).toHaveClass(/invoice-template-modern/);
-    await expect(page.locator('#invoice-preview .invoice-header')).toHaveCSS('background-color', 'rgb(37, 99, 235)');
-    await expect(page.locator('#invoice-preview .items-table th').first()).toHaveCSS('background-color', 'rgb(37, 99, 235)');
-    await page.locator('#document-type').selectOption('quote');
-    await expect(page.locator('#invoice-preview .invoice-title')).toHaveText('QUOTE');
+    for (const [value, color] of [
+      ['37,99,235', 'rgb(37, 99, 235)'],
+      ['15,118,110', 'rgb(15, 118, 110)'],
+      ['109,40,217', 'rgb(109, 40, 217)'],
+      ['51,65,85', 'rgb(51, 65, 85)'],
+      ['190,18,60', 'rgb(190, 18, 60)'],
+      ['180,83,9', 'rgb(180, 83, 9)']
+    ]) {
+      await page.locator('#invoice-color').selectOption(value);
+      await expect(page.locator('#invoice-preview .invoice-header')).toHaveCSS('background-color', color);
+      await expect(page.locator('#invoice-preview .items-table th').first()).toHaveCSS('background-color', color);
+    }
   });
 
   test('uses zero-decimal currency precision for JPY', async ({ page }) => {
