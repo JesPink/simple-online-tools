@@ -82,7 +82,8 @@ export function render() {
                   <option value="all">Explore all formats</option>
                   <option value="proposition">Value proposition statement</option>
                   <option value="usp">USP / differentiation statement</option>
-                  <option value="hero">Homepage headline + subheadline</option>\n                  <option value="headline">Short website headline</option>
+                  <option value="hero">Homepage headline + subheadline</option>
+                  <option value="headline">Short website headline</option>
                   <option value="elevator">Elevator pitch</option>
                   <option value="beforeAfter">Before-and-after message</option>
                   <option value="canvas">Customer jobs, pains &amp; gains summary</option>
