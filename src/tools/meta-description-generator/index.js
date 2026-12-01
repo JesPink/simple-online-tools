@@ -1,329 +1,483 @@
+import { generateMetaDescriptionDrafts, analyzeMetadata, countCharacters, tidyText, escapeAttribute } from "./engine.js";
+
+let activeController = null;
+let activeTimers = new Set();
+
 export function render() {
-  return `
+  return \`
     <div class="meta-description-generator-tool">
       <div class="tool-container">
         <div class="tool-interface">
-          <div class="tool-main">
-            <div class="form-section">
-              <div class="section-title">Generate Your Meta Description</div>
-              <div class="form-group">
-                <label for="page-title">Page Title</label>
-                <input type="text" id="page-title" placeholder="Enter your page title..." aria-describedby="page-title-help" />
-                <small id="page-title-help" class="form-help">The main title of your web page</small>
-              </div>
-              <div class="form-group">
-                <label for="content-summary">Content Summary</label>
-                <textarea id="content-summary" rows="3" placeholder="Brief description of your page content..." aria-describedby="content-summary-help"></textarea>
-                <small id="content-summary-help" class="form-help">Briefly describe what your page is about</small>
-              </div>
-              <div class="form-group">
-                <label for="target-keyword">Relevant Search Phrase (Optional)</label>
-                <input type="text" id="target-keyword" placeholder="A phrase that accurately describes the page..." aria-describedby="target-keyword-help" />
-                <small id="target-keyword-help" class="form-help">Use a relevant phrase only if it accurately describes this page</small>
-              </div>
-              <div class="form-group">
-                <label for="tone-select">Tone</label>
-                <select id="tone-select" aria-describedby="tone-select-help">
-                  <option value="professional">Professional</option>
-                  <option value="friendly">Friendly</option>
-                  <option value="urgent">Action-oriented</option>
-                  <option value="informative">Informative</option>
-                  <option value="creative">Creative</option>
-                </select>
-                <small id="tone-select-help" class="form-help">Choose the style that matches your brand voice</small>
-              </div>
-              <div class="form-actions">
-                <button class="btn btn-primary" id="generate-btn">Generate Meta Description</button>
-                <button class="btn btn-secondary" id="clear-btn">Clear All</button>
-              </div>
+          <main class="tool-main">
+            <div class="meta-tool-heading">
+              <h2>Meta Description Generator & Checker</h2>
+              <p>Create search snippet drafts, check page titles and meta descriptions, and preview how the details work together.</p>
             </div>
-          </div>
-          <div class="tool-results">
-            <div class="section-title">Generated Meta Description</div>
-            <div class="results-content">
-              <div id="meta-preview" class="meta-preview">
-                <div class="preview-placeholder">
-                  Your generated meta description will appear here...
+            <div class="meta-mode-tabs" role="tablist" aria-label="Meta tag tools">
+              <button class="btn btn-primary meta-mode-tab" id="generator-tab" type="button" role="tab" aria-selected="true" aria-controls="generator-panel">Generate description</button>
+              <button class="btn btn-secondary meta-mode-tab" id="checker-tab" type="button" role="tab" aria-selected="false" aria-controls="checker-panel">Check title & description</button>
+            </div>
+
+            <section class="meta-mode-panel" id="generator-panel" role="tabpanel" aria-labelledby="generator-tab">
+              <div class="form-section">
+                <div class="section-title">Write a page-specific meta description</div>
+                <div class="form-group">
+                  <label for="page-title">Page title</label>
+                  <input type="text" id="page-title" maxlength="180" placeholder="e.g. Beginner's Guide to Indoor Herb Gardening" aria-describedby="page-title-help" />
+                  <small id="page-title-help" class="form-help">Use the title that identifies this page. It also appears in the search preview.</small>
+                </div>
+                <div class="form-group">
+                  <label for="content-summary">What is actually on this page?</label>
+                  <textarea id="content-summary" rows="4" maxlength="1200" placeholder="Summarize the page's main information, product, service, or task..." aria-describedby="content-summary-help"></textarea>
+                  <small id="content-summary-help" class="form-help">Include concrete details a visitor will find. Avoid claims that the page does not support.</small>
+                </div>
+                <div class="form-group">
+                  <label for="target-keyword">Target search phrase <span class="optional-label">(optional)</span></label>
+                  <input type="text" id="target-keyword" maxlength="120" placeholder="e.g. indoor herb gardening" />
+                  <small class="form-help">Add it only when it naturally describes the page.</small>
+                </div>
+                <div class="form-group">
+                  <label for="tone-select">Writing style</label>
+                  <select id="tone-select">
+                    <option value="professional">Professional</option>
+                    <option value="friendly">Friendly</option>
+                    <option value="urgent">Action-oriented</option>
+                    <option value="informative">Informative</option>
+                    <option value="creative">Curious and engaging</option>
+                  </select>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" id="generate-btn" type="button">Generate 3 description drafts</button>
+                  <button class="btn btn-secondary" id="clear-btn" type="button">Clear generator</button>
                 </div>
               </div>
-              <div id="character-info" class="character-info">
-                <span id="char-count">0</span> characters
-                <span id="length-status" class="length-status"></span>
+              <div class="meta-output-section">
+                <div class="section-title">Description drafts</div>
+                <div id="meta-preview" class="meta-preview" aria-live="polite">
+                  <div class="preview-placeholder">Your description drafts and search preview will appear here.</div>
+                </div>
+                <div class="character-info" id="generator-character-info">
+                  <strong><span id="char-count">0</span> characters</strong>
+                  <span id="length-status" class="length-status">No draft yet</span>
+                </div>
+                <div class="result-actions">
+                  <button class="btn btn-primary" id="copy-btn" type="button" disabled>Copy selected description</button>
+                  <button class="btn btn-secondary" id="copy-tags-btn" type="button" disabled>Copy meta tag HTML</button>
+                </div>
               </div>
-              <div class="result-actions">
-                <button class="btn btn-primary" id="copy-btn" disabled>Copy to Clipboard</button>
-                
+            </section>
+
+            <section class="meta-mode-panel" id="checker-panel" role="tabpanel" aria-labelledby="checker-tab" hidden>
+              <div class="form-section">
+                <div class="section-title">Check an existing page's metadata</div>
+                <div class="form-group">
+                  <label for="check-title">SEO title / title tag</label>
+                  <input type="text" id="check-title" maxlength="300" placeholder="Paste the page's title tag..." />
+                  <small class="form-help">Checks character count and gives editorial guidance, not a guaranteed Google display limit.</small>
+                </div>
+                <div class="form-group">
+                  <label for="check-description">Meta description</label>
+                  <textarea id="check-description" rows="4" maxlength="1200" placeholder="Paste the page's meta description..."></textarea>
+                  <small class="form-help">Review length, completeness, and whether the description adds detail beyond the title.</small>
+                </div>
+                <div class="form-group">
+                  <label for="check-url">Display URL <span class="optional-label">(optional, preview only)</span></label>
+                  <input type="text" id="check-url" maxlength="300" placeholder="example.com/guides/indoor-herbs" />
+                </div>
+                <div class="meta-check-results" id="check-results" aria-live="polite">
+                  <p class="preview-placeholder">Enter a title and description to see the checks.</p>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-secondary" id="copy-checked-tags-btn" type="button" disabled>Copy checked meta tag HTML</button>
+                  <button class="btn btn-secondary" id="clear-checker-btn" type="button">Clear checker</button>
+                </div>
+                <details class="html-import">
+                  <summary>Extract title and description from pasted HTML</summary>
+                  <p class="form-help">Paste page source HTML below. It is parsed locally in this browser; this tool does not fetch a URL or send the source anywhere.</p>
+                  <textarea id="html-source" rows="6" maxlength="500000" placeholder="Paste the page's HTML source..."></textarea>
+                  <button class="btn btn-secondary" id="extract-html-btn" type="button">Extract metadata from HTML</button>
+                  <p class="import-status" id="import-status" aria-live="polite"></p>
+                </details>
               </div>
+            </section>
+          </main>
+
+          <aside class="tool-results">
+            <div class="section-title">Search result preview</div>
+            <div class="serp-preview" id="serp-preview" aria-live="polite">
+              <div class="serp-title" id="serp-title">Your page title</div>
+              <div class="serp-url" id="serp-url">example.com/page</div>
+              <div class="serp-description" id="serp-description">Your meta description will appear here as you write or check it.</div>
             </div>
-          </div>
+            <p class="preview-disclaimer">Illustrative preview only. Google can rewrite title links and snippets, and the displayed text can vary by query, device, and available space.</p>
+            <div class="serp-preview-metrics">
+              <div><span>Title</span><strong id="preview-title-width">—</strong></div>
+              <div><span>Description</span><strong id="preview-description-width">—</strong></div>
+            </div>
+          </aside>
         </div>
-        <div class="seo-content">
-<h2>What a Meta Description Does</h2>
-<p>A meta description is a short summary in a page's HTML that may be used as the description beneath its title in search results. Google primarily creates snippets from page content and may use the meta description when it gives searchers a more accurate summary. Google can show different snippets for different searches, and it may rewrite the description.</p>
-<p>Meta descriptions are not a direct Google ranking factor. A clear, accurate description can help people understand what a page offers, but no wording or character count guarantees a ranking, a particular snippet, or more clicks.</p>
-<h2>How to Use the Generator</h2>
-<ol>
-<li><strong>Enter the page title:</strong> Use the title or main heading that identifies the page.</li>
-<li><strong>Summarize the page:</strong> Include the actual content, feature, audience, or task a visitor will find.</li>
-<li><strong>Add a target phrase only when relevant:</strong> It should describe the page naturally, not be included just to repeat a keyword.</li>
-<li><strong>Choose a tone:</strong> Select a style that fits the page and its audience.</li>
-<li><strong>Review the drafts:</strong> Compare the available template-based options, correct anything inaccurate, and copy the version that best represents the page.</li>
-</ol>
-<h2>How This Generator Works</h2>
-<p>This tool runs in your browser. It combines the title, summary, optional target phrase, and selected tone into up to three variations using built-in writing templates. It does not use an AI model, visit or analyze your page, check search rankings, verify factual claims, or predict click-through rates.</p>
-<p>The drafts are starting points, not validated SEO recommendations. They can still sound generic or awkward, especially when the supplied summary is vague. Edit the result so it describes the page precisely and does not promise features, outcomes, prices, or credentials that the page cannot support.</p>
-<h2>Writing a Useful Meta Description</h2>
-<ul>
-<li><strong>Describe the page specifically:</strong> Explain what a visitor can do, learn, compare, or access.</li>
-<li><strong>Make each important page distinct:</strong> Avoid reusing one generic description across unrelated pages.</li>
-<li><strong>Use natural language:</strong> Include a relevant search phrase only when it fits the sentence and page.</li>
-<li><strong>Prefer evidence over persuasion tricks:</strong> Avoid invented statistics, unsupported superlatives, fake scarcity, and claims such as “trusted by thousands” unless they are verified.</li>
-<li><strong>Keep the searcher in mind:</strong> The description should set an accurate expectation for the page, not simply repeat keywords.</li>
-</ul>
-<p>There is no fixed character limit for a meta description. Search snippets are shortened as needed to fit the device and query. A length around 120–160 characters can be a useful drafting reference, but it is not a Google requirement or a guarantee that the full text will appear.</p>
-<h2>Frequently Asked Questions</h2>
-<h3>Do meta descriptions directly improve Google rankings?</h3>
-<p>No. Google does not use the meta description as a direct ranking factor. A useful description can help searchers understand a result, but it does not guarantee a higher position or a click.</p>
-<h3>Will Google always show the description I write?</h3>
-<p>No. Google primarily generates snippets from page content and may use your meta description when it better summarizes the page for a particular query.</p>
-<h3>Is there an ideal character limit?</h3>
-<p>No fixed limit applies. Search snippets are truncated to fit the available display. Use the character count as an editing aid, not a pass-or-fail SEO rule.</p>
-<h3>Does this tool use AI or analyze my website?</h3>
-<p>No. It uses built-in templates in your browser and the information you enter. It does not fetch your page, connect to Google, or evaluate keyword difficulty or rankings.</p>
-<h3>Should every page have a unique meta description?</h3>
-<p>Where practical, write a distinct summary for each important page. Make sure it reflects that page's actual content and value rather than changing only a keyword.</p>
-<h2>Review Before Publishing</h2>
-<p>Read the draft beside the page it describes. Remove any detail that is not visible or supported on the page, check that the wording matches the searcher's likely task, and remember that Google may choose a different snippet. Use this generator to speed up drafting, not to replace editorial review.</p>
-</div>
+
+        <section class="seo-content">
+          <h2>Free Meta Description Generator and SEO Meta Description Checker</h2>
+          <p>Use this free meta description generator to create page-specific search snippet drafts from a title and a summary of the content. Generate alternatives, add a relevant search phrase, compare character counts, and preview the title and description together. Switch to the meta description checker to review an existing description and page title before publishing.</p>
+          <p>The checker covers common meta description length checks, meta title checks, missing fields, and title-description duplication. You can also paste HTML source to extract the title tag and meta description locally. It does not fetch a website URL, connect to Google Search Console, or report rankings.</p>
+
+          <h2>How to Use the Meta Description Maker</h2>
+          <ol>
+            <li><strong>Describe the page:</strong> Enter its title and summarize the actual information, product, or task visitors will find.</li>
+            <li><strong>Add a target phrase if useful:</strong> Use a phrase that accurately reflects the page instead of forcing extra keywords into the copy.</li>
+            <li><strong>Choose a writing style:</strong> Generate up to three template-based alternatives and compare their wording.</li>
+            <li><strong>Review the result:</strong> Edit unsupported details, check the character count, and copy the description or HTML tag.</li>
+            <li><strong>Check existing metadata:</strong> Open the checker to review a title tag and meta description, or paste HTML source to extract them.</li>
+          </ol>
+
+          <h2>Meta Description Length Checker: What the Counts Mean</h2>
+          <p>There is no fixed character limit that guarantees a full meta description will appear in Google. Search snippets are shortened as needed, often according to the available display width and the search query. A range around 120–160 characters can be a useful writing reference, not a Google rule. The same applies to common title-tag ranges: use the checker to spot unusually long or short text, then review whether it is clear and specific.</p>
+          <p>The SERP preview is an illustration, not a pixel-perfect copy of every Google result. Device width, query terms, bolded words, and Google's automated systems can change what appears. Google may create a snippet from page content instead of using the meta description you provide.</p>
+
+          <h2>What Makes a Useful SEO Description?</h2>
+          <ul>
+            <li>Summarize the specific page rather than repeating a list of keywords.</li>
+            <li>Explain what the visitor can learn, compare, find, or do.</li>
+            <li>Make descriptions distinct across important pages.</li>
+            <li>Include useful details that are supported by the page, such as product attributes, service coverage, or the article's main subject.</li>
+            <li>Avoid invented claims, misleading calls to action, keyword stuffing, and repetitive boilerplate.</li>
+          </ul>
+
+          <h2>How This Meta Description Tool Works</h2>
+          <p>Generation uses built-in writing templates in your browser, not an AI model. It combines the details you enter into alternative drafts; it does not research the page, validate facts, estimate click-through rates, or decide which wording will rank. The checker evaluates the title and description text you provide. HTML extraction uses the browser's local HTML parser. No page URL is fetched, and the text you enter is not sent to an external writing service.</p>
+
+          <h2>Frequently Asked Questions</h2>
+          <h3>Is this an AI meta description generator?</h3>
+          <p>No. It is a free, template-based meta description writer that runs in your browser. It can create alternative drafts from your page details, but it does not use an AI model or verify factual claims.</p>
+          <h3>Can I check a meta description and title together?</h3>
+          <p>Yes. Open the checker, paste the page title and meta description, and review their character counts and editorial checks side by side.</p>
+          <h3>Can it check a website meta description from a URL?</h3>
+          <p>It does not fetch URLs. To inspect a page, paste its HTML source into the HTML extraction area. The title and description are extracted locally in your browser.</p>
+          <h3>Does Google always show my meta description?</h3>
+          <p>No. Google primarily creates snippets from page content and may use the meta description when it provides a more accurate summary for a search. It can show different snippets for different queries.</p>
+          <h3>What is the ideal meta description length?</h3>
+          <p>There is no universal character limit. Around 120–160 characters is a practical drafting range, but the final snippet can be shortened to fit the search result display.</p>
+          <h3>Can I use this for Shopify, WordPress, or Blogger?</h3>
+          <p>Yes. Draft or check the text here, then add it to the SEO or search appearance settings provided by your website platform. The steps for editing metadata vary by theme and platform.</p>
+
+          <h2>Official Guidance</h2>
+          <p>For current search appearance guidance, read <a href="https://developers.google.com/search/docs/appearance/snippet" target="_blank" rel="noopener noreferrer">Google Search Central's documentation on snippets and meta descriptions</a>.</p>
+        </section>
       </div>
     </div>
-  `;
+  \`;
 }
 
 export async function init() {
-  const pageTitleInput = document.getElementById('page-title');
-  const contentSummaryInput = document.getElementById('content-summary');
-  const targetKeywordInput = document.getElementById('target-keyword');
-  const toneSelect = document.getElementById('tone-select');
-  const generateBtn = document.getElementById('generate-btn');
-  const clearBtn = document.getElementById('clear-btn');
-  const copyBtn = document.getElementById('copy-btn');
-  const metaPreview = document.getElementById('meta-preview');
-  const charCount = document.getElementById('char-count');
-  const lengthStatus = document.getElementById('length-status');
+  if (activeController) activeController.abort();
+  activeController = new AbortController();
+  const signal = activeController.signal;
+  activeTimers.forEach(timer => clearTimeout(timer));
+  activeTimers.clear();
 
-  let debounceTimer;
-  let currentMetaDescription = '';
-  let generatedVariants = [];
-  let isExpandedView = false; // Track if user is in expanded view
+  const byId = id => document.getElementById(id);
+  const pageTitle = byId("page-title");
+  const summary = byId("content-summary");
+  const keyword = byId("target-keyword");
+  const tone = byId("tone-select");
+  const metaPreview = byId("meta-preview");
+  const charCount = byId("char-count");
+  const lengthStatus = byId("length-status");
+  const copyBtn = byId("copy-btn");
+  const copyTagsBtn = byId("copy-tags-btn");
+  const checkerTitle = byId("check-title");
+  const checkerDescription = byId("check-description");
+  const checkerUrl = byId("check-url");
 
-  // Utility functions for enhanced meta description generation
-  function tidy(value) {
-    return String(value || '')
-      .replace(/\s+/g, ' ')
-      .replace(/\s+([.,!?:;])/g, '$1')
-      .trim();
+  let selectedDescription = "";
+  let generatedDrafts = [];
+  let expanded = false;
+  let debounceTimer = null;
+
+  const schedule = callback => {
+    const timer = setTimeout(() => {
+      activeTimers.delete(timer);
+      callback();
+    }, 350);
+    activeTimers.add(timer);
+    return timer;
+  };
+
+  function setPreview(title, description, url) {
+    byId("serp-title").textContent = title || "Your page title";
+    byId("serp-description").textContent = description || "Your meta description will appear here as you write or check it.";
+    byId("serp-url").textContent = safeDisplayUrl(url);
+    byId("preview-title-width").textContent = title ? countCharacters(title) + " chars" : "—";
+    byId("preview-description-width").textContent = description ? countCharacters(description) + " chars" : "—";
   }
 
-  function generateMetaDescription() {
-    const title = pageTitleInput.value.trim();
-    const summary = contentSummaryInput.value.trim();
-    const keyword = targetKeywordInput.value.trim();
-    const tone = toneSelect.value;
+  function safeDisplayUrl(value) {
+    const raw = tidyText(value);
+    if (!raw) return "example.com/page";
+    try {
+      const parsed = new URL(/^https?:\/\//i.test(raw) ? raw : "https://" + raw);
+      return parsed.hostname + parsed.pathname.replace(/\/$/, "");
+    } catch {
+      return raw.slice(0, 100);
+    }
+  }
 
-    if (!title && !summary) {
-      showError('Please enter at least a page title or content summary.');
+  function setLengthFeedback(text) {
+    const length = countCharacters(text);
+    charCount.textContent = String(length);
+    if (!length) lengthStatus.textContent = "No draft yet";
+    else if (length < 70) lengthStatus.textContent = "Short draft — consider adding a useful page detail";
+    else if (length <= 160) lengthStatus.textContent = "Common drafting range; not a Google limit";
+    else lengthStatus.textContent = "Long draft — review wording; snippets may be shortened";
+  }
+
+  function makeDraftCard(draft, index) {
+    const card = document.createElement("article");
+    card.className = "variant-option" + (index === 0 ? " is-selected" : "");
+    const label = document.createElement("div");
+    label.className = "variant-label";
+    label.textContent = index === 0 ? "Suggested starting draft" : "Alternative " + index;
+    const text = document.createElement("p");
+    text.className = index === 0 ? "meta-text" : "variant-text";
+    text.textContent = draft.text;
+    const footer = document.createElement("div");
+    footer.className = "variant-footer";
+    const count = document.createElement("span");
+    count.className = "variant-count";
+    count.textContent = draft.characters + " characters";
+    const use = document.createElement("button");
+    use.type = "button";
+    use.className = "btn btn-secondary btn-sm use-variant-btn";
+    use.textContent = index === 0 ? "Selected" : "Use this draft";
+    use.disabled = index === 0;
+    use.addEventListener("click", () => selectDraft(draft.text), { signal });
+    footer.append(count, use);
+    card.append(label, text, footer);
+    return card;
+  }
+
+  function selectDraft(text) {
+    selectedDescription = text;
+    expanded = true;
+    renderDrafts();
+    setLengthFeedback(text);
+    setPreview(pageTitle.value, text, "");
+    copyBtn.disabled = false;
+    copyTagsBtn.disabled = false;
+  }
+
+  function renderDrafts() {
+    metaPreview.replaceChildren();
+    const previewTitle = document.createElement("div");
+    previewTitle.className = "result-subheading";
+    previewTitle.textContent = "Choose a description draft";
+    metaPreview.append(previewTitle);
+    generatedDrafts.forEach((draft, index) => {
+      const card = makeDraftCard(draft, index);
+      if (draft.text === selectedDescription) card.classList.add("is-selected");
+      metaPreview.append(card);
+    });
+    if (generatedDrafts.length > 1 && !expanded) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.id = "show-more-btn";
+      more.className = "btn btn-secondary show-more-btn";
+      more.textContent = "Compare all " + generatedDrafts.length + " drafts";
+      more.addEventListener("click", () => {
+        expanded = true;
+        renderDrafts();
+      }, { signal });
+      metaPreview.append(more);
+    }
+  }
+
+  function generate() {
+    const result = generateMetaDescriptionDrafts({
+      title: pageTitle.value,
+      summary: summary.value,
+      keyword: keyword.value,
+      tone: tone.value
+    });
+    if (!result.ok) {
+      metaPreview.textContent = result.error;
+      setLengthFeedback("");
+      copyBtn.disabled = true;
+      copyTagsBtn.disabled = true;
+      setPreview(pageTitle.value, "", "");
       return;
     }
-
-    try {
-      const cleanTitle = tidy(title).replace(/\s+/g, ' ').trim();
-      const cleanSummary = tidy(summary).replace(/\s+/g, ' ').trim();
-      const focus = keyword || cleanTitle || cleanSummary;
-      const base = cleanSummary || cleanTitle;
-      const action = tone === 'friendly' ? 'Explore' :
-        tone === 'urgent' ? 'Find' :
-        tone === 'creative' ? 'Discover' :
-        tone === 'informative' ? 'Learn about' : 'Use';
-
-      const candidates = [base];
-      if (cleanTitle && cleanSummary) {
-        candidates.push(cleanTitle + ': ' + cleanSummary);
-      }
-      if (focus && focus.toLowerCase() !== base.toLowerCase()) {
-        candidates.push(action + ' ' + focus + '. ' + base);
-      }
-      const variants = [];
-      candidates.forEach((candidate) => {
-        const text = polishGrammar(candidate);
-        if (text && !variants.some((variant) => variant.text.toLowerCase() === text.toLowerCase())) {
-          variants.push({ text });
-        }
-      });
-
-      generatedVariants = variants.slice(0, 3);
-      currentMetaDescription = generatedVariants[0].text;
-      displayResult(currentMetaDescription, generatedVariants, isExpandedView);
-      window.simpleOnlineToolAnalytics?.trackComplete('generate');
-    } catch (error) {
-      console.error('Generation failed:', error);
-      showError('Failed to generate meta description. Please try again.');
-    }
+    generatedDrafts = result.drafts;
+    selectedDescription = generatedDrafts[0]?.text || "";
+    expanded = false;
+    renderDrafts();
+    setLengthFeedback(selectedDescription);
+    setPreview(pageTitle.value, selectedDescription, "");
+    copyBtn.disabled = !selectedDescription;
+    copyTagsBtn.disabled = !selectedDescription;
+    window.simpleOnlineToolAnalytics?.trackComplete("generate");
   }
 
-  function polishGrammar(meta) {
-    return tidy(meta);
-  }
-
-  function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>\"']/g, (character) => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '\"': '&quot;',
-      "'": '&#39;'
-    })[character]);
-  }
-
-  function displayResult(bestMeta, variants = [], showAll = false) {
-    isExpandedView = showAll;
-    const safeTitle = escapeHtml(pageTitleInput.value || 'Your Page Title');
-    const safeMeta = escapeHtml(bestMeta);
-
-    let resultHtml = `
-      <div class="serp-preview">
-        <div class="serp-title">${safeTitle}</div>
-        <div class="serp-url">example.com/page</div>
-        <div class="serp-description">${safeMeta}</div>
-      </div>
-      <div class="meta-result-primary">
-        <strong>Generated Description:</strong>
-        <div class="meta-text">${safeMeta}</div>
-      </div>
-    `;
-
-    if (!showAll && variants.length > 1) {
-      resultHtml += `
-        <div class="more-options-section">
-          <button class="btn btn-secondary" id="show-more-btn">Generate More Options</button>
-        </div>
-      `;
-    } else if (showAll && variants.length > 1) {
-      resultHtml += `<div class="variants-section"><h3>Alternative Options:</h3>`;
-      variants.slice(1).forEach((variant, index) => {
-        const safeVariant = escapeHtml(variant.text);
-        resultHtml += `
-          <div class="variant-option" data-variant="${index + 1}">
-            <div class="variant-text">${safeVariant}</div>
-            <div class="variant-label">Alternative ${index + 1}</div>
-            <button class="btn btn-secondary btn-sm use-variant-btn" data-text="${safeVariant}">Use This</button>
-          </div>
-        `;
+  function renderChecks() {
+    const result = analyzeMetadata({ title: checkerTitle.value, description: checkerDescription.value });
+    const root = byId("check-results");
+    root.replaceChildren();
+    const rows = [
+      { label: "Title tag", value: result.title },
+      { label: "Meta description", value: result.description }
+    ];
+    rows.forEach(row => {
+      const group = document.createElement("section");
+      group.className = "check-group";
+      const heading = document.createElement("h3");
+      heading.textContent = row.label + " — " + row.value.characters + " characters";
+      group.append(heading);
+      row.value.checks.forEach(check => {
+        const item = document.createElement("p");
+        item.className = "check-message " + check.type;
+        item.textContent = check.message;
+        group.append(item);
       });
-      resultHtml += `</div>`;
-    }
-
-    metaPreview.innerHTML = resultHtml;
-    updateCharacterCount(bestMeta);
-    copyBtn.disabled = false;
-
-    metaPreview.querySelectorAll('.use-variant-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const variantText = btn.getAttribute('data-text');
-        currentMetaDescription = variantText;
-        isExpandedView = false;
-        displayResult(variantText, [{ text: variantText }], false);
-      });
+      root.append(group);
     });
+    setPreview(checkerTitle.value, checkerDescription.value, checkerUrl.value);
+    byId("copy-checked-tags-btn").disabled = !(result.title.text || result.description.text);
+  }
 
-    const showMoreBtn = document.getElementById('show-more-btn');
-    if (showMoreBtn) {
-      showMoreBtn.addEventListener('click', () => displayResult(bestMeta, variants, true));
-    }
-  }
-  function updateCharacterCount(text) {
-    const length = text.length;
-    charCount.textContent = length;
-    if (length < 120) {
-      lengthStatus.textContent = '(Short draft; no fixed Google character limit)';
-    } else if (length <= 160) {
-      lengthStatus.textContent = '(Common drafting range, not a Google limit)';
-    } else {
-      lengthStatus.textContent = '(Google may shorten snippets to fit the query and device)';
-    }
-    lengthStatus.className = 'length-status';
-  }
-  function showError(message) {
-    metaPreview.innerHTML = `<div class="error-message">${message}</div>`;
-    charCount.textContent = '0';
-    lengthStatus.textContent = '';
+  function clearGenerator() {
+    pageTitle.value = "";
+    summary.value = "";
+    keyword.value = "";
+    tone.value = "professional";
+    generatedDrafts = [];
+    selectedDescription = "";
+    expanded = false;
+    metaPreview.textContent = "Your description drafts and search preview will appear here.";
+    setLengthFeedback("");
     copyBtn.disabled = true;
+    copyTagsBtn.disabled = true;
+    setPreview("", "", "");
   }
 
-  function clearAll() {
-    pageTitleInput.value = '';
-    contentSummaryInput.value = '';
-    targetKeywordInput.value = '';
-    toneSelect.value = 'professional';
-    metaPreview.innerHTML = '<div class="preview-placeholder">Your generated meta description will appear here...</div>';
-    charCount.textContent = '0';
-    lengthStatus.textContent = '';
-    copyBtn.disabled = true;
-    currentMetaDescription = '';
-    generatedVariants = [];
+  function clearChecker() {
+    checkerTitle.value = "";
+    checkerDescription.value = "";
+    checkerUrl.value = "";
+    byId("html-source").value = "";
+    byId("import-status").textContent = "";
+    renderChecks();
   }
 
-  async function copyToClipboard() {
+  function copyText(text, button) {
+    if (!text) return;
+    const originalLabel = button.textContent;
+    const finish = () => {
+      button.textContent = "Copied!";
+      const timer = schedule(() => { button.textContent = originalLabel; });
+      activeTimers.add(timer);
+      window.simpleOnlineToolAnalytics?.trackAction("copy");
+    };
+    const fallback = () => {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch { copied = false; }
+      area.remove();
+      if (copied) finish();
+      else button.textContent = "Copy unavailable";
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(finish).catch(fallback);
+    } else fallback();
+  }
+
+  function metaTagMarkup(title, description) {
+    const parts = [];
+    if (title) parts.push("<title>" + title.replace(/[&<>]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[character]) + "</title>");
+    if (description) parts.push('<meta name="description" content="' + escapeAttribute(description) + '">');
+    return parts.join("\n");
+  }
+
+  function extractHtml() {
+    const source = byId("html-source").value;
+    const status = byId("import-status");
+    if (!source.trim()) {
+      status.textContent = "Paste HTML source first.";
+      return;
+    }
+    if (source.length > 500000) {
+      status.textContent = "The HTML source is too large to inspect (500 KB maximum).";
+      return;
+    }
     try {
-      await navigator.clipboard.writeText(currentMetaDescription);
-      window.simpleOnlineToolAnalytics?.trackAction('copy');
-      copyBtn.textContent = 'Copied!';
-      setTimeout(() => {
-        copyBtn.textContent = 'Copy to Clipboard';
-      }, 2000);
-    } catch (error) {
-      console.error('Copy failed:', error);
-      // Fallback for older browsers
-      const textArea = document.createElement('textarea');
-      textArea.value = currentMetaDescription;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      window.simpleOnlineToolAnalytics?.trackAction('copy');
-      document.body.removeChild(textArea);
-      copyBtn.textContent = 'Copied!';
-      setTimeout(() => {
-        copyBtn.textContent = 'Copy to Clipboard';
-      }, 2000);
+      const parsed = new DOMParser().parseFromString(source, "text/html");
+      const title = parsed.querySelector("title")?.textContent?.trim() || "";
+      const description = parsed.querySelector('meta[name="description" i]')?.getAttribute("content") || "";
+      if (!title && !description) {
+        status.textContent = "No title tag or meta description was found in the pasted HTML.";
+        return;
+      }
+      checkerTitle.value = title;
+      checkerDescription.value = description;
+      renderChecks();
+      status.textContent = "Metadata extracted. Review the values before using them.";
+      window.simpleOnlineToolAnalytics?.trackAction("extract_html");
+    } catch {
+      status.textContent = "Could not parse this HTML source. Check that it is complete text.";
     }
   }
 
-  // Debounced real-time preview for title/summary changes
-  function debouncedPreview() {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      if (pageTitleInput.value.trim() || contentSummaryInput.value.trim()) {
-        generateMetaDescription();
-      }
-    }, 800);
+  function switchMode(mode) {
+    const generator = mode === "generator";
+    byId("generator-panel").hidden = !generator;
+    byId("checker-panel").hidden = generator;
+    byId("generator-tab").setAttribute("aria-selected", String(generator));
+    byId("checker-tab").setAttribute("aria-selected", String(!generator));
+    byId("generator-tab").className = "btn " + (generator ? "btn-primary" : "btn-secondary") + " meta-mode-tab";
+    byId("checker-tab").className = "btn " + (!generator ? "btn-primary" : "btn-secondary") + " meta-mode-tab";
+    if (!generator) renderChecks();
   }
 
-  // Event listeners
-  generateBtn.addEventListener('click', generateMetaDescription);
-  clearBtn.addEventListener('click', clearAll);
-  copyBtn.addEventListener('click', copyToClipboard);
-  
-  // Real-time preview with debouncing
-  pageTitleInput.addEventListener('input', debouncedPreview);
-  contentSummaryInput.addEventListener('input', debouncedPreview);
-  targetKeywordInput.addEventListener('input', debouncedPreview);
-  toneSelect.addEventListener('change', debouncedPreview);
+  const onGeneratorInput = () => {
+    if (debounceTimer) {
+      clearTimeout(debounceTimer);
+      activeTimers.delete(debounceTimer);
+    }
+    debounceTimer = schedule(() => {
+      if (pageTitle.value.trim() || summary.value.trim()) generate();
+      else {
+        metaPreview.textContent = "Your description drafts and search preview will appear here.";
+        setLengthFeedback("");
+      }
+    });
+  };
+
+  byId("generate-btn").addEventListener("click", generate, { signal });
+  byId("clear-btn").addEventListener("click", clearGenerator, { signal });
+  byId("copy-btn").addEventListener("click", () => copyText(selectedDescription, copyBtn), { signal });
+  byId("copy-tags-btn").addEventListener("click", () => copyText(metaTagMarkup(pageTitle.value, selectedDescription), copyTagsBtn), { signal });
+  byId("generator-tab").addEventListener("click", () => switchMode("generator"), { signal });
+  byId("checker-tab").addEventListener("click", () => switchMode("checker"), { signal });
+  byId("clear-checker-btn").addEventListener("click", clearChecker, { signal });
+  byId("extract-html-btn").addEventListener("click", extractHtml, { signal });
+  byId("copy-checked-tags-btn").addEventListener("click", () => copyText(metaTagMarkup(checkerTitle.value, checkerDescription.value), byId("copy-checked-tags-btn")), { signal });
+
+  [pageTitle, summary, keyword].forEach(input => input.addEventListener("input", onGeneratorInput, { signal }));
+  tone.addEventListener("change", onGeneratorInput, { signal });
+  [checkerTitle, checkerDescription, checkerUrl].forEach(input => input.addEventListener("input", renderChecks, { signal }));
+
+  setPreview("", "", "");
+  renderChecks();
 }
 
 export function cleanup() {
-  // Clear any pending timers
-  const debounceTimer = null;
-  if (debounceTimer) {
-    clearTimeout(debounceTimer);
-  }
+  if (activeController) activeController.abort();
+  activeController = null;
+  activeTimers.forEach(timer => clearTimeout(timer));
+  activeTimers.clear();
 }
