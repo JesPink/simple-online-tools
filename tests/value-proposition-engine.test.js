@@ -88,3 +88,29 @@ test("supports a focused output format and trims input", () => {
   assert.ok(result.drafts.every(item => item.type === "headline"));
   assert.ok(result.drafts.every(item => item.text.includes("independent consultants")));
 });
+
+
+test("does not publish a quantified benefit without supporting evidence", () => {
+  const result = generateValuePropositionDrafts({
+    ...base,
+    problem: "losing track of client revisions across emails",
+    benefit: "cut approval time in half"
+  }, { format: "all", count: 5 });
+
+  assert.ok(result.drafts.every(item => !/cut approval time in half/i.test(item.text)));
+  assert.ok(result.drafts.some(item => item.text.includes("keep client revisions organized")));
+  assert.ok(result.notes.some(note => note.includes("omitted from ready-to-use drafts")));
+  assert.ok(result.drafts.every(item => item.reviewNotes.some(note => note.includes("omitted because no supporting evidence"))));
+});
+
+test("allows a quantified benefit when evidence is supplied but flags it for verification", () => {
+  const result = generateValuePropositionDrafts({
+    ...base,
+    benefit: "cut approval time in half",
+    proof: "a published before-and-after study with 40 customers"
+  }, { format: "proposition", count: 1 });
+
+  assert.match(result.drafts[0].text, /cut approval time in half/i);
+  assert.ok(result.drafts[0].reviewNotes.some(note => note.includes("supports the exact quantified benefit")));
+  assert.ok(result.notes.some(note => note.includes("Verify that your supplied evidence")));
+});
