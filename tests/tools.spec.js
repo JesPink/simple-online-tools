@@ -1030,7 +1030,7 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await expect(firstDraft).toContainText('Remote Work Policy:');
     await expect(firstDraft).toContainText('eligibility, equipment');
     await expect(firstDraft).not.toHaveText(summary);
-    await expect(firstDraft).toHaveJSProperty('textContent', await firstDraft.textContent());
+    expect((await firstDraft.textContent()).length).toBeLessThanOrEqual(160);
     await expect(firstDraft).toBeVisible();
     await expect(page.locator('#show-more-btn')).toBeVisible();
     await page.locator('#show-more-btn').click();
