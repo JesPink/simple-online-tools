@@ -1,10 +1,10 @@
-import { generateMetaDescriptionDrafts, analyzeMetadata, countCharacters, tidyText, escapeAttribute } from "./engine.js";
+import { generateMetaDescriptionDrafts, analyzeMetadata, countCharacters, escapeAttribute } from "./engine.js";
 
 let activeController = null;
 let activeTimers = new Set();
 
 export function render() {
-  return \`
+  return `
     <div class="meta-description-generator-tool">
       <div class="tool-container">
         <div class="tool-interface">
@@ -166,7 +166,7 @@ export function render() {
         </section>
       </div>
     </div>
-  \`;
+  `;
 }
 
 export async function init() {
