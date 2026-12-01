@@ -13,6 +13,7 @@ import {
 test("normalizes whitespace and punctuation while preserving literal backslashes", () => {
   assert.equal(tidyText("  A   useful guide  , with details.  "), "A useful guide, with details.");
   assert.equal(tidyText("Keep \\s+ and C:\\temp\\files."), "Keep \\s+ and C:\\temp\\files.");
+});
 
 test("counts Unicode code points rather than UTF-16 code units", () => {
   assert.equal(countCharacters("SEO 🚀"), 5);
