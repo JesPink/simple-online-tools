@@ -1,4 +1,12 @@
-const roundMinor = value => Math.round((Number(value) + Number.EPSILON) * 100);
+const getCurrencyScale = currency => {
+  try {
+    const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits;
+    return 10 ** digits;
+  } catch {
+    throw new RangeError(`Unsupported currency code: ${currency}`);
+  }
+};
+const roundMinor = (value, scale) => Math.round((Number(value) + Number.EPSILON) * scale);
 
 export function parseNonNegativeNumber(value, field = 'Value') {
   const text = String(value ?? '').trim();
@@ -17,13 +25,14 @@ export function calculateInvoiceTotals(items, options = {}) {
   if (!Array.isArray(items)) throw new TypeError('Invoice items must be an array.');
   if (items.length > 200) throw new RangeError('An invoice can contain no more than 200 items.');
 
+  const scale = getCurrencyScale(options.currency || 'USD');
   const normalizedItems = items.map((item, index) => {
     const quantity = parseNonNegativeNumber(item.quantity, `Item ${index + 1} quantity`);
     const rate = parseNonNegativeNumber(item.rate, `Item ${index + 1} rate`);
     if (quantity <= 0) throw new RangeError(`Item ${index + 1} quantity must be greater than zero.`);
-    const amountMinor = roundMinor(quantity * rate);
+    const amountMinor = roundMinor(quantity * rate, scale);
     if (!Number.isSafeInteger(amountMinor)) throw new RangeError(`Item ${index + 1} amount is too large.`);
-    return { ...item, quantity, rate, amount: amountMinor / 100, amountMinor };
+    return { ...item, quantity, rate, amount: amountMinor / scale, amountMinor };
   });
 
   const subtotalMinor = normalizedItems.reduce((sum, item) => sum + item.amountMinor, 0);
@@ -34,22 +43,22 @@ export function calculateInvoiceTotals(items, options = {}) {
   if (discountRate > 100) throw new RangeError('Discount rate cannot exceed 100%.');
   if (taxRate > 100) throw new RangeError('Tax rate cannot exceed 100%.');
 
-  const discountMinor = Math.min(subtotalMinor, Math.round(subtotalMinor * discountRate / 100));
+  const discountMinor = Math.min(subtotalMinor, Math.round(subtotalMinor * discountRate / scale));
   const taxableMinor = subtotalMinor - discountMinor;
-  const taxMinor = Math.round(taxableMinor * taxRate / 100);
+  const taxMinor = Math.round(taxableMinor * taxRate / scale);
   const totalMinor = taxableMinor + taxMinor;
-  const paidMinor = roundMinor(amountPaid);
+  const paidMinor = roundMinor(amountPaid, scale);
 
   return {
     items: normalizedItems,
-    subtotal: subtotalMinor / 100,
-    discountAmount: discountMinor / 100,
-    discountedSubtotal: taxableMinor / 100,
-    taxAmount: taxMinor / 100,
-    total: totalMinor / 100,
-    amountPaid: paidMinor / 100,
-    balanceDue: Math.max(0, totalMinor - paidMinor) / 100,
-    creditBalance: Math.max(0, paidMinor - totalMinor) / 100
+    subtotal: subtotalMinor / scale,
+    discountAmount: discountMinor / scale,
+    discountedSubtotal: taxableMinor / scale,
+    taxAmount: taxMinor / scale,
+    total: totalMinor / scale,
+    amountPaid: paidMinor / scale,
+    balanceDue: Math.max(0, totalMinor - paidMinor) / scale,
+    creditBalance: Math.max(0, paidMinor - totalMinor) / scale
   };
 }
 
