@@ -192,7 +192,7 @@ export function render() {
           Create a professional invoice online for freelance work, client services, or small-business sales. Enter sender and customer details, add itemized services or products, choose a currency, apply a percentage discount and tax rate, and review the live document before downloading a PDF.
         </p>
         <p>
-          With real-time preview functionality and instant PDF download capabilities, our invoice generator streamlines your billing process while maintaining the professional appearance that builds trust with clients. The tool operates entirely in your browser, ensuring your sensitive business information remains secure and private throughout the invoice creation process.
+          This PDF invoice generator creates the document in your browser and lets you review the result before downloading. Invoice details are not uploaded to an account or invoicing service; draft persistence depends on the browser's local storage settings.
         </p>
 
         <h2>How to Use Our Invoice Generator</h2>
@@ -202,7 +202,7 @@ export function render() {
           <li><strong>Add Client Information:</strong> Input your client's company details, contact information, and billing address in the "To" section for accurate delivery.</li>
           <li><strong>Set Invoice Parameters:</strong> Specify your invoice number, date, due date, and preferred currency to maintain proper record-keeping standards.</li>
           <li><strong>Add Invoice Items:</strong> Use the dynamic item system to add products or services, including descriptions, quantities, and unit prices for transparent billing.</li>
-          <li><strong>Apply Taxes and Discounts:</strong> Configure tax rates and discount percentages as needed to comply with local regulations and client agreements.</li>
+          <li><strong>Apply Taxes and Discounts:</strong> Enter the percentage discount and tax rate you have determined for the transaction. The calculator deducts the discount before calculating tax; verify local tax rules and invoice requirements yourself.</li>
           <li><strong>Review and Download:</strong> Use the real-time preview to verify all details, then click "Download PDF" to generate your professional invoice instantly.</li>
         </ol>
         <p>
@@ -214,53 +214,53 @@ export function render() {
           This free online invoice maker runs in your browser without an account. Use it to create an invoice, estimate, or quote; select a classic, modern, or minimal layout; and download the result as a PDF. It is designed for one-off document creation rather than cloud accounting or invoice delivery.
         </p>
         <p>
-          The online nature of our invoice generator means you can create invoices from your office computer, update them on your tablet during client meetings, or generate urgent invoices from your smartphone while traveling. This flexibility ensures that your billing process never becomes a bottleneck in your business operations.
+          Open the online invoice maker on a desktop, tablet, or phone to create a document. Drafts are stored only in the current browser when local storage is available; they do not sync automatically between devices.
         </p>
         <p>
-          Security and privacy are paramount in our <strong>online invoice generator</strong>. All processing happens locally in your browser, meaning your sensitive business and client information never leaves your device. This approach provides the convenience of online access while maintaining the security of offline processing, giving you the best of both worlds for your invoicing needs.
+          The <strong>online invoice generator</strong> processes invoice fields in your browser and does not send them to an invoicing account or service. Browser storage is local to this device and may be cleared by browser settings or the user.
         </p>
 
         <h2>Free Invoice Generator Features</h2>
         <p>
-          The free invoice generator includes itemized line items, quantity and rate calculations, percentage discounts, tax calculations, amount-paid and balance-due fields, payment terms, three document layouts, and PDF export. It does not send invoices, process payments, or verify tax compliance.
+          This free invoice generator includes itemized line items (up to 200 per document), quantity and rate calculations, percentage discounts, tax calculations, amount-paid and balance-due or credit-balance fields, payment terms, a business-logo option, four document types, three layouts, and PDF export. It does not send invoices, process payments, sync drafts, or verify tax compliance.
         </p>
         <p>
           Your draft is saved locally in this browser when storage is available. No invoice data is uploaded to an account or sent to an invoice service. Download each finished PDF and keep your own records; clearing browser data or using another device will not transfer saved drafts.
         </p>
         <p>
-          An invoice generator should be easy to review and edit. This tool includes automatic date filling, five currency choices, dynamic line items, a live preview, and PDF download. Review the generated document carefully before sending it.
+          An invoice generator should be easy to review and edit. This tool includes local date defaults, a range of international currencies with currency-specific decimal precision, dynamic line items, a live preview, and PDF download. Review the generated document carefully before sending it.
         </p>
 
         <h2>Invoice Templates, Estimates, and Quotes</h2>
         <p>
-          Choose a classic, modern, or minimal layout for the document preview and PDF. Switch the document type to invoice, estimate, or quote while keeping the same itemized pricing and calculation workflow. These are editable document layouts, not downloadable Word or Google Docs files.
+          Choose a classic, modern, or minimal layout for the document preview and PDF. Switch between invoice, estimate, quote, and pro forma invoice documents while keeping the same itemized pricing and calculation workflow. These are editable PDF layouts, not downloadable Word or Google Docs files.
         </p>
         <p>
-          The live preview updates as you edit the invoice. Longer line descriptions and notes wrap in the document, and PDF exports add pages when the line-item list exceeds one page. Add your business logo to brand the document before downloading it.
+          The live preview updates as you edit the document. Longer line descriptions and notes wrap, and PDF exports add pages when the line-item list exceeds one page. The invoice generator with logo option accepts a PNG or JPG image up to 500 KB and embeds it in the PDF.
         </p>
         <p>
           Customization options within our <strong>professional invoice</strong> templates include currency selection, tax rate configuration, discount application, and flexible note sections. These features allow you to adapt the invoice format to your specific business needs, industry requirements, and client preferences while maintaining the professional appearance that facilitates prompt payment.
         </p>
 
         <h2>Freelance and Small Business Invoice Maker</h2>
-        <p>Use the freelance invoice generator for hourly work, fixed-price projects, consulting, design, and other services. Add a client, describe each service, enter quantities and rates, include payment terms, and show any amount already paid. Small businesses can use the same itemized invoice maker for products and service work.</p>
+        <p>Use the freelance invoice generator for hourly work, fixed-price projects, consulting, design, and other services. The small business invoice generator workflow supports the same itemized products and services, client details, payment terms, and amount-paid fields.</p>
 
         <h2>Pro Forma Invoice, Estimate, and Quote Generator</h2>
-        <p>Choose an invoice, pro forma invoice, estimate, or quote before exporting. Pro forma invoices and estimates are preliminary documents, not proof of payment or a guarantee of tax or customs compliance. Confirm the required fields and legal treatment for your jurisdiction before issuing one.</p>
+        <p>Use the pro forma invoice generator mode for preliminary transaction details, the estimate generator for projected work, or the quote generator for a proposed price. Pro forma invoices and estimates are not proof of payment or a guarantee of tax or customs compliance. Confirm the required fields and legal treatment for your jurisdiction before issuing one.</p>
 
         <h2>Frequently Asked Questions</h2>
         
         <h3>Is this invoice generator completely free to use?</h3>
-        <p>Yes, our <strong>invoice generator</strong> is completely free with no hidden costs, usage limits, or watermarks. You can create unlimited invoices, download PDFs, and access all features without any payment or subscription requirements.</p>
+        <p>Yes. You can create invoices and download PDFs without an account, subscription, or watermark. Each document supports up to 200 line items; the tool does not impose a monthly invoice quota.</p>
         
         <h3>Can I add my business logo and choose a template?</h3>
         <p>Yes. Upload a PNG or JPG logo up to 500 KB, then choose a classic, modern, or minimal layout. You can switch between invoice, estimate, quote, and pro forma invoice documents. The image is processed locally and saved with the draft when browser storage allows.</p>
         
         <h3>Is my business and client information secure?</h3>
-        <p>Absolutely. All invoice generation happens entirely in your browser - no data is sent to our servers. Your business information, client details, and invoice content remain completely private and secure throughout the entire process.</p>
+        <p>Invoice fields are processed in your browser and are not sent to an invoicing account or service. Drafts may be stored in this browser's local storage. Protect access to your device and clear browser data when appropriate.</p>
 
         <h3>Can I save an invoice draft?</h3>
-        <p>The tool attempts to save the complete draft, including parties, line items, dates, currency, tax, discount, payment details, and notes, in this browser's local storage. Browser storage may be unavailable or cleared, so download the PDF for your records.</p>
+        <p>The tool attempts to save the complete draft, including parties, line items, dates, currency, tax, discount, payment details, notes, document type, layout, and logo, in this browser's local storage. Browser storage may be unavailable or cleared, so download the PDF for your records.</p>
 
         <h3>What file format does the invoice generator export?</h3>
         <p>The invoice generator exports professional PDF files that are compatible with all devices and can be easily emailed to clients, printed for records, or stored in your accounting system.</p>
@@ -270,10 +270,10 @@ export function render() {
 
         <h2>Invoice Generator and Your Business Workflow</h2>
         <p>
-          Our <strong>invoice generator</strong> integrates seamlessly into any business workflow, from freelance services to product sales. The tool's efficiency and professional output help maintain consistent billing practices that improve cash flow and client relationships.
+          Use this invoice generator for freelance services, consulting, or product sales, then download the PDF and store it in your own record-keeping system. The tool does not send invoices, accept payments, or track whether a customer has paid.
         </p>
         <p>
-          Combine this invoice generator with our other business tools like the <strong>word counter</strong> for crafting precise service descriptions, or use text formatting tools to ensure your invoice notes and terms are clear and professional. The streamlined invoice creation process lets you focus on growing your business rather than managing administrative tasks.
+          If you need to inspect or update PDF document properties after export, use the <strong>PDF Metadata Editor</strong>. Keep your downloaded invoices in your own accounting or document system; this tool does not provide cloud storage or payment tracking.
         </p>
       </div>
       </div>
