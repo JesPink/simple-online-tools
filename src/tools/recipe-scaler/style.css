@@ -23,7 +23,7 @@
   font-weight: var(--font-weight-semibold);
 }
 .recipe-scaler-tool .quick-scale .btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: var(--space-2) var(--space-3);
 }
 .recipe-scaler-tool .quick-scale .btn.is-active {
