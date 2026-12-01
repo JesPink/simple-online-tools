@@ -79,19 +79,19 @@ function buildCandidates(input) {
     {
       id: "headline-1", type: "headline", label: LABELS.headline,
       focus: FOCUS.headline,
-      text: \`${product}: \`${feature.charAt(0).toUpperCase() + feature.slice(1)} for \`${audience}.\`,
+      text: product + ": " + feature.charAt(0).toUpperCase() + feature.slice(1) + " for " + audience + ".",
       guidance: "A concise product-and-audience headline."
     },
     {
       id: "headline-2", type: "headline", label: LABELS.headline,
       focus: FOCUS.headline,
-      text: \`${benefit ? benefit.charAt(0).toUpperCase() + benefit.slice(1) : feature.charAt(0).toUpperCase() + feature.slice(1)} — for \`${audience}.\`,
+      text: (benefit ? benefit.charAt(0).toUpperCase() + benefit.slice(1) : feature.charAt(0).toUpperCase() + feature.slice(1)) + " — for " + audience + ".",
       guidance: "A benefit-first headline. Keep it short enough to understand at a glance."
     },
     {
       id: "headline-3", type: "headline", label: LABELS.headline,
       focus: FOCUS.headline,
-      text: \`A clearer way to \`${problem}: \`${product}.\`,
+      text: "A clearer way to " + problem + ": " + product + ".",
       guidance: "A problem-aware headline for visitors who already recognize the need."
     },
     {
@@ -165,13 +165,13 @@ function buildCandidates(input) {
   candidates.push({
     id: "canvas-1", type: "canvas", label: LABELS.canvas, focus: FOCUS.canvas,
     text: [
-      \`Customer segment: \`${input.audience}\`,
-      \`Customer jobs: \`${canvas.customerJobs}\`,
-      \`Customer pains: \`${canvas.customerPains}\`,
-      \`Customer gains: \`${canvas.customerGains}\`,
-      \`Products and services: \`${canvas.productsServices}\`,
-      \`Pain relievers: \`${canvas.painRelievers}\`,
-      \`Gain creators: \`${canvas.gainCreators}\`
+      "Customer segment: " + input.audience,
+      "Customer jobs: " + canvas.customerJobs,
+      "Customer pains: " + canvas.customerPains,
+      "Customer gains: " + canvas.customerGains,
+      "Products and services: " + canvas.productsServices,
+      "Pain relievers: " + canvas.painRelievers,
+      "Gain creators: " + canvas.gainCreators
     ].join("\\n"),
     canvas,
     guidance: "Use this to check whether your offer maps to a real customer job, pain, and desired gain.",
