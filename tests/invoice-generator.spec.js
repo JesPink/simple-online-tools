@@ -23,6 +23,12 @@ async function fillValidInvoice(page) {
 }
 
 test.describe('Invoice Generator end-to-end', () => {
+  test('keeps the empty logo preview hidden until a valid logo is selected', async ({ page }) => {
+    await openInvoice(page);
+    await expect(page.locator('#logo-preview')).toBeHidden();
+    await expect(page.locator('#logo-preview')).toHaveAttribute('hidden', '');
+  });
+
   test('calculates line items, discount, tax, amount paid and balance due', async ({ page }) => {
     await openInvoice(page);
     await fillValidInvoice(page);
@@ -178,6 +184,7 @@ test.describe('Invoice Generator end-to-end', () => {
   });
 
   test('keeps the tool within a narrow mobile viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
     await openInvoice(page);
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
