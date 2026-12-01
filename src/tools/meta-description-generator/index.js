@@ -185,7 +185,7 @@ export async function init() {
   const keyword = byId("target-keyword");
    const brand = byId("brand-name");
   const titleDraftContainer = byId("title-drafts");
-  const metaPreview = byId("meta-preview");
+  const metaPreview = byId("meta-preview");\n  const descriptionEditor = byId("selected-description-editor");
   const charCount = byId("char-count");
   const lengthStatus = byId("length-status");
   const copyBtn = byId("copy-btn");
@@ -200,7 +200,7 @@ export async function init() {
   let previewDevice = "desktop";
   let generatedDrafts = [];
   let expanded = false;
-  let draftNote = "";
+  let draftNote = "";\n  let generatedWarnings = [];
   let debounceTimer = null;
 
   const schedule = callback => {
@@ -292,7 +292,7 @@ export async function init() {
 
   function makeDraftCard(draft, index) {
     const card = document.createElement("article");
-    card.className = "variant-option" + (index === 0 ? " is-selected" : "");
+    card.className = "variant-option";
     const label = document.createElement("div");
     label.className = "variant-label";
     label.textContent = index === 0 ? "Suggested starting draft" : "Alternative " + index;
@@ -598,7 +598,7 @@ export async function init() {
     });
   };
 
-  byId("generate-btn").addEventListener("click", generate, { signal });
+  descriptionEditor.addEventListener("input", () => {\n    selectedDescription = descriptionEditor.value;\n    setLengthFeedback(selectedDescription);\n    setPreview(selectedMetaTitle || pageTitle.value, selectedDescription, "");\n    copyBtn.disabled = !selectedDescription.trim();\n    copyTagsBtn.disabled = !selectedDescription.trim();\n  }, { signal });\n\n  byId("generate-btn").addEventListener("click", generate, { signal });
   byId("clear-btn").addEventListener("click", clearGenerator, { signal });
   byId("copy-btn").addEventListener("click", () => copyText(selectedDescription, copyBtn), { signal });
   byId("copy-tags-btn").addEventListener("click", () => copyText(metaTagMarkup(selectedMetaTitle || pageTitle.value, selectedDescription), copyTagsBtn), { signal });
