@@ -99,18 +99,25 @@ export function findNumericConflicts(title = "", summary = "") {
   const conflicts = [];
   for (const titleFact of titleFacts) {
     const sameDimension = summaryFacts.filter(fact => fact.dimension === titleFact.dimension);
-    if (!sameDimension.length || sameDimension.some(fact => fact.value === titleFact.value)) continue;
+    if (!sameDimension.length) continue;
+    const distinctValues = [...new Set(sameDimension.map(fact => fact.value))];
+    const titleValuePresent = distinctValues.includes(titleFact.value);
+    const summaryDescribesRange = /\b(?:from|between)\b[\s\S]{0,80}\b(?:to|and)\b/i.test(summary);
+    if (distinctValues.length === 1 && titleValuePresent) continue;
+    if (titleValuePresent && summaryDescribesRange) continue;
+    const conflictingFacts = sameDimension.filter(fact => fact.value !== titleFact.value);
+    if (!conflictingFacts.length) continue;
     const key = titleFact.dimension + ":" + titleFact.value;
     if (conflicts.some(item => item.key === key)) continue;
     conflicts.push({
       key,
       titleValue: titleFact.source,
-      summaryValues: [...new Set(sameDimension.map(fact => fact.source))]
+      summaryValues: [...new Set(conflictingFacts.map(fact => fact.source))]
     });
   }
   return conflicts.map(item =>
     "Potential factual mismatch: the title contains “" + item.titleValue +
-    "”, while the summary contains “" + item.summaryValues.join("” and “") +
+    "”, while the summary also contains “" + item.summaryValues.join("” and “") +
     "”. Check the source page before publishing."
   );
 }
