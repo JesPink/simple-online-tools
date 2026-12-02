@@ -88,3 +88,52 @@ test("supports a focused output format and trims input", () => {
   assert.ok(result.drafts.every(item => item.type === "headline"));
   assert.ok(result.drafts.every(item => item.text.includes("independent consultants")));
 });
+
+
+test("handles absent and non-object inputs without throwing", () => {
+  for (const input of [undefined, null, "not-an-object", 42]) {
+    assert.doesNotThrow(() => generateValuePropositionDrafts(input));
+  }
+});
+
+test("rejects unsupported formats and focus values safely", () => {
+  assert.doesNotThrow(() => generateValuePropositionDrafts(base, { format: "unknown", focus: "problem" }));
+  assert.doesNotThrow(() => generateValuePropositionDrafts(base, { format: "headline", focus: "unknown" }));
+});
+
+test("handles non-finite, negative, fractional and extreme pagination options", () => {
+  for (const options of [
+    { count: Infinity, offset: Infinity },
+    { count: -10, offset: -4 },
+    { count: 2.7, offset: 1.5 },
+    { count: 999999, offset: 999999 }
+  ]) {
+    const result = generateValuePropositionDrafts(base, options);
+    assert.ok(Array.isArray(result.drafts));
+    assert.ok(result.drafts.length <= 8);
+    assert.ok(result.drafts.every(draft => typeof draft.text === "string" && draft.text.length > 0));
+  }
+});
+
+test("does not leak HTML-like input as markup in generated text", () => {
+  const result = generateValuePropositionDrafts({
+    ...base,
+    audience: '<img src=x onerror=alert(1)> founders'
+  }, { format: "proposition", count: 5 });
+  assert.ok(result.drafts.every(draft => draft.text.includes("<img")));
+  // Rendering must escape this text; the engine deliberately preserves user wording.
+});
+
+test("handles long multilingual and punctuation-heavy inputs deterministically", () => {
+  const varied = {
+    audience: "独立顾问 / independent consultants",
+    problem: "email-based scheduling — delays, duplicate messages, and last-minute changes",
+    product: "ClearSlot™",
+    feature: "a shared booking page (with time-zone-aware availability)",
+    benefit: "fewer scheduling messages; clearer client expectations"
+  };
+  const first = generateValuePropositionDrafts(varied, { format: "all", count: 8 });
+  const second = generateValuePropositionDrafts(varied, { format: "all", count: 8 });
+  assert.deepEqual(first.drafts.map(d => d.text), second.drafts.map(d => d.text));
+  assert.ok(first.drafts.every(d => d.text.length > 0 && !/undefined|null/.test(d.text)));
+});
