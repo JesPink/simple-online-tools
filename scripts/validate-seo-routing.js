@@ -77,7 +77,7 @@ else {
         'pdf-metadata-editor': 'View PDF metadata, edit document properties, remove supported fields, and batch-apply changes to multiple PDFs. Free browser-based tool.',
         'recipe-scaler': 'Scale recipe ingredients for more or fewer servings. Adjust quantities and fractions online, then review seasonings and cooking times.',
         'meta-description-generator': 'Draft meta description ideas from a page title and summary. Compare template-based variations, check character counts, and edit before publishing.',
-        'meeting-cost-calculator': 'Track a meeting\'s live cost from participant hourly rates and elapsed time. Add attendees, pause or reset the timer, and view cost projections.',
+        'meeting-cost-calculator': 'Calculate meeting costs from hourly rates or annual salaries. Track live costs, forecast recurring meetings, include overhead and extra time, and estimate ROI.',
         'email-extractor': 'Extract email addresses from text or files. Group duplicates, filter domains, review source matches, and export results privately in your browser.',
         'invoice-generator': 'Create invoices, estimates, quotes, and pro forma invoices online. Add your logo, itemized lines, tax, discounts, and payment details. Download a free PDF.'
       };
