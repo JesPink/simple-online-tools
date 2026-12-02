@@ -152,7 +152,7 @@ function reviewDrafts(drafts, inputs) {
       containsProductName: normalized.includes(inputs.product.toLowerCase()),
       containsAudience: normalized.includes(inputs.audience.toLowerCase()),
       containsUnsupportedSuperlatives: /best|#1|world.?class|guaranteed|revolutionary/i.test(text),
-      awkwardConstruction: /dealing with (?:keeping|losing|not knowing)|face not knowing|which (?:a|an|the)\\b|\\bwith\\s+with\\b|if you are (?:adult learners|small business owners)/i.test(text),
+      awkwardConstruction: /dealing with (?:keeping|losing|not knowing)|face not knowing|which (?:a|an|the)\b|\bwith\s+with\b|if you are (?:adult learners|small business owners)/i.test(text),
       grammaticalEnd: /[.!?]$/.test(text)
     };
   });
@@ -193,7 +193,7 @@ test.describe('Value Proposition Generator real-input quality matrix', () => {
         expect(draft).toMatch(/[.!?]$/);
         expect(Array.from(draft).length).toBeLessThanOrEqual(220);
         expect(draft).not.toMatch(/best|#1|world.?class|guaranteed|revolutionary/i);
-        expect(draft).not.toMatch(/dealing with (?:keeping|losing|not knowing)|face not knowing|which (?:a|an|the)\\b|\\bwith\\s+with\\b|if you are (?:adult learners|small business owners)/i);
+        expect(draft).not.toMatch(/dealing with (?:keeping|losing|not knowing)|face not knowing|which (?:a|an|the)\b|\bwith\s+with\b|if you are (?:adult learners|small business owners)/i);
       }
     });
   }
