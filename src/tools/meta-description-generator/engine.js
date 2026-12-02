@@ -237,7 +237,10 @@ function buildSourceCandidates(sentences, title, keyword) {
     }
   }
 
-  const conciseCandidates = candidates.filter(candidate => candidate.characters <= MAX_PREFERRED_LENGTH);
+  const preferredCandidates = candidates.filter(candidate => candidate.characters >= 70 && candidate.characters <= MAX_PREFERRED_LENGTH);
+  const conciseCandidates = preferredCandidates.length
+    ? preferredCandidates
+    : candidates.filter(candidate => candidate.characters <= MAX_PREFERRED_LENGTH);
   const rankedCandidates = (conciseCandidates.length ? conciseCandidates : candidates)
     .sort((a, b) => b.score - a.score || a.characters - b.characters);
   const unique = [];
