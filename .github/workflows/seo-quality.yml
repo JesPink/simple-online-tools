@@ -45,6 +45,12 @@ jobs:
       - name: Run focused Invoice Generator desktop E2E tests
         run: npx playwright test --project="Desktop Chrome" tests/invoice-generator.spec.js
 
+      - name: Run Value Proposition Generator quality matrix on desktop
+        run: npx playwright test --project="Desktop Chrome" tests/value-proposition-quality-matrix.spec.js
+
+      - name: Run Value Proposition Generator quality matrix on mobile
+        run: npx playwright test --project="Mobile Chrome" tests/value-proposition-quality-matrix.spec.js
+
       - name: Run desktop regression tests
         run: npx playwright test --project="Desktop Chrome"
 
