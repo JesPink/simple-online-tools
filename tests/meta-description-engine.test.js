@@ -33,7 +33,7 @@ test("builds drafts only from complete source sentences without adding or trunca
     assert.match(draft.text, /[.!?]$/);
     assert.ok(draft.characters <= 320);
   }
-  assert.match(result.note, /complete sentences/i);
+  assert.match(result.note, /complete (?:source )?sentences/i);
 });
 
 test("does not turn an incomplete feature-list continuation into a second draft", () => {
@@ -130,12 +130,14 @@ test("returns helpful validation errors for missing and too-short inputs", () =>
   assert.equal(generateMetaDescriptionDrafts({ summary: "A useful complete sentence with enough detail." }).ok, false);
 });
 
-test("preserves long source sentences instead of silently clipping them", () => {
+test("extracts a concise complete lead clause from an overlong source sentence", () => {
   const summary = "This detailed guide explains how to plan an indoor herb garden for a small apartment, including suitable herbs, container sizes, light requirements, watering routines, soil choices, pruning methods, and common problems such as yellow leaves and slow growth for home herb growers.";
+  const expected = "This detailed guide explains how to plan an indoor herb garden for a small apartment.";
   const result = generateMetaDescriptionDrafts({ title: "Indoor Herb Gardening", summary });
   assert.equal(result.ok, true);
-  assert.equal(result.drafts[0].text, summary);
-  assert.equal(result.drafts[0].characters, countCharacters(summary));
+  assert.equal(result.drafts[0].text, expected);
+  assert.equal(result.drafts[0].characters, countCharacters(expected));
+  assert.ok(summary.startsWith(expected.slice(0, -1)));
 });
 
 test("ranks relevant complete sentences and keeps dependent sentences with their context", () => {
