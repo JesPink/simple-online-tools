@@ -29,6 +29,51 @@ export function render() {
                 <input type="text" id="key-benefit" placeholder="e.g., reduce manual steps, organize project feedback" />
                 <div class="example-text">Only enter measurable outcomes you can substantiate.</div>
               </div>
+              <details class="form-group value-advanced-fields">
+                <summary>More inputs for USP, proof-led copy, and Value Proposition Canvas</summary>
+                <div class="form-group">
+                  <label for="customer-job-input">Customer job (optional)</label>
+                  <input type="text" id="customer-job-input" placeholder="e.g., schedule client appointments without email back-and-forth" />
+                </div>
+                <div class="form-group">
+                  <label for="pain-reliever-input">How the product relieves the pain (optional)</label>
+                  <input type="text" id="pain-reliever-input" placeholder="e.g., one shared page with live availability" />
+                </div>
+                <div class="form-group">
+                  <label for="gain-creator-input">How the product creates a gain (optional)</label>
+                  <input type="text" id="gain-creator-input" placeholder="e.g., clearer booking expectations for clients" />
+                </div>
+                <div class="form-group">
+                  <label for="alternative-input">Main alternative customers use (USP)</label>
+                  <input type="text" id="alternative-input" placeholder="e.g., exchanging availability by email" />
+                </div>
+                <div class="form-group">
+                  <label for="competitor-strength-input">Alternative's strength (optional)</label>
+                  <input type="text" id="competitor-strength-input" placeholder="e.g., familiar and already included in existing workflows" />
+                </div>
+                <div class="form-group">
+                  <label for="differentiator-input">Verified difference (required for USP drafts)</label>
+                  <input type="text" id="differentiator-input" placeholder="e.g., booking rules tailored to each service" />
+                </div>
+                <div class="form-group">
+                  <label for="proof-input">Evidence for proof-led copy</label>
+                  <textarea id="proof-input" rows="2" placeholder="e.g., a measured result, customer quote, or case-study finding"></textarea>
+                  <div class="example-text">Only include evidence you can substantiate. The tool does not verify it.</div>
+                </div>
+              </details>
+              <div class="form-group">
+                <label for="output-format">Output format</label>
+                <select id="output-format" class="form-control">
+                  <option value="all">Explore all formats</option>
+                  <option value="proposition">Value proposition statements</option>
+                  <option value="headline">Homepage headlines</option>
+                  <option value="elevator">Elevator pitches</option>
+                  <option value="beforeAfter">Before-and-after messages</option>
+                  <option value="usp">Unique selling propositions (USP)</option>
+                  <option value="proofLed">Evidence-led statements</option>
+                  <option value="canvas">Value Proposition Canvas</option>
+                </select>
+              </div>
               <div class="form-group">
                 <label for="message-focus">Message focus</label>
                 <select id="message-focus" class="form-control">
@@ -36,6 +81,7 @@ export function render() {
                   <option value="problem">Problem-focused</option>
                   <option value="feature">Feature-focused</option>
                   <option value="benefit">Benefit-focused</option>
+                  <option value="differentiation">Differentiation-focused</option>
                 </select>
               </div>
               <div class="form-group">
@@ -69,7 +115,7 @@ export function render() {
         
         <div class="seo-content">
           <h2>Free Value Proposition and USP Generator</h2>
-          <p>Use this value proposition generator to draft customer-focused messages from your audience, the problem they face, your product or service, a key feature, and an optional benefit. Choose a problem-, feature-, or benefit-focused angle, then generate 3, 5, or 8 template-based drafts to review and adapt for a website headline, sales introduction, product description, or elevator pitch.</p>
+          <p>Use this value proposition generator to create structured, customer-focused drafts from your audience, customer problem, product, feature, and benefit. Choose value proposition statements, homepage headlines, elevator pitches, before-and-after messages, USP comparisons, evidence-led statements, or a Value Proposition Canvas. Add a verified differentiator, alternative, customer job, or supporting evidence when the selected format needs it.</p>
           <p>It is a writing aid, not an AI model, market-research tool, or competitor-analysis system. It does not verify whether a benefit is true, whether a claim is unique, or whether customers will respond to a message. Treat every generated statement as a draft and validate factual claims with your own product evidence and customer research.</p>
 
           <h2>How to Use the Value Proposition Maker</h2>
@@ -113,7 +159,13 @@ export function render() {
           <h3>What is the difference between a value proposition and a USP?</h3>
           <p>A value proposition communicates the value an offer provides. A unique selling proposition emphasizes a distinctive reason to choose it over alternatives. A USP should be based on a real, supportable difference.</p>
           <h3>Does this tool use AI?</h3>
-          <p>No. It uses predefined sentence templates and simple word substitutions in your browser. It does not call an AI service or research your market.</p>
+          <p>No. It uses deterministic, source-based templates in your browser. It does not call an AI service, invent market research, or verify claims. Treat every result as an editable starting point.</p>
+          <h3>Can it create a USP comparison?</h3>
+          <p>Yes, when you provide both the alternative customers use and a meaningful, verified difference. The tool will not create a comparison-led USP from a product name alone.</p>
+          <h3>What is the Value Proposition Canvas output?</h3>
+          <p>It organizes the customer segment, jobs, pains, gains, products and services, pain relievers, and gain creators from the details you provide. It is a planning worksheet, not proof of product-market fit.</p>
+          <h3>Can it write proof-led claims?</h3>
+          <p>It can format evidence you supply into a draft. It does not validate customer quotes, study results, conversion rates, or other evidence; check that every claim is accurate before publishing.</p>
           <h3>Does the generator perform competitor analysis?</h3>
           <p>No. It cannot see competitor products, compare prices, validate differentiation, or identify market gaps. Conduct that research separately before making comparative claims.</p>
           <h3>Can I use the output as website or sales copy?</h3>
@@ -129,186 +181,220 @@ export function render() {
   `;
 }
 
+import { generateValuePropositionDrafts } from "./engine.js";
+
 export async function init() {
-  // Neutral, input-grounded templates. Avoid unverified performance or uniqueness claims.
-  const formulas = [
-    { focus: 'problem', text: "{product} helps {audience} address {problem} through {feature}." },
-    { focus: 'problem', text: "For {audience} facing {problem}, {product} uses {feature} to support their work." },
-    { focus: 'problem', text: "With {feature}, {product} gives {audience} another way to tackle {problem}." },
-    { focus: 'problem', text: "Designed for {audience}, {product} brings {feature} to work on {problem}." },
-    { focus: 'problem', text: "Use {product} to approach {problem} with {feature} designed for {audience}." },
-    { focus: 'feature', text: "{product} gives {audience} access to {feature} for work on {problem}." },
-    { focus: 'feature', text: "Use {feature} from {product} to help manage {problem}." },
-    { focus: 'feature', text: "{product} puts {feature} to work for {audience} dealing with {problem}." },
-    { focus: 'feature', text: "For {audience}, {product} brings together {feature} and support for {problem}." },
-    { focus: 'feature', text: "{feature} gives {audience} another way to work with {product} on {problem}." },
-    { focus: 'benefit', text: "With {feature}, {product} helps {audience} work toward {benefit}." },
-    { focus: 'benefit', text: "{product} helps {audience} pursue {benefit} by using {feature}." },
-    { focus: 'benefit', text: "Work toward {benefit} with {feature} from {product}, designed for {audience}." },
-    { focus: 'benefit', text: "For {audience}, {product} combines {feature} with a focus on {benefit}." },
-    { focus: 'benefit', text: "{product} uses {feature} to help {audience} pursue {benefit}." }
+  const root = document.querySelector(".value-proposition-generator-tool");
+  if (!root) return;
+
+  const byId = id => root.querySelector("#" + id);
+  const fieldIds = [
+    "target-audience", "main-problem", "product-name", "key-feature", "key-benefit",
+    "customer-job-input", "pain-reliever-input", "gain-creator-input", "alternative-input",
+    "competitor-strength-input", "differentiator-input", "proof-input"
   ];
+  const fields = Object.fromEntries(fieldIds.map(id => [id, byId(id)]));
+  const generateBtn = byId("generate-btn");
+  const refineBtn = byId("refine-btn");
+  const resultsContainer = byId("results-container");
+  const resultsCounter = byId("results-counter");
+  const resultsActions = byId("results-actions");
+  const notesContainer = document.createElement("div");
+  notesContainer.id = "generation-notes";
+  notesContainer.className = "generation-notes";
+  notesContainer.setAttribute("aria-live", "polite");
+  resultsContainer.parentNode.insertBefore(notesContainer, resultsContainer);
+  let offset = 0;
+  let lastDrafts = [];
+  let hasGenerated = false;
+  let stale = false;
 
-  const generateBtn = document.getElementById('generate-btn');
-  const resultsContainer = document.getElementById('results-container');
+  const readInputs = () => ({
+    audience: fields["target-audience"].value.trim(),
+    problem: fields["main-problem"].value.trim(),
+    product: fields["product-name"].value.trim(),
+    feature: fields["key-feature"].value.trim(),
+    benefit: fields["key-benefit"].value.trim(),
+    customerJob: fields["customer-job-input"].value.trim(),
+    painReliever: fields["pain-reliever-input"].value.trim(),
+    gainCreator: fields["gain-creator-input"].value.trim(),
+    alternative: fields["alternative-input"].value.trim(),
+    competitorStrength: fields["competitor-strength-input"].value.trim(),
+    differentiator: fields["differentiator-input"].value.trim(),
+    proof: fields["proof-input"].value.trim()
+  });
 
-  // Form inputs
-  const targetAudienceInput = document.getElementById('target-audience');
-  const mainProblemInput = document.getElementById('main-problem');
-  const productNameInput = document.getElementById('product-name');
-  const keyFeatureInput = document.getElementById('key-feature');
-  const keyBenefitInput = document.getElementById('key-benefit');
-
-    function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>\"']/g, character => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '\"': '&quot;',
-      "'": '&#39;'
-    })[character]);
-  }
-
-  function generateValueProposition(formula, inputs) {
-    const safeInputs = Object.fromEntries(Object.entries(inputs).map(([key, value]) => [key, escapeHtml(value)]));
-    return formula.text.replace(/\{(audience|problem|product|feature|benefit)\}/g, (_, key) => safeInputs[key] || '');
-  }
-
-  function copyToClipboard(text, button) {
-    navigator.clipboard.writeText(text).then(() => {
-      window.simpleOnlineToolAnalytics?.trackAction('copy');
-      const originalText = button.textContent;
-      button.textContent = 'Copied!';
-      button.style.background = 'var(--success-color)';
-      
-      setTimeout(() => {
-        button.textContent = originalText;
-        button.style.background = '';
-      }, 2000);
-    }).catch(err => {
-      console.error('Failed to copy text: ', err);
-    });
-  }
-
-  function displayResults(propositions) {
-    if (propositions.length === 0) {
-      resultsContainer.innerHTML = '<p class="error-message">Please fill in all required fields to generate value propositions.</p>';
-      resultsCounter.textContent = '';
-      resultsActionsDiv.style.display = 'none';
-      refineBtn.disabled = true;
-      return;
+  function setNotes(messages) {
+    notesContainer.replaceChildren();
+    for (const message of messages) {
+      const p = document.createElement("p");
+      p.textContent = message;
+      notesContainer.appendChild(p);
     }
-
-    const resultsHtml = propositions.map((proposition, index) => `
-      <div class="result-item">
-        <div class="result-number">${index + 1}.</div>
-        <div class="result-text">${proposition}</div>
-        <div class="result-actions">
-          <button class="btn btn-secondary copy-btn" data-text="${proposition}">Copy</button>
-        </div>
-      </div>
-    `).join('');
-
-    resultsContainer.innerHTML = `
-      <div class="results-grid">
-        ${resultsHtml}
-      </div>
-    `;
-
-    // Update counter and show action buttons
-    resultsCounter.textContent = `(${propositions.length} variations)`;
-    resultsActionsDiv.style.display = 'flex';
-    refineBtn.disabled = false;
-    window.simpleOnlineToolAnalytics?.trackComplete('generate');
-
-    // Add event listeners to copy buttons
-    const copyButtons = resultsContainer.querySelectorAll('.copy-btn');
-    copyButtons.forEach(button => {
-      button.addEventListener('click', (e) => {
-        const text = e.target.getAttribute('data-text');
-        copyToClipboard(text, e.target);
-      });
-    });
   }
 
-  generateBtn.addEventListener('click', () => {
-    const inputs = {
-      audience: targetAudienceInput.value.trim(),
-      problem: mainProblemInput.value.trim(),
-      product: productNameInput.value.trim(),
-      feature: keyFeatureInput.value.trim(),
-      benefit: keyBenefitInput.value.trim()
+  function copyText(value, button) {
+    const original = button.textContent;
+    const fallback = () => {
+      const area = document.createElement("textarea");
+      area.value = value;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      root.appendChild(area);
+      area.select();
+      const copied = document.execCommand("copy");
+      area.remove();
+      if (!copied) throw new Error("Clipboard copy was not available in this browser.");
     };
-
-    // Validate inputs (benefit is optional)
-    if (!inputs.audience || !inputs.problem || !inputs.product || !inputs.feature) {
-      displayResults([]); // This will show error message
-      return;
+    const complete = () => {
+      button.textContent = "Copied";
+      window.simpleOnlineToolAnalytics?.trackAction("copy");
+      window.setTimeout(() => { button.textContent = original; }, 1400);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(value).then(complete).catch(() => {
+        try { fallback(); complete(); } catch { button.textContent = "Copy unavailable"; }
+      });
+    } else {
+      try { fallback(); complete(); } catch { button.textContent = "Copy unavailable"; }
     }
-
-      if (!inputs.benefit) inputs.benefit = 'your intended outcome';
-
-    const focus = document.getElementById('message-focus').value;
-    const count = Number(document.getElementById('variation-count').value);
-    const eligibleFormulas = focus === 'all' ? formulas : formulas.filter(formula => formula.focus === focus);
-    const shuffled = [...eligibleFormulas].sort(() => Math.random() - 0.5);
-    const propositions = shuffled.slice(0, Math.min(count, shuffled.length))
-      .map(formula => generateValueProposition(formula, inputs));
-
-    displayResults(propositions);
-  });
-
-  // Enable generate button when required fields are filled
-  function checkFormValidity() {
-    const requiredFields = [targetAudienceInput, mainProblemInput, productNameInput, keyFeatureInput];
-    const allFilled = requiredFields.every(field => field.value.trim() !== '');
-    generateBtn.disabled = !allFilled;
   }
 
-  // Add input event listeners to all form fields
-  [targetAudienceInput, mainProblemInput, productNameInput, keyFeatureInput, keyBenefitInput].forEach(input => {
-    input.addEventListener('input', checkFormValidity);
-    
-    // Add Enter key support
-    input.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter' && !generateBtn.disabled) {
-        generateBtn.click();
+  function appendReviewNotes(container, notes) {
+    if (!notes?.length) return;
+    const list = document.createElement("ul");
+    list.className = "review-notes";
+    for (const note of notes) {
+      const item = document.createElement("li");
+      item.textContent = note;
+      list.appendChild(item);
+    }
+    container.appendChild(list);
+  }
+
+  function renderDrafts(result) {
+    resultsContainer.replaceChildren();
+    for (const draft of result.drafts) {
+      const card = document.createElement("article");
+      card.className = "result-item";
+      const heading = document.createElement("h3");
+      heading.textContent = draft.label || "Draft";
+      const body = document.createElement(draft.canvas ? "div" : "p");
+      body.className = draft.canvas ? "value-canvas" : "result-text";
+      if (draft.canvas) {
+        const rows = [
+          ["Customer segment", draft.canvas.customerJobs ? draft.text.split("\n")[0].replace("Customer segment: ", "") : ""],
+          ["Customer jobs", draft.canvas.customerJobs],
+          ["Customer pains", draft.canvas.customerPains],
+          ["Customer gains", draft.canvas.customerGains],
+          ["Products and services", draft.canvas.productsServices],
+          ["Pain relievers", draft.canvas.painRelievers],
+          ["Gain creators", draft.canvas.gainCreators]
+        ];
+        for (const [label, value] of rows) {
+          const row = document.createElement("p");
+          const strong = document.createElement("strong");
+          strong.textContent = label + ": ";
+          row.append(strong, document.createTextNode(value || "Not provided yet"));
+          body.appendChild(row);
+        }
+      } else {
+        body.textContent = draft.text;
       }
+      const actions = document.createElement("div");
+      actions.className = "result-actions";
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "btn btn-secondary copy-btn";
+      copy.textContent = "Copy draft";
+      copy.addEventListener("click", () => copyText(draft.text, copy));
+      actions.appendChild(copy);
+      card.append(heading, body);
+      appendReviewNotes(card, draft.reviewNotes);
+      card.appendChild(actions);
+      resultsContainer.appendChild(card);
+    }
+    lastDrafts = result.drafts;
+    resultsCounter.textContent = "(" + result.drafts.length + " drafts)";
+    resultsActions.style.display = result.drafts.length ? "flex" : "none";
+    refineBtn.disabled = !result.drafts.length;
+    hasGenerated = true;
+    stale = false;
+    window.simpleOnlineToolAnalytics?.trackComplete("generate");
+  }
+
+  function generate(nextBatch = false) {
+    const inputs = readInputs();
+    const required = ["audience", "problem", "product", "feature"];
+    const missing = required.filter(key => !inputs[key]);
+    if (missing.length) {
+      resultsContainer.textContent = "Complete the required audience, problem, product, and feature fields to generate drafts.";
+      resultsCounter.textContent = "";
+      resultsActions.style.display = "none";
+      refineBtn.disabled = true;
+      setNotes([]);
+      return;
+    }
+    if (!nextBatch) offset = 0;
+    const result = generateValuePropositionDrafts(inputs, {
+      format: byId("output-format").value,
+      focus: byId("message-focus").value,
+      count: Number(byId("variation-count").value),
+      offset
     });
+    if (!result.drafts.length) {
+      resultsContainer.textContent = "No drafts match those inputs and settings. Add the required supporting details or choose another format.";
+      resultsCounter.textContent = "(0 drafts)";
+      resultsActions.style.display = "none";
+      refineBtn.disabled = true;
+      setNotes(result.notes);
+      return;
+    }
+    renderDrafts(result);
+    setNotes(result.notes);
+    offset += result.drafts.length;
+  }
+
+  function invalidateResults() {
+    if (!hasGenerated) return;
+    stale = true;
+    refineBtn.disabled = true;
+    resultsActions.style.display = "none";
+    setNotes(["Your inputs changed. Generate again to refresh these drafts."]);
+  }
+
+  function updateValidity() {
+    generateBtn.disabled = ["target-audience", "main-problem", "product-name", "key-feature"]
+      .some(id => !byId(id).value.trim());
+  }
+
+  for (const id of fieldIds) {
+    const field = fields[id];
+    field.addEventListener("input", () => { updateValidity(); invalidateResults(); });
+    field.addEventListener("change", invalidateResults);
+  }
+  for (const id of ["output-format", "message-focus", "variation-count"]) {
+    byId(id).addEventListener("change", invalidateResults);
+  }
+  generateBtn.addEventListener("click", () => generate(false));
+  refineBtn.addEventListener("click", () => {
+    if (!stale) generate(true);
   });
-
-  // Add "Get More Variations" button functionality
-  const refineBtn = document.getElementById('refine-btn');
-  refineBtn.addEventListener('click', () => {
-    // Re-run generation with different random selections
-    generateBtn.click();
-  });
-
-  // Add Select All and Copy All functionality
-  const selectAllBtn = document.getElementById('select-all-btn');
-  const copyAllBtn = document.getElementById('copy-all-btn');
-  const resultsActionsDiv = document.getElementById('results-actions');
-  const resultsCounter = document.getElementById('results-counter');
-
-  selectAllBtn.addEventListener('click', () => {
-    const resultTexts = document.querySelectorAll('.result-item .result-text');
-    if (window.getSelection) {
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      resultTexts.forEach(textEl => {
-        const range = document.createRange();
-        range.selectNodeContents(textEl);
-        selection.addRange(range);
-      });
+  byId("select-all-btn").addEventListener("click", () => {
+    const selection = window.getSelection();
+    if (!selection) return;
+    selection.removeAllRanges();
+    for (const element of resultsContainer.querySelectorAll(".result-text, .value-canvas")) {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      selection.addRange(range);
     }
   });
-
-  copyAllBtn.addEventListener('click', () => {
-    const resultTexts = document.querySelectorAll('.result-item .result-text');
-    const allText = Array.from(resultTexts).map(el => el.textContent).join('\n\n');
-    copyToClipboard(allText, copyAllBtn);
+  byId("copy-all-btn").addEventListener("click", () => {
+    const text = lastDrafts.map(draft => draft.text).join("\n\n");
+    copyText(text, byId("copy-all-btn"));
   });
 
-  // Initial form validation check
-  checkFormValidity();
+  updateValidity();
 }
