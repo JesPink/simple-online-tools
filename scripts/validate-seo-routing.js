@@ -79,6 +79,7 @@ else {
         'meta-description-generator': 'Draft meta description ideas from a page title and summary. Compare template-based variations, check character counts, and edit before publishing.',
         'meeting-cost-calculator': 'Calculate meeting costs from hourly rates or annual salaries. Track live costs, forecast recurring meetings, include overhead and extra time, and estimate ROI.',
         'email-extractor': 'Extract email addresses from text or files. Group duplicates, filter domains, review source matches, and export results privately in your browser.',
+        'value-proposition-generator': 'Create value propositions, USP statements, headlines, and a six-block Value Proposition Canvas. Compare alternatives and draft evidence-led messages.',
         'invoice-generator': 'Create invoices, estimates, quotes, and pro forma invoices online. Add your logo, itemized lines, tax, discounts, and payment details. Download a free PDF.'
       };
       for (const tool of categoryTools) {
