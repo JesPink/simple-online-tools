@@ -128,7 +128,7 @@ function scoreDraft(draft, inputs) {
   return lengthScore
     + (text.includes(inputs.product.toLocaleLowerCase()) ? 1.2 : 0)
     + (text.includes(inputs.audience.toLocaleLowerCase()) ? 0.8 : 0)
-    + (inputs.benefit && text.includes(inputs.benefit.toLocaleLowerCase()) ? 0.7 : 0)
+    + (inputs.benefit && (text.includes(inputs.benefit.toLocaleLowerCase()) || text.includes(outcomePhrase(inputs.benefit).toLocaleLowerCase())) ? 0.7 : 0)
     + (inputs.feature && text.includes(inputs.feature.toLocaleLowerCase()) ? 0.4 : 0)
     + (inputs.problem && text.includes(inputs.problem.toLocaleLowerCase()) ? 0.4 : 0)
     + (inputs.differentiator && text.includes(inputs.differentiator.toLocaleLowerCase()) ? 0.6 : 0)
