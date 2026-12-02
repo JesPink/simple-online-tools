@@ -273,6 +273,29 @@ export async function init() {
     for (const button of [copyButton, txtButton, csvButton, jsonButton, cleanButton]) button.disabled = !enabled;
     renderResults();
   }
+
+  function invalidateResults() {
+    setError('');
+    if (!hasResults && !sources.length && !allMatches.length) return;
+    hasResults = false;
+    sources = [];
+    allMatches = [];
+    groupedMatches = [];
+    cleanOutput.value = '';
+    copyCleanButton.disabled = true;
+    downloadCleanButton.disabled = true;
+    setError('');
+    updateStats();
+    setStatus('Source content or extraction options changed. Extract again to refresh results.');
+  }
+
+  function invalidateCleanOutput() {
+    if (!cleanOutput.value) return;
+    cleanOutput.value = '';
+    copyCleanButton.disabled = true;
+    downloadCleanButton.disabled = true;
+    setStatus('Replacement text changed. Create the cleaned text again before copying or downloading.');
+  }
   function csvCell(value) {
     let text = String(value ?? '');
     if (/^[=+\-@]/.test(text)) text = "'" + text;
@@ -421,7 +444,13 @@ export async function init() {
     input.focus();
   }
 
-  fileInput.addEventListener('change', renderSelectedFiles);
+  fileInput.addEventListener('change', () => {
+    renderSelectedFiles();
+    invalidateResults();
+  });
+  input.addEventListener('input', invalidateResults);
+  includeObfuscated.addEventListener('change', invalidateResults);
+  replacementInput.addEventListener('input', invalidateCleanOutput);
   extractButton.addEventListener('click', extract);
   clearButton.addEventListener('click', clearAll);
   domainFilter.addEventListener('input', renderResults);
