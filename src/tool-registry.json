@@ -194,9 +194,9 @@
   },
   {
     "slug": "meeting-cost-calculator",
-    "title": "Meeting Cost Calculator | Live Meeting Cost Timer",
-    "description": "Track a meeting's live cost from participant hourly rates and elapsed time. Add attendees, pause or reset the timer, and view cost projections.",
-    "keywords": "meeting cost calculator, meeting cost timer, live meeting cost, cost per minute, meeting expense estimate",
+    "title": "Meeting Cost Calculator | Live Timer & Cost Forecast",
+    "description": "Calculate live meeting costs from employee pay rates or annual salaries. Add attendee groups, overhead and extra time, forecast recurring costs, and estimate ROI.",
+    "keywords": "meeting cost calculator, meeting time cost calculator, meeting cost timer, employee meeting cost calculator, meeting cost per minute, meeting cost tracker, recurring meeting cost calculator, meeting ROI calculator, salary meeting cost calculator, calculate meeting costs, meeting cost calculator app",
     "category": "productivity-tools",
     "primaryCategory": "productivity-and-business",
     "tags": [
@@ -212,16 +212,16 @@
     "jsPath": "/tools/meeting-cost-calculator/index.js",
     "author": "Simple Online Tools",
     "datePublished": "2025-01-16",
-    "dateModified": "2026-11-26",
+    "dateModified": "2026-11-30",
     "relatedTools": [
       "invoice-generator"
     ],
     "seo": {
       "focusKeyword": "meeting cost calculator",
-      "metaTitle": "Meeting Cost Calculator – Live Cost Timer",
-      "metaDescription": "Track a meeting's live cost from participant hourly rates and elapsed time. Add attendees, pause or reset the timer, and view cost projections.",
+      "metaTitle": "Meeting Cost Calculator – Live Timer & Cost Forecast",
+      "metaDescription": "Calculate meeting costs from hourly rates or annual salaries. Track live costs, forecast recurring meetings, include overhead and extra time, and estimate ROI.",
       "canonicalUrl": "/tools/meeting-cost-calculator/",
-      "lastModified": "2026-11-26",
+      "lastModified": "2026-11-30",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     },
