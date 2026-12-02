@@ -62,3 +62,6 @@ jobs:
 
       - name: Run Invoice Generator mobile regression tests
         run: npx playwright test --project="Mobile Chrome" tests/invoice-generator.spec.js
+
+      - name: Run Case Converter mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/foundation.spec.js tests/tools.spec.js --grep="case-converter|Case Converter"
