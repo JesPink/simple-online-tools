@@ -29,7 +29,7 @@ export function render() {
                 <div class="form-group">
                   <label for="content-summary">What is actually on this page?</label>
                   <textarea id="content-summary" rows="4" maxlength="5000" placeholder="Summarize the page's main information, product, service, or task in a few sentences..." aria-describedby="content-summary-help"></textarea>
-                  <small id="content-summary-help" class="form-help">Add a few complete sentences about what visitors will find. Include useful details and examples, but avoid isolated fragments or raw specification lists. The tool ranks complete source sentences; it does not invent facts or cut them off.</small>
+                  <small id="content-summary-help" class="form-help">Add a few complete sentences about what visitors will find. Include useful details and examples, but avoid isolated fragments or raw specification lists. The tool ranks complete source sentences and can use a concise, complete lead clause when a sentence is too long. It does not add facts or cut wording mid-clause.</small>
                 </div>
                 <div class="form-group">
                   <label for="target-keyword">Target search phrase <span class="optional-label">(optional)</span></label>
@@ -127,14 +127,14 @@ export function render() {
 
         <section class="seo-content">
           <h2>Free Meta Description Generator and SEO Meta Description Checker</h2>
-          <p>Use this free meta description generator to create source-based search snippet drafts from a page title and a natural-language summary. It ranks complete source sentences by topic relevance, sentence importance, and useful detail. Adjacent sentences are combined only when they are complete and add meaningful context. It does not invent claims, insert keywords, or truncate sentences. Add an optional brand name for a branded SEO title option, compare source-based drafts, edit the selected description, and preview both together on desktop or mobile.</p>
+          <p>Use this free meta description generator to create source-based search snippet drafts from a page title and a natural-language summary. It ranks complete source sentences by topic relevance, sentence importance, and useful detail. Adjacent sentences are combined only when they fit the preferred drafting length. For an overlong sentence, it may use a complete leading clause; it does not invent claims or force keywords into the copy. Add an optional brand name for a branded SEO title option, compare source-based drafts, edit the selected description, and preview both together on desktop or mobile.</p>
           <p>The checker covers common meta description length checks, meta title checks, missing fields, and title-description duplication. You can also paste HTML source to extract the title tag and meta description locally. It does not fetch a website URL, connect to Google Search Console, or report rankings.</p>
 
           <h2>How to Use the Meta Description Maker</h2>
           <ol>
             <li><strong>Describe the page:</strong> Enter its title and write one or more complete sentences about the actual information, product, service, or task visitors will find. Avoid fragments and feature-only lists.</li>
             <li><strong>Add a target phrase if useful:</strong> Use a phrase that accurately reflects the page instead of forcing extra keywords into the copy.</li>
-            <li><strong>Compare the drafts:</strong> Review up to three options built from complete source sentences. Fewer appear when the summary does not support distinct alternatives; the tool never cuts a sentence to manufacture another option.</li>
+            <li><strong>Compare the drafts:</strong> Review up to three options built from complete source sentences or concise lead clauses. Fewer appear when the summary does not support distinct alternatives; the tool does not cut wording mid-clause to manufacture an option.</li>
             <li><strong>Review the result:</strong> Edit unsupported details, check the character count, and copy the description or HTML tag.</li>
             <li><strong>Check existing metadata:</strong> Open the checker to review a title tag and meta description, or paste HTML source to extract them.</li>
           </ol>
@@ -153,11 +153,11 @@ export function render() {
           </ul>
 
           <h2>How This Meta Description Tool Works</h2>
-          <p>Drafts are created locally from complete sentences in the page summary you provide. The generator ranks sentences using topic relevance, sentence importance, and information value, then offers distinct source-based options. It does not paraphrase, infer missing facts, add claims, or cut sentences to fit a character target. It may return one draft or ask for a clearer summary when the input is a fragment or feature list. This is an extractive drafting workflow, not an AI copywriter or a factual verification service. Review every claim against the page. The checker evaluates the title and description text you provide. HTML extraction uses the browser's local HTML parser. No page URL is fetched, and the text you enter is not sent to an external writing service.</p>
+          <p>Drafts are created locally from the complete sentences in your page summary. The generator ranks them using topic relevance, sentence importance, and information value, then offers distinct source-based options. When a sentence is too long, it may select a complete leading clause if the clause remains clear on its own. It does not invent facts, infer missing claims, or cut wording mid-clause to hit a character count. It may return one draft or ask for a clearer summary when the input is a fragment or feature list. This is an extractive drafting workflow, not an AI copywriter or a factual verification service. Review every claim against the page. The checker evaluates the title and description text you provide. HTML extraction uses the browser's local HTML parser. No page URL is fetched, and the text you enter is not sent to an external writing service.</p>
 
           <h2>Frequently Asked Questions</h2>
           <h3>Is this an AI meta description generator?</h3>
-          <p>No. It creates source-based drafts from complete sentences in your summary. It does not use an AI model, invent wording, research the page, or verify factual claims.</p>
+          <p>No. It creates source-based drafts from complete sentences and, when safe, concise lead clauses in your summary. It does not use an AI model, invent facts, research the page, or verify factual claims.</p>
           <h3>Can I check a meta description and title together?</h3>
           <p>Yes. Open the checker, paste the page title and meta description, and review their character counts and editorial checks side by side.</p>
           <h3>Can it check a website meta description from a URL?</h3>
