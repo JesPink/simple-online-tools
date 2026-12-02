@@ -98,7 +98,7 @@ const FOCUS = {
   proposition: ["problem", "feature", "benefit"],
   usp: ["differentiation"],
   canvas: ["problem", "feature", "benefit"],
-  headline: ["benefit"],
+  headline: ["problem", "feature", "benefit"],
   elevator: ["problem", "feature", "benefit"],
   beforeAfter: ["problem"],
   proofLed: ["differentiation"]
@@ -126,7 +126,7 @@ export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
 
   for (const type of formats) {
     if (!FOCUS[type]) continue;
-    if (focus !== "all" && !FOCUS[type].includes(focus)) continue;
+    if (focus !== "all" && !FOCUS[type].includes(focus) && format === "all") continue;
     if (type === "proofLed" && !inputs.proof) continue;
     if (type === "usp" && !inputs.differentiator) continue;
 
@@ -211,6 +211,9 @@ export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
   const drafts = rotated.slice(0, count);
 
   const notes = [];
+  if (format !== "all" && focus !== "all" && FOCUS[format] && !FOCUS[format].includes(focus)) {
+    notes.push(`The ${focus} angle is not supported by the selected ${LABELS[format] || format} format; generated its closest available structure instead.`);
+  }
   if (!inputs.differentiator) notes.push("Add a meaningful, customer-relevant difference to generate USP-specific drafts.");
   if (inputs.alternative && !inputs.differentiator) notes.push("You named an alternative; add your verified difference before making a comparison.");
   if (inputs.differentiator && !inputs.alternative) notes.push("Add the main alternative customers use for a more specific comparison.");
