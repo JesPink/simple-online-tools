@@ -69,6 +69,22 @@ function isUsableSentence(sentence, title) {
   return true;
 }
 
+
+function extractLeadClause(sentence, title) {
+  const value = tidyText(sentence);
+  if (countCharacters(value) <= MAX_PREFERRED_LENGTH) return null;
+
+  const commaIndex = value.indexOf(",");
+  if (commaIndex < 0) return null;
+
+  const lead = tidyText(value.slice(0, commaIndex));
+  if (countCharacters(lead) < 50 || countCharacters(lead) > MAX_PREFERRED_LENGTH) return null;
+  if (/(?:and|or|but|for|to|with|of|in|on|at|by|from|including|such as|that|which)$/i.test(lead)) return null;
+
+  const candidate = lead.replace(/[.!?]+$/, "") + ".";
+  return isUsableSentence(candidate, title) ? candidate : null;
+}
+
 function extractNumericFacts(value) {
   const pattern = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)[\s-]*(%|°\s?[cf]|lit(?:er|re)s?|ml|l|kw|w|watts?|kg|g|cm|mm|years?|yrs?|yr)(?=$|[^\p{L}])/giu;
   const unitDimensions = {
@@ -171,9 +187,9 @@ function candidateScore(text, title, keyword, sentenceCount, importance) {
   const titleRelevance = overlapCoverage(text, title);
   const keywordRelevance = overlapCoverage(text, keyword);
   const length = countCharacters(text);
-  const lengthScore = length >= 90 && length <= MAX_PREFERRED_LENGTH
+  const lengthScore = length >= 70 && length <= MAX_PREFERRED_LENGTH
     ? 1
-    : length < 90 ? length / 90 : Math.max(-1.1, 1 - (length - MAX_PREFERRED_LENGTH) / 95);
+    : length < 70 ? length / 70 : Math.max(-3, 1 - (length - MAX_PREFERRED_LENGTH) / 10);
   const detailScore = Math.min(0.5, extractNumericFacts(text).length * 0.12);
   const informationDensity = Math.min(1, tokenize(text).length / 24);
   const listPenalty = looksLikeFeatureList(text, title) ? 1.5 : 0;
@@ -188,6 +204,15 @@ function buildSourceCandidates(sentences, title, keyword) {
   const candidates = [];
 
   for (let start = 0; start < sentences.length; start += 1) {
+    const leadClause = extractLeadClause(sentences[start], title);
+    if (leadClause) {
+      candidates.push({
+        text: leadClause,
+        characters: countCharacters(leadClause),
+        sourceSentences: [start + 1],
+        score: candidateScore(leadClause, title, keyword, 1, importance[start])
+      });
+    }
     if (startsWithDependentReference(sentences[start])) continue;
 
     for (let size = 1; size <= 3 && start + size <= sentences.length; size += 1) {
@@ -212,9 +237,11 @@ function buildSourceCandidates(sentences, title, keyword) {
     }
   }
 
-  candidates.sort((a, b) => b.score - a.score || a.characters - b.characters);
+  const conciseCandidates = candidates.filter(candidate => candidate.characters <= MAX_PREFERRED_LENGTH);
+  const rankedCandidates = (conciseCandidates.length ? conciseCandidates : candidates)
+    .sort((a, b) => b.score - a.score || a.characters - b.characters);
   const unique = [];
-  for (const candidate of candidates) {
+  for (const candidate of rankedCandidates) {
     if (unique.some(existing => jaccard(existing.text, candidate.text) >= 0.76)) continue;
     unique.push(candidate);
     if (unique.length === 3) break;
@@ -249,13 +276,13 @@ export function generateMetaDescriptionDrafts({ title = "", summary = "", keywor
   }
 
   const drafts = buildSourceCandidates(sentences, cleanTitle, cleanKeyword);
-  if (!drafts.length) {
-    const overlong = usableSentences.some(sentence => countCharacters(sentence) > MAX_EDITOR_LENGTH);
+  if (!drafts.length || drafts.every(draft => draft.characters > MAX_PREFERRED_LENGTH)) {
+    const overlong = usableSentences.some(sentence => countCharacters(sentence) > MAX_PREFERRED_LENGTH);
     return {
       ok: false,
       warnings,
       error: overlong
-        ? "A complete source sentence exceeds the 320-character editing limit. Shorten the source sentence yourself and generate again; the tool will not cut it mid-sentence."
+        ? "The summary has no concise, complete sentence or safe lead clause. Rewrite it into shorter complete sentences and generate again; the tool will not cut wording mid-clause."
         : "We could not find a complete, distinct sentence to use. Add a clearer page summary and try again."
     };
   }
@@ -265,7 +292,7 @@ export function generateMetaDescriptionDrafts({ title = "", summary = "", keywor
     ok: true,
     drafts,
     warnings,
-    note: "Drafts use complete sentences from your summary. No claims are invented, rewritten, or cut off. " +
+    note: "Drafts use complete source sentences or concise lead clauses from your summary. No claims are added or cut off mid-clause. " +
       (drafts.length === 1 ? "Your summary supports one distinct draft." : "Compare the source-based options and edit before publishing.") +
       (keywordMissing ? " The target phrase is not clearly represented in the summary; include it only if it accurately describes the page." : "")
   };
