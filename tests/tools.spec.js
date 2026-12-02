@@ -120,6 +120,76 @@ test.describe('Case Converter Functionality', () => {
     expect(outputText).toBe('Hello World');
   });
   
+  test('should show all 12 text and developer case formats', async ({ page }) => {
+    await page.goto('/tools/case-converter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#case-input').fill('XMLHttpRequest');
+    await expect(page.locator('#case-results .case-result-card')).toHaveCount(12);
+    await expect(page.locator('.case-result-card[data-format="camel"] .case-result-value')).toHaveText('xmlHttpRequest');
+    await expect(page.locator('.case-result-card[data-format="pascal"] .case-result-value')).toHaveText('XmlHttpRequest');
+    await expect(page.locator('.case-result-card[data-format="snake"] .case-result-value')).toHaveText('xml_http_request');
+    await expect(page.locator('.case-result-card[data-format="constant"] .case-result-value')).toHaveText('XML_HTTP_REQUEST');
+    await expect(page.locator('.case-result-card[data-format="kebab"] .case-result-value')).toHaveText('xml-http-request');
+    await expect(page.locator('.case-result-card[data-format="dot"] .case-result-value')).toHaveText('xml.http.request');
+  });
+
+  test('should preserve line breaks when converting identifier lists', async ({ page }) => {
+    await page.goto('/tools/case-converter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#case-input').fill('customerShippingAddress\nHTTPServerError\nuser_id');
+    await page.locator('button[data-case="snake"]').click();
+    await expect(page.locator('#case-output')).toHaveValue('customer_shipping_address\nhttp_server_error\nuser_id');
+  });
+
+  test('should update the selected result and active format accessibly', async ({ page }) => {
+    await page.goto('/tools/case-converter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#case-input').fill('hello world');
+    await page.locator('button[data-case="camel"]').click();
+    await expect(page.locator('#case-output')).toHaveValue('helloWorld');
+    await expect(page.locator('button[data-case="camel"]')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('should count characters and words and clear all results', async ({ page }) => {
+    await page.goto('/tools/case-converter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#case-input').fill('Hello world');
+    await expect(page.locator('#char-count')).toHaveText('11');
+    await expect(page.locator('#word-count')).toHaveText('2');
+    await page.locator('#clear-btn').click();
+    await expect(page.locator('#case-input')).toHaveValue('');
+    await expect(page.locator('#case-output')).toHaveValue('');
+    await expect(page.locator('#case-results .case-result-card')).toHaveCount(0);
+  });
+
+  test('should copy the selected result and individual format previews', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__copiedText = '';
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async text => { window.__copiedText = text; } }
+      });
+    });
+    await page.goto('/tools/case-converter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#case-input').fill('hello world');
+    await page.locator('#copy-btn').click();
+    await expect.poll(() => page.evaluate(() => window.__copiedText)).toBe('Hello world');
+    await page.locator('.case-result-card[data-format="snake"] .case-copy-btn').click();
+    await expect.poll(() => page.evaluate(() => window.__copiedText)).toBe('hello_world');
+  });
+
+  test('should download the selected conversion as a text file', async ({ page }) => {
+    await page.goto('/tools/case-converter/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#case-input').fill('hello world');
+    await page.locator('button[data-case="kebab"]').click();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download-btn').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('case-conversion-kebab.txt');
+  });
+
   test('should have copy button', async ({ page }) => {
     await page.goto('/tools/case-converter/');
     await page.waitForLoadState('networkidle');
