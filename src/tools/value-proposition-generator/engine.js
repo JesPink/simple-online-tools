@@ -22,10 +22,10 @@ const FORMULAS = {
         : `For ${audience} comparing ${alternative}, ${product} focuses on ${differentiator}.`,
     ({ audience, product, differentiator, alternative }) =>
       `For ${audience}, ${product} centers on ${differentiator} instead of ${alternative}.`,
-    ({ audience, product, differentiator }) =>
-      `A meaningful difference for ${audience}: ${product} offers ${differentiator}.`,
-    ({ audience, product, differentiator }) =>
-      `${product} is designed around ${differentiator} for ${audience}.`
+    ({ audience, product, differentiator, alternative }) =>
+      `For ${audience} comparing ${alternative}, a meaningful difference is that ${product} offers ${differentiator}.`,
+    ({ audience, product, differentiator, alternative }) =>
+      `Compared with ${alternative}, ${product} focuses on ${differentiator} for ${audience}.`
   ],
   headline: [
     ({ audience, product, benefit, feature }) =>
