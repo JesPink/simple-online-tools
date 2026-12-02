@@ -62,8 +62,8 @@ export function render() {
         </div>
       
       <div class="seo-content">
-        <h2>Free Passive Voice Checker and Detector</h2>
-        <p>Use this free passive voice checker to review English text for common passive-voice patterns. Paste or type your writing, select <strong>Analyze Text</strong>, and review highlighted sentences, construction counts, and explanations. For supported simple constructions with a clear actor, preview and apply an active-voice rewrite. Ambiguous cases remain review-only so the tool does not invent an actor or silently change your meaning.</p>
+        <h2>Free Online Passive Voice Checker and Detector</h2>
+        <p>Use this free passive voice checker to review English text for common passive-voice patterns. Paste or type your writing, select <strong>Analyze Text</strong>, and review highlighted sentences, construction counts, and explanations. For supported simple, modal, and perfect passive constructions with an explicit actor, preview and apply an active-voice rewrite. When several safe rewrites are available, you can apply them together and undo the entire batch.</p>
         <p>The summary separates sentences containing passive voice from the passive constructions detected within them. A sentence is counted once if it contains one or more passive constructions, so the sentence rate is not a measure of how much of the text is passive.</p>
         <p>The detector is a quick first-pass editing aid, not a complete grammar checker. It uses browser-based word and pattern matching, so it can miss passive constructions and flag phrases that are not passive in context. Treat each highlight as a prompt to review the sentence—not an instruction to remove every passive construction.</p>
 
@@ -85,6 +85,18 @@ export function render() {
         </ul>
         <p>To revise a passive sentence, identify who or what performed the action, make that actor the subject when it is known and relevant, and adjust the verb. Do not invent an actor when the original sentence intentionally leaves it unknown.</p>
 
+        <h2>Passive Voice Examples: Be, Get, Modal, and Perfect Forms</h2>
+        <p>Passive constructions can use different verb forms. These examples show how to recognize the structure and, when the actor is known, make a possible active revision:</p>
+        <ul>
+          <li><strong>Be passive:</strong> “The proposal was reviewed by the team.” Possible active version: “The team reviewed the proposal.”</li>
+          <li><strong>Modal passive:</strong> “The report must be approved by the director.” Possible active version: “The director must approve the report.”</li>
+          <li><strong>Perfect passive:</strong> “The files have been organized by the assistant.” Possible active version: “The assistant has organized the files.”</li>
+          <li><strong>Modal-perfect passive:</strong> “The work will have been completed by the engineers.” Possible active version: “The engineers will have completed the work.”</li>
+          <li><strong>Get passive:</strong> “The shipment got delayed by the carrier.” Possible active version: “The carrier delayed the shipment.”</li>
+          <li><strong>Adjective, not necessarily passive:</strong> “The applicant was interested in the role.” Here, “interested” describes the applicant; it does not say that someone interested the applicant.</li>
+        </ul>
+        <p>The examples illustrate common grammar patterns, not a guarantee that every variation will be detected or safely rewritten. This checker uses conservative pattern rules, so review each highlighted sentence in context and keep the original when an active version would change the emphasis.</p>
+
         <h2>How This Passive Voice Detector Works</h2>
         <p>The checker uses JavaScript pattern matching rather than a full syntactic or semantic grammar model. It looks for selected forms of <em>be</em> or <em>get</em> near words in an included past-participle list, plus selected modal and perfect constructions. It filters several common adjective-like words, but context can still be ambiguous.</p>
         <p>This approach is fast, but English grammar is more complex than a word-pattern test. The adjective filter favors precision and may miss an ambiguous passive when the actor is omitted; other participles can still function as adjectives, and passive constructions may fall outside the supported patterns. Sentence segmentation uses the browser's language-aware segmenter when available and a punctuation-based fallback otherwise; uncommon abbreviations and unusual punctuation can still affect the displayed sentence count. Review results manually, especially for academic, legal, or technical writing.</p>
@@ -92,6 +104,7 @@ export function render() {
         <h2>When Should You Use Passive Voice?</h2>
         <p>Passive voice is not automatically a writing mistake. It can be useful when the person doing the action is unknown (“The package was delivered”), obvious from context, or less important than the result (“The samples were stored at room temperature”). It is also common in scientific and technical writing when the procedure or object is the focus.</p>
         <p>Choose active voice when naming the actor makes a sentence clearer or more direct. Choose passive voice when the receiver or result deserves emphasis. A useful edit improves clarity and meaning—not simply the percentage of passive sentences.</p>
+        <p>For a university writing reference on recognizing passive constructions and deciding when to keep them, see <a href="https://owl.purdue.edu/owl/general_writing/academic_writing/active_and_passive_voice/active_versus_passive_voice.html" target="_blank" rel="noopener">Purdue OWL’s guide to active versus passive voice</a>.</p>
 
         <h2>Frequently Asked Questions</h2>
         <h3>What is a passive voice checker?</h3>
@@ -103,7 +116,9 @@ export function render() {
         <h3>Can I use it to check passive voice in Word or Google Docs?</h3>
         <p>Yes. Copy text from Word or Google Docs into the checker, analyze it, and review the results. The tool does not directly integrate with or modify either application.</p>
         <h3>Can it rewrite passive voice into active voice?</h3>
-        <p>For a limited set of simple constructions with an explicit “by” agent, the checker offers a draft active rewrite you can apply. It does not rewrite every passive construction. Compound sentences, ambiguous agents, and unsupported verb forms remain review-only. Always check that a suggested rewrite preserves the original meaning.</p>
+        <p>Yes. It offers supported rewrites for selected simple present and past, modal, perfect, and modal-perfect passive constructions when an explicit “by” agent and a known verb form make the conversion safe. Other patterns remain review-only rather than guessing the actor or verb. Review every suggested sentence to confirm that it preserves your intended meaning.</p>
+        <h3>Can I apply multiple passive-voice rewrites at once?</h3>
+        <p>Yes. When more than one independent safe rewrite is available, select the batch action to apply them together. The original text is kept for a single undo action.</p>
         <h3>Should I remove every passive sentence?</h3>
         <p>No. Passive voice is appropriate when the actor is unknown, unimportant, or less relevant than the action or its recipient. Revise only when an active construction makes the sentence clearer.</p>
         <h3>Is my text uploaded for analysis?</h3>
@@ -112,7 +127,7 @@ export function render() {
         <p>There is no reason to rewrite every passive sentence for SEO. Prioritize useful, accurate, easy-to-understand content. Use active voice when it improves clarity for readers.</p>
 
         <h2>Related Writing Tools</h2>
-        <p>After reviewing sentence structure, you can use the <a href="/tools/word-counter/">Word Counter</a> to check document length or the <a href="/tools/case-converter/">Case Converter</a> to change text capitalization. These tools address different editing tasks and can be used alongside a manual review.</p>
+        <p>After reviewing sentence structure, use the <a href="/tools/word-counter/">Word Counter</a> to check document length, the <a href="/tools/case-converter/">Case Converter</a> to format headings, or the <a href="/tools/meta-description-generator/">Meta Description Generator</a> to draft a search snippet for an edited article. Each tool supports a separate step in the writing workflow.</p>
       </div>
           </div>
         </div>
@@ -152,7 +167,7 @@ export async function init() {
       if (result.isPassive) {
         const confidenceClass = result.confidence >= 0.7 ? 'high-confidence' : 
                                 result.confidence >= 0.5 ? 'medium-confidence' : 'low-confidence';
-        highlightedHtml += `<span class="passive-sentence ${confidenceClass}" data-index="${index}" tabindex="-1" data-confidence="${(result.confidence * 100).toFixed(0)}%" title="Possible passive-voice pattern (${(result.confidence * 100).toFixed(0)} heuristic score): ${escapeHtml(result.pattern || result.passiveMatch)}">${escapeHtml(result.sentence)}${escapeHtml(result.punctuation)}</span> `;
+        highlightedHtml += `<span class="passive-sentence ${confidenceClass}" data-index="${index}" tabindex="-1" data-pattern-strength="${(result.confidence * 100).toFixed(0)}/100" title="Heuristic pattern-strength score, not a probability (${(result.confidence * 100).toFixed(0)}/100): ${escapeHtml(result.pattern || result.passiveMatch)}">${escapeHtml(result.sentence)}${escapeHtml(result.punctuation)}</span> `;
       } else {
         highlightedHtml += `<span class="active-sentence">${escapeHtml(result.sentence)}${escapeHtml(result.punctuation)}</span> `;
       }
@@ -189,8 +204,8 @@ export async function init() {
     const reviewLabel = reviewCount === 1 ? 'detection needs' : 'detections need';
 
     const renderConfidence = result => {
-      const label = result.confidence >= 0.7 ? 'Strong pattern match' :
-        result.confidence >= 0.5 ? 'Possible pattern match' : 'Weak pattern match — review carefully';
+      const label = result.confidence >= 0.7 ? 'Common passive pattern' :
+        result.confidence >= 0.5 ? 'Possible passive pattern' : 'Ambiguous pattern — review carefully';
       const className = result.confidence >= 0.7 ? 'high-confidence' :
         result.confidence >= 0.5 ? 'medium-confidence' : 'low-confidence';
       return { label, className };
@@ -223,7 +238,7 @@ export async function init() {
       `;
     };
 
-    const summary = `<p class="suggestions-summary" role="status">${allConstructions.length} ${constructionLabel} · ${actionableCount} ${rewriteLabel} available · ${reviewCount} ${reviewLabel} manual review.</p>`;
+    const summary = `<div class="suggestions-summary" role="status"><p>${allConstructions.length} ${constructionLabel} · ${actionableCount} ${rewriteLabel} available · ${reviewCount} ${reviewLabel} manual review.</p>${actionableCount > 1 ? `<button type="button" class="btn btn-secondary apply-all-safe-rewrites-btn">Apply all ${actionableCount} safe rewrites</button>` : ''}</div>`;
     const groupsHtml = groups.map(group => `
       <article class="suggestion-item sentence-review-group">
         <div class="sentence-review-heading">
@@ -308,6 +323,39 @@ export async function init() {
     target.focus({ preventScroll: true });
     clearTimeout(highlightTimer);
     highlightTimer = setTimeout(() => target.classList.remove('sentence-targeted'), 1600);
+  });
+
+  // Apply independent safe rewrites from the end of the text backwards so
+  // earlier source offsets remain valid. Overlapping or stale ranges are skipped.
+  suggestionsList.addEventListener('click', (event) => {
+    const button = event.target.closest('.apply-all-safe-rewrites-btn');
+    if (!button) return;
+    const currentText = textInput.value;
+    const rewrites = Array.from(suggestionsList.querySelectorAll('.apply-rewrite-btn'))
+      .map(item => ({
+        start: Number(item.getAttribute('data-start')),
+        original: item.getAttribute('data-original'),
+        rewrite: item.getAttribute('data-rewrite')
+      }))
+      .filter(item => Number.isInteger(item.start) && item.start >= 0 && item.original && item.rewrite)
+      .sort((a, b) => b.start - a.start);
+
+    let updatedText = currentText;
+    let previousStart = Infinity;
+    let appliedCount = 0;
+    for (const item of rewrites) {
+      const end = item.start + item.original.length;
+      if (end > previousStart || currentText.slice(item.start, end) !== item.original) continue;
+      updatedText = updatedText.slice(0, item.start) + item.rewrite.replace(/[.!?]$/, '') + updatedText.slice(end);
+      previousStart = item.start;
+      appliedCount++;
+    }
+    if (!appliedCount) return;
+    previousTextBeforeRewrite = currentText;
+    textInput.value = updatedText;
+    undoRewriteBtn.style.display = 'inline-flex';
+    analyzeText();
+    textInput.focus();
   });
 
   // Apply only the exact rewrite shown to the user, then re-run the analysis.
