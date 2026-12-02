@@ -22,7 +22,8 @@ function inferScalar(value, fieldName = ''){
   const idLike = key === 'id'
     || ['userid', 'customerid', 'accountid', 'orderid', 'productid', 'invoiceid', 'transactionid', 'recordid', 'externalid', 'internalid', 'trackingid', 'contactid'].includes(key)
     || /(?:[_\\-\\s]id)$/i.test(rawKey)
-    || /[A-Z]id$/.test(rawKey);
+    || /[a-z]Id$/.test(rawKey)
+    || /[A-Z]ID$/.test(rawKey);
   const identifierLike = key.includes('phone') || key.includes('mobile') || key.includes('telephone') || key.includes('fax') || key.includes('postal') || key.includes('postcode') || key.includes('zipcode') || key === 'zip' || idLike || key.includes('identifier') || key.includes('account') || key.includes('card') || key.includes('sku') || key.includes('serial') || key.includes('tracking') || key.includes('iban') || key.includes('swift') || key.includes('routing') || key.includes('sortcode') || key === 'code' || key.endsWith('code');
   if (identifierLike) return value;
   const text=String(value).trim();if(text==='')return value;
