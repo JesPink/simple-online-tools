@@ -118,6 +118,13 @@ const scenarios = [
 ];
 
 async function fillInputs(page, inputs) {
+  const advancedFields = ['customerJob', 'painReliever', 'gainCreator', 'alternative', 'competitorStrength', 'differentiator', 'proof'];
+  if (advancedFields.some(key => Object.prototype.hasOwnProperty.call(inputs, key))) {
+    const details = page.locator('.value-advanced-fields');
+    if (!(await details.getAttribute('open'))) {
+      await details.locator('summary').click();
+    }
+  }
   const selectors = {
     audience: '#target-audience',
     problem: '#main-problem',
