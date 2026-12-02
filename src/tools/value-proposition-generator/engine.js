@@ -1,86 +1,79 @@
 const FORMULAS = {
   proposition: [
     ({ audience, problem, product, feature, benefit }) =>
-      `For ${audience} dealing with ${problem}, ${product} uses ${feature}${benefit ? ` with a focus on ${benefit}` : " to address that need"}.`,
-    ({ audience, problem, product, feature, benefit }) =>
-      `${product} helps ${audience} address ${problem} with ${feature}${benefit ? `, supporting ${benefit}` : ""}.`,
+      benefit
+        ? `For ${audience}, ${product} offers ${feature} to support ${benefit}.`
+        : `For ${audience}, ${product} offers ${feature} to help address ${problem}.`,
     ({ audience, problem, product, feature }) =>
-      `A practical option for ${audience} facing ${problem}: ${product} brings ${feature} to the workflow.`,
-    ({ audience, problem, product, feature, benefit }) =>
-      `For ${audience}, ${product} brings ${feature} to the problem of ${problem}${benefit ? `, with a focus on ${benefit}` : ""}.`,
+      `${product} helps ${audience} address the challenge of ${problem} with ${feature}.`,
+    ({ audience, product, feature, benefit }) =>
+      `${product} for ${audience}: ${feature}${benefit ? ` designed to support ${benefit}` : ""}.`,
+    ({ audience, product, feature }) =>
+      `A focused offer for ${audience}: ${product} provides ${feature}.`,
     ({ audience, problem, product, feature }) =>
-      `A focused way for ${audience} to address ${problem}: ${product} and ${feature}.`
+      `${product} gives ${audience} a way to address the challenge of ${problem} using ${feature}.`
   ],
   usp: [
-    ({ audience, problem, product, feature, differentiator, alternative }) =>
-      alternative && differentiator
-        ? `Compared with ${alternative}, ${product} is designed for ${audience} with ${differentiator}.`
-        : differentiator
-          ? `${product} gives ${audience} a distinct approach through ${differentiator}.`
-          : `${product} is designed for ${audience} dealing with ${problem} and looking for ${feature}.`,
-    ({ audience, problem, product, feature, differentiator, alternative, competitorStrength }) =>
-      alternative && differentiator
-        ? competitorStrength
-          ? `Compared with ${alternative}, which ${competitorStrength}, ${product} offers ${differentiator} for ${audience}.`
-          : `For ${audience} choosing between ${alternative} and other options, ${product} offers ${differentiator}.`
-        : `${audience} can use ${product} for ${feature}, focused on ${problem}.`,
-    ({ audience, problem, product, feature, differentiator, alternative }) =>
-      alternative && differentiator
-        ? `For ${audience}, ${product} offers ${differentiator} as an alternative to ${alternative}.`
-        : differentiator
-          ? `The difference for ${audience}: ${product} combines ${feature} with ${differentiator}.`
-          : `${product}: ${feature} for ${audience} dealing with ${problem}.`,
-    ({ audience, problem, product, differentiator, alternative }) =>
-      alternative && differentiator
-        ? `For ${audience} comparing ${alternative}, ${product} focuses on ${differentiator}.`
-        : `${product} gives ${audience} a focused way to address ${problem}.`,
-    ({ audience, problem, product, feature, differentiator }) =>
-      differentiator
-        ? `A different approach for ${audience}: ${product} combines ${feature} and ${differentiator}.`
-        : `${product} brings ${feature} to ${audience} dealing with ${problem}.`
+    ({ audience, product, differentiator, alternative }) =>
+      `Compared with ${alternative}, ${product} offers ${differentiator} for ${audience}.`,
+    ({ audience, product, differentiator, alternative, competitorStrength }) =>
+      competitorStrength
+        ? `The alternative, ${alternative}, may offer ${competitorStrength}; ${product} focuses on ${differentiator} for ${audience}.`
+        : `For ${audience} comparing ${alternative}, ${product} focuses on ${differentiator}.`,
+    ({ audience, product, differentiator, alternative }) =>
+      `For ${audience}, ${product} centers on ${differentiator} instead of ${alternative}.`,
+    ({ audience, product, differentiator }) =>
+      `A meaningful difference for ${audience}: ${product} offers ${differentiator}.`,
+    ({ audience, product, differentiator }) =>
+      `${product} is designed around ${differentiator} for ${audience}.`
   ],
   headline: [
-    ({ audience, product, benefit, feature }) => benefit ? `For ${audience}: ${benefit}, with ${product}.` : `${audience}: ${feature}, built around your needs.`,
-    ({ audience, product, problem }) => `${product} for ${audience}: a clearer way to approach ${problem}.`,
-    ({ audience, product, feature }) => `For ${audience}, make more of ${feature} with ${product}.`,
-    ({ audience, product, problem }) => `A clearer way for ${audience} to approach ${problem} — meet ${product}.`,
-    ({ audience, product, benefit }) => `${audience}: ${product} for ${benefit || "a more focused workflow"}.`
+    ({ audience, product, benefit, feature }) =>
+      `${product} for ${audience}: ${benefit || feature}.`,
+    ({ audience, product, feature }) =>
+      `${product}: ${feature} for ${audience}.`,
+    ({ audience, product, problem }) =>
+      `${audience}: ${product} for the challenge of ${problem}.`,
+    ({ audience, product, benefit }) =>
+      `For ${audience}: ${product} and ${benefit || "a clearer workflow"}.`,
+    ({ audience, product, feature }) =>
+      `Meet ${product}: ${feature} for ${audience}.`
   ],
   elevator: [
     ({ audience, problem, product, feature, benefit }) =>
-      `We built ${product} for ${audience} who face ${problem}. It uses ${feature}${benefit ? ` with a focus on ${benefit}` : ""}.`,
-    ({ audience, product, feature, problem }) =>
-      `${product} helps ${audience} address ${problem} by bringing ${feature} into their workflow.`,
+      `We built ${product} for ${audience} facing the challenge of ${problem}. It offers ${feature}${benefit ? ` to support ${benefit}` : ""}.`,
+    ({ audience, problem, product, feature }) =>
+      `${product} helps ${audience} address the challenge of ${problem} through ${feature}.`,
     ({ audience, product, feature, benefit }) =>
-      `If you are ${audience}, ${product} gives you ${feature}${benefit ? ` to support ${benefit}` : ""}.`,
-    ({ audience, problem, product, feature, differentiator }) =>
-      `${product} is for ${audience} working through ${problem}. It brings ${feature}${differentiator ? ` and ${differentiator}` : ""} into one offer.`,
-    ({ audience, product, benefit, proof }) =>
-      `We help ${audience} with ${product}${benefit ? `, focused on ${benefit}` : ""}. The next step is to check whether that message matches what customers value.`
+      `For ${audience}, ${product} combines ${feature}${benefit ? ` with a focus on ${benefit}` : ""}.`,
+    ({ problem, product, feature }) =>
+      `The challenge: ${problem}. The offer: ${product} with ${feature}.`,
+    ({ audience, product, feature, benefit }) =>
+      `${product} provides ${feature} for ${audience}${benefit ? `, with the aim of ${benefit}` : ""}.`
   ],
   beforeAfter: [
-    ({ audience, problem, product, feature, benefit }) =>
-      `Before: ${problem}. With ${product}, ${audience} can use ${feature}${benefit ? ` to work toward ${benefit}` : ""}.`,
     ({ audience, problem, product, feature }) =>
-      `From ${problem} to a more structured approach: ${product} gives ${audience} ${feature}.`,
-    ({ audience, problem, product, feature, benefit }) =>
-      `${audience} dealing with ${problem} can turn to ${product} for ${feature}${benefit ? `, with ${benefit} as the intended outcome` : ""}.`,
-    ({ audience, problem, product, feature, benefit }) =>
-      `Current state: ${problem}. Next step: ${audience} use ${product} and ${feature}${benefit ? ` to work toward ${benefit}` : ""}.`,
+      `Before: ${problem}. With ${product}, ${audience} can use ${feature}.`,
     ({ audience, problem, product, feature }) =>
-      `Instead of relying on the current approach to ${problem}, ${audience} can consider ${product} and ${feature}.`
+      `A more structured response to the challenge of ${problem}: ${product} provides ${feature} for ${audience}.`,
+    ({ audience, problem, product, feature }) =>
+      `${product} helps ${audience} work through the challenge of ${problem} using ${feature}.`,
+    ({ problem, product, feature }) =>
+      `From the challenge of ${problem} to a more structured workflow with ${product} and ${feature}.`,
+    ({ audience, product, feature, benefit }) =>
+      `For ${audience}, ${product} offers ${feature}${benefit ? ` to support ${benefit}` : ""}.`
   ],
   proofLed: [
     ({ audience, product, feature, proof }) =>
-      `${product} supports ${audience} with ${feature}. Evidence: ${proof}.`,
-    ({ audience, product, benefit, proof }) =>
-      `For ${audience}, ${product} is built around ${benefit || "a defined customer need"}—supported by ${proof}.`,
-    ({ product, differentiator, proof }) =>
-      `${product}${differentiator ? ` is differentiated by ${differentiator}` : " is shaped around a specific customer need"}; supporting evidence: ${proof}.`,
-    ({ audience, product, alternative, differentiator, proof }) =>
-      `For ${audience}, ${product}${alternative && differentiator ? ` differs from ${alternative} through ${differentiator}` : ""}. Evidence to review: ${proof}.`,
-    ({ audience, product, benefit, proof }) =>
-      `${product} aims to support ${audience}${benefit ? ` with ${benefit}` : ""}; supporting proof supplied: ${proof}.`
+      `${product} provides ${feature} for ${audience}. Evidence supplied: ${proof}.`,
+    ({ audience, product, benefit, feature, proof }) =>
+      `For ${audience}, ${product} focuses on ${benefit || feature}. Evidence supplied: ${proof}.`,
+    ({ product, proof }) =>
+      `The evidence supplied for ${product}: ${proof}.`,
+    ({ audience, product, feature, differentiator, proof }) =>
+      `${product} provides ${feature}${differentiator ? ` and ${differentiator}` : ""} for ${audience}. Supporting evidence: ${proof}.`,
+    ({ audience, product, feature, proof }) =>
+      `${product} supports ${audience} with ${feature}; supplied evidence: ${proof}.`
   ]
 };
 
