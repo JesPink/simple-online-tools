@@ -225,10 +225,10 @@ test.describe('Text and JSON converters',()=>{
 
 test('Text to JSON preserves phone and account identifiers when inferring table values',async({page})=>{
  await page.goto('/tools/text-to-json-converter/');
- await page.locator('#tj-input').fill('phone_number,account_id,quantity\n9725550101,1234567890,42');
+ await page.locator('#tj-input').fill('phone_number,account_id,quantity\n+1-202-555-0147,1234567890,42');
  await page.locator('#tj-mode').selectOption('table');
  await page.locator('#tj-infer').check();
  await page.locator('#tj-convert').click();
  const result=JSON.parse(await page.locator('#tj-output').inputValue());
- expect(result).toEqual([{phone_number:'9725550101',account_id:'1234567890',quantity:42}]);
+ expect(result).toEqual([{phone_number:'+1-202-555-0147',account_id:'1234567890',quantity:42}]);
 });
