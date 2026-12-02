@@ -64,7 +64,8 @@ function looksLikeFeatureList(sentence, title) {
   const conjunction = /,\s*(?:and|or)\s+/i.test(value);
   const averageSegmentLength = segments.reduce((sum, part) => sum + part.length, 0) / Math.max(1, segments.length);
   const leadClause = value.split(",")[0] || "";
-  const hasPredicate = /\b(?:is|are|was|were|has|have|had|does|do|did|can|will|should|may|must)\b|\b[\p{L}]{3,}(?:s|ed)\b/i.test(leadClause);
+  const leadWords = leadClause.split(/\s+/).slice(0, 4).join(" ");
+  const hasPredicate = /\b(?:is|are|was|were|has|have|had|does|do|did|can|will|should|may|must)\b|\b[\p{L}]{5,}(?:s|ed)\b/i.test(leadWords);
   return segments.length >= 4 && conjunction && averageSegmentLength <= 5 && !hasPredicate;
 }
 
