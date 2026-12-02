@@ -14,8 +14,8 @@ export function render() {
               </div>
               <div class="form-group">
                 <label for="main-problem">Main Problem They Face <span class="help-text">(Keep it concise)</span></label>
-                <input type="text" id="main-problem" placeholder="e.g., finding qualified leads, managing time effectively" />
-                <div class="example-text">Example: "wasting time on manual data entry"</div>
+                <input type="text" id="main-problem" placeholder="e.g., keeping stock records current, coordinating appointments by email" />
+                <div class="example-text">Describe the challenge as a short phrase. Example: "keeping stock records accurate"</div>
               </div>
               <div class="form-group">
                 <label for="product-name">Product/Service Name</label>
@@ -23,7 +23,8 @@ export function render() {
               </div>
               <div class="form-group">
                 <label for="key-feature">Key Feature <span class="help-text">(What your product does)</span></label>
-                <input type="text" id="key-feature" placeholder="e.g., shared booking page, automated lead tracking" />
+                <input type="text" id="key-feature" placeholder="e.g., a shared booking page, automatic stock synchronization" />
+                <div class="example-text">Name the capability as a clear noun phrase, not a full sentence.</div>
               </div>
               <div class="form-group">
                 <label for="key-benefit">Main Benefit <span class="help-text">(Optional: customer outcome)</span></label>
