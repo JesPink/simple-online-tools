@@ -374,6 +374,12 @@ export async function init() {
     const field = fields[id];
     field.addEventListener("input", () => { updateValidity(); invalidateResults(); });
     field.addEventListener("change", invalidateResults);
+    field.addEventListener("keydown", event => {
+      if (event.key === "Enter" && field.tagName !== "TEXTAREA" && !generateBtn.disabled) {
+        event.preventDefault();
+        generate(false);
+      }
+    });
   }
   for (const id of ["output-format", "message-focus", "variation-count"]) {
     byId(id).addEventListener("change", invalidateResults);
