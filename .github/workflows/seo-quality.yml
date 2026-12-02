@@ -45,6 +45,9 @@ jobs:
       - name: Run Meta Description Generator mobile regression tests
         run: npx playwright test --project="Mobile Chrome" tests/tools.spec.js --grep="meta description|Meta Description|meta generator|Meta generator|SEO title tag options|title and description together|pasted HTML|generator and checker state|desktop and mobile SERP|preview output safe|kettle feature-list|complete long source sentence|conflicting product measurements|narrow mobile widths"
 
+      - name: Run Meta Description Generator real-input quality matrix on mobile
+        run: npx playwright test --project="Mobile Chrome" tests/meta-description-quality-matrix.spec.js
+
       - name: Run desktop regression tests
         run: npx playwright test --project="Desktop Chrome"
 
