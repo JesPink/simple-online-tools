@@ -1,9 +1,4 @@
-/**
- * Word Counter Tool
- * 
- * A comprehensive word and character counting tool that provides
- * real-time statistics about text input.
- */
+import { analyzeText, formatDuration } from "./engine.js";
 
 export function render() {
   return `
@@ -12,426 +7,475 @@ export function render() {
         <div class="tool-interface">
           <div class="tool-main">
             <div class="form-section">
-              <div class="section-title">Enter Your Text</div>
+              <div class="section-title">Enter or import your text</div>
               <div class="form-group">
-                <label for="text-input">Text to analyze:</label>
-                <textarea 
-                  id="text-input" 
-                  placeholder="Type or paste your text here to get instant word and character counts..."
-                  rows="12"
-                ></textarea>
+                <label for="text-input">Text to count</label>
+                <textarea id="text-input" class="text-input" placeholder="Type or paste an essay, article, document, social post, or any other text to see instant statistics..." rows="12" spellcheck="true"></textarea>
+                <div class="wc-input-meta">
+                  <span><strong id="live-word-count">0</strong> words</span>
+                  <span><strong id="live-char-count">0</strong> characters</span>
+                  <span id="analysis-status" role="status" aria-live="polite">Ready to count</span>
+                </div>
+              </div>
+              <div class="wc-file-row">
+                <label for="text-file" class="btn btn-secondary">Import a text file</label>
+                <input id="text-file" type="file" accept=".txt,.md,.csv,.json,.html,.htm,.xml,.log,text/plain,text/markdown,text/csv,application/json,text/html" />
+                <span class="wc-file-help">TXT, Markdown, CSV, JSON, HTML, XML or LOG · up to 10 MB</span>
+              </div>
+              <div class="wc-targets">
+                <div class="wc-target">
+                  <label for="word-goal">Word goal or limit</label>
+                  <input id="word-goal" type="number" min="1" max="10000000" inputmode="numeric" placeholder="e.g. 1,000" />
+                  <div class="wc-progress-track" role="progressbar" aria-label="Word goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="word-goal-bar">
+                    <span id="word-goal-fill"></span>
+                  </div>
+                  <p id="word-goal-status" class="wc-target-status">Set a word goal to track your progress.</p>
+                </div>
+                <div class="wc-target">
+                  <label for="character-limit">Character limit</label>
+                  <input id="character-limit" type="number" min="1" max="10000000" inputmode="numeric" placeholder="e.g. 280" />
+                  <div class="wc-progress-track" role="progressbar" aria-label="Character limit progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="character-limit-bar">
+                    <span id="character-limit-fill"></span>
+                  </div>
+                  <p id="character-limit-status" class="wc-target-status">Set a character limit to check your text.</p>
+                </div>
+              </div>
+              <div class="form-actions wc-actions">
+                <button type="button" id="copy-stats-btn" class="btn btn-primary">Copy statistics</button>
+                <button type="button" id="download-stats-btn" class="btn btn-secondary">Download report (CSV)</button>
+                <button type="button" id="clear-btn" class="btn btn-secondary">Clear text</button>
+              </div>
+              <p id="wc-feedback" class="wc-feedback" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="tool-results">
+            <div class="section-title">Live text statistics</div>
+            <div class="stats-grid wc-stats-grid">
+              <div class="stat-card"><div class="stat-number" id="word-count">0</div><div class="stat-label">Words</div></div>
+              <div class="stat-card"><div class="stat-number" id="char-count">0</div><div class="stat-label">Characters</div></div>
+              <div class="stat-card"><div class="stat-number" id="char-count-no-spaces">0</div><div class="stat-label">Characters (no spaces)</div></div>
+              <div class="stat-card"><div class="stat-number" id="letter-count">0</div><div class="stat-label">Letters</div></div>
+              <div class="stat-card"><div class="stat-number" id="number-count">0</div><div class="stat-label">Numbers</div></div>
+              <div class="stat-card"><div class="stat-number" id="punctuation-count">0</div><div class="stat-label">Punctuation</div></div>
+              <div class="stat-card"><div class="stat-number" id="symbol-count">0</div><div class="stat-label">Symbols</div></div>
+              <div class="stat-card"><div class="stat-number" id="whitespace-count">0</div><div class="stat-label">Whitespace</div></div>
+              <div class="stat-card"><div class="stat-number" id="other-character-count">0</div><div class="stat-label">Other characters</div></div>
+              <div class="stat-card"><div class="stat-number" id="sentence-count">0</div><div class="stat-label">Sentences</div></div>
+              <div class="stat-card"><div class="stat-number" id="paragraph-count">0</div><div class="stat-label">Paragraphs</div></div>
+              <div class="stat-card"><div class="stat-number" id="unique-words">0</div><div class="stat-label">Unique words</div></div>
+              <div class="stat-card"><div class="stat-number" id="line-count">0</div><div class="stat-label">Non-empty lines</div></div>
+              <div class="stat-card"><div class="stat-number" id="avg-words-sentence">0</div><div class="stat-label">Average words / sentence</div></div>
+              <div class="stat-card"><div class="stat-number" id="longest-sentence">0</div><div class="stat-label">Longest sentence (words)</div></div>
+              <div class="stat-card"><div class="stat-number" id="shortest-sentence">0</div><div class="stat-label">Shortest sentence (words)</div></div>
+            </div>
+
+            <div class="wc-time-grid">
+              <div class="wc-time-card">
+                <span class="wc-time-label">Estimated reading time</span>
+                <strong id="reading-time">0:00</strong>
+                <span>238 words per minute</span>
+              </div>
+              <div class="wc-time-card">
+                <span class="wc-time-label">Estimated speaking time</span>
+                <strong id="speaking-time">0:00</strong>
+                <span>130 words per minute</span>
               </div>
             </div>
+
+            <section class="wc-frequency" aria-labelledby="wc-frequency-title">
+              <h3 id="wc-frequency-title">Most frequent words</h3>
+              <p>See which meaningful words appear most often. Common English function words are excluded from this quick list.</p>
+              <ol id="top-words" class="wc-frequency-list"><li class="wc-empty">Your most frequent words will appear here.</li></ol>
+            </section>
           </div>
-          <div class="tool-results">
-            <div class="section-title">Text Statistics</div>
-            <div class="results-content">
-              <div class="stats-grid">
-                <div class="stat-card">
-                  <div class="stat-number" id="word-count">0</div>
-                  <div class="stat-label">Words</div>
-                </div>
-                
-                <div class="stat-card">
-                  <div class="stat-number" id="char-count">0</div>
-                  <div class="stat-label">Characters</div>
-                </div>
-                
-                <div class="stat-card">
-                  <div class="stat-number" id="char-count-no-spaces">0</div>
-                  <div class="stat-label">Characters (no spaces)</div>
-                </div>
-                
-                <div class="stat-card">
-                  <div class="stat-number" id="sentence-count">0</div>
-                  <div class="stat-label">Sentences</div>
-                </div>
-                
-                <div class="stat-card">
-                  <div class="stat-number" id="paragraph-count">0</div>
-                  <div class="stat-label">Paragraphs</div>
-                </div>
-                
-                <div class="stat-card">
-                  <div class="stat-number" id="unique-words">0</div>
-                  <div class="stat-label">Unique Words</div>
-        </div>
-        
-        <div class="stat-card">
-          <div class="stat-number" id="reading-time">0</div>
-          <div class="stat-label">Reading Time (min) <small>(est. at 225 wpm)</small></div>
         </div>
       </div>
-      
-      <div class="action-buttons">
-        <button id="clear-btn" class="btn btn-secondary">
-          Clear Text
-        </button>
-        <button id="copy-stats-btn" class="btn btn-primary">
-          Copy Statistics
-        </button>
-      </div>
-      
+
       <div class="seo-content">
-        <section class="content-section">
-          <h2>What is the Word Counter Tool?</h2>
-          <p>
-            Our free online word counter is a comprehensive text analysis tool that instantly calculates 
-            the number of words, characters (with and without spaces), sentences, paragraphs, and <strong>unique words</strong> in any text. Whether you're a 
-            student working on an essay, a professional writer crafting articles, or a social media 
-            manager creating posts, this tool provides accurate, real-time statistics to help you meet 
-            specific length requirements and optimize your content.
-          </p>
-          <p>
-            Unlike basic word counting tools, our advanced counter offers detailed metrics including 
-            character counts with and without spaces, reading time estimates, and sentence analysis. 
-            The tool works entirely in your browser, ensuring your content remains private and secure 
-            while providing instant results as you type or paste text.
-          </p>
-        </section>
+        <h2>Free Online Word Counter and Character Counter</h2>
+        <p>Count words and characters online with instant results as you type or paste. This free word counter also measures sentences, paragraphs, unique words, lines, average sentence length, and estimated reading and speaking time. Use it to check an essay, article, report, email, website copy, social media post, or any other text without opening a separate writing application.</p>
+        <p>The character counter shows total characters and characters without spaces, plus a breakdown of letters, numbers, punctuation, symbols, whitespace, and other characters. Set a word goal or character limit to check whether your text is under, over, or on target. Import supported text files and download a CSV report of the results. Text analysis happens locally in your browser.</p>
+        <p>Use the letter counter to count alphabetic characters, the number counter to count numeric characters, or the symbol counter to review punctuation and symbols separately. Each visible grapheme is assigned to one category, so emoji and accented letters are handled more consistently than raw code-unit counts.</p>
 
-        <section class="content-section">
-          <h2>How to Use the Word Counter</h2>
-          <p>Using our word counter tool is simple and straightforward:</p>
-          <ol class="instruction-list">
-            <li><strong>Paste or Type Text:</strong> Simply paste your content into the text area above, or start typing directly. The tool begins analyzing your text immediately.</li>
-            <li><strong>View Real-Time Statistics:</strong> Watch as the word count, character count, sentences, and paragraphs update instantly as you edit your text.</li>
-            <li><strong>Monitor Reading Time:</strong> See the estimated reading time based on average reading speeds, perfect for content planning.</li>
-            <li><strong>Copy Statistics:</strong> Use the "Copy Statistics" button to quickly share your text metrics with others or save them for reference.</li>
-            <li><strong>Clear and Restart:</strong> Click "Clear Text" to start fresh with new content analysis.</li>
-          </ol>
-          <p>
-            Pro tip: Use keyboard shortcuts like Ctrl+A to select all text quickly, or Ctrl+L to clear 
-            the text area and start over. The tool handles large documents efficiently and works offline, 
-            so you can count words even without an internet connection.
-          </p>
-        </section>
+        <h2>What Does This Word Count Tool Measure?</h2>
+        <ul>
+          <li><strong>Word count:</strong> counts words while ignoring punctuation-only marks and separating words at natural language boundaries.</li>
+          <li><strong>Character count:</strong> counts visible characters, including spaces, punctuation, line breaks, and emoji. A second count excludes whitespace.</li>
+          <li><strong>Letter, number, and symbol counts:</strong> separates alphabetic graphemes, numeric graphemes, punctuation, symbols, whitespace, and other characters for a more detailed character breakdown.</li>
+          <li><strong>Sentence count:</strong> uses browser language segmentation to identify sentence boundaries, including common abbreviations more intelligently than simply splitting at every period.</li>
+          <li><strong>Paragraph count:</strong> counts non-empty text blocks separated by blank lines.</li>
+          <li><strong>Unique words:</strong> counts distinct words without treating uppercase and lowercase versions as different words.</li>
+          <li><strong>Sentence statistics:</strong> shows average, shortest, and longest sentence lengths in words.</li>
+          <li><strong>Reading and speaking time:</strong> estimates duration using 238 words per minute for reading and 130 words per minute for speaking.</li>
+          <li><strong>Word frequency:</strong> highlights the most repeated meaningful words to help review repetition and content emphasis.</li>
+        </ul>
 
-        <section class="content-section">
-          <h2>What is a Unique Words Counter?</h2>
-          <p>
-            A <strong>unique words counter</strong> goes beyond basic word count by calculating the number of distinct words in your text. This metric, also known as "lexical density," is vital for writers, students, and SEO specialists. It helps you:
-          </p>
-          <ul>
-            <li><strong>Avoid Repetition:</strong> Identify overused words and improve the quality of your writing.</li>
-            <li><strong>SEO Optimization:</strong> Search engines favor content with a rich and varied vocabulary.</li>
-            <li><strong>Academic Analysis:</strong> Measure the complexity and originality of a text.</li>
-          </ul>
-          <p>
-            Our tool functions as an advanced <strong>unique word counter</strong> by providing this crucial metric alongside all other text statistics, giving you a complete picture of your writing. Alongside tracking unique vocabulary, our tool's <strong>paragraph counter</strong> helps you structure your writing effectively, ensuring your ideas are organized and easy to follow.
-          </p>
-        </section>
+        <h2>Online Character Counter: Count Characters With or Without Spaces</h2>
+        <p>The detailed character breakdown also works as a letter counter, number counter, punctuation counter, and symbol counter. Categories are counted as visible grapheme characters; whitespace includes spaces, tabs, and line breaks.</p>
+        <p>Use the character counter to measure the exact length of a title, caption, message, description, or paragraph. Characters includes letters, numbers, punctuation, spaces, and line breaks. Characters (no spaces) excludes all whitespace, including tabs and new lines. This makes it easier to compare a form's total character allowance with a rule that counts only non-space characters.</p>
+        <p>Emoji and combined accented letters are counted as visible grapheme characters in browsers that support international grapheme segmentation. This is more representative of what a reader sees than counting UTF-16 code units, although some publishing platforms apply their own rules for emoji, links, and special symbols.</p>
 
-        <section class="content-section">
-          <h2>Why is Word Count Important?</h2>
-          <p>
-            Word count plays a crucial role in various forms of writing and communication. Understanding 
-            and managing word count helps ensure your message is delivered effectively while meeting 
-            specific requirements and constraints.
-          </p>
-          
-          <h3>Academic and Professional Writing</h3>
-          <p>
-            In academic settings, essays, research papers, and dissertations often have strict word 
-            count requirements. Staying within these limits demonstrates your ability to communicate 
-            ideas concisely and follow guidelines. Professional reports, proposals, and articles also 
-            frequently have word count specifications that must be met for publication or submission.
-          </p>
+        <h2>Sentence Counter and Paragraph Counter</h2>
+        <p>The sentence counter estimates how many sentences are in the text, while the paragraph counter counts non-empty blocks separated by blank lines. Review average sentence length to spot dense passages, and compare the longest and shortest sentences when editing an essay, article, or report. Automatic sentence boundaries can still be affected by abbreviations, lists, headings, and technical writing.</p>
 
-          <h3>Content Marketing and SEO</h3>
-          <p>
-            For digital marketing, word count significantly impacts SEO performance. Search engines 
-            favor comprehensive content, with studies showing that pages with 1,500-2,500 words 
-            typically rank higher in search results. Blog posts, product descriptions, and web copy 
-            all benefit from strategic word count optimization to improve visibility and engagement.
-          </p>
+        <h2>Reading Time Calculator and Speaking Time Estimate</h2>
+        <p>Estimate how long a reader may need to finish an article or how long a script may take to deliver aloud. Reading time uses 238 words per minute and speaking time uses 130 words per minute as general reference rates. Use the estimates to plan article length, presentations, speeches, lessons, and video scripts; your actual pace will vary.</p>
 
-          <h3>Social Media Optimization</h3>
-          <p>
-            Different social media platforms have varying character and word limits. Twitter posts 
-            are limited to 280 characters, while LinkedIn posts perform best between 150-300 words. 
-            Facebook posts see optimal engagement with 40-80 characters. Our tool helps you craft 
-            platform-specific content that maximizes reach and engagement.
-          </p>
-        </section>
+        <h2>Unique Word Counter and Word Frequency</h2>
+        <p>The unique word count shows how many distinct terms appear in your text, treating uppercase and lowercase forms as the same word. The frequent-word list highlights repeated terms and excludes common English function words from that list. Use these results to notice repetition and review topic vocabulary, not as a substitute for a full keyword-density or semantic SEO analysis.</p>
 
-        <section class="content-section">
-          <h2>Word Counter Use Cases</h2>
-          
-          <h3>Academic Writing</h3>
-          <p>
-            Students and researchers use word counters for essays, dissertations, and research papers. 
-            Meeting exact word count requirements is essential for academic success, and our tool helps 
-            ensure compliance with assignment guidelines while maintaining content quality.
-          </p>
+        <h2>Check Word Limits and Character Limits</h2>
+        <p>Use the word goal field to set an essay, assignment, article, or report target. The progress indicator updates as you edit and shows how many words remain or how far you are over the limit. Use the character limit field for short-form writing, captions, titles, descriptions, messages, and other text with a fixed character allowance. Both checks update live and can be used together.</p>
+        <p>For social platforms and publishing systems, confirm the current limit in the destination platform before posting. Limits can change, and some services count links, emoji, or special characters differently. This counter reports the text you provide using its displayed character-count rules.</p>
 
-          <h3>Professional Content Creation</h3>
-          <p>
-            Content creators, journalists, and copywriters rely on word counts for article length, 
-            blog post optimization, and meeting editorial requirements. Publishers often specify 
-            exact word ranges for different types of content, making accurate counting essential.
-          </p>
+        <h2>Word Counter for Essays, Google Docs, and Documents</h2>
+        <p>Students can use the essay word counter to check assignment requirements, compare a draft with its target, and review sentence and paragraph structure. Writers and editors can check article length, average sentence length, and repeated vocabulary. Content and SEO teams can inspect word frequency and character limits before publishing.</p>
+        <p>To count words in Google Docs, open the document and choose <strong>Tools → Word count</strong>, or use the word-count shortcut shown by Google Docs for your device. To use this online word counter with a Google Docs draft, copy the text and paste it into the editor above. This tool does not connect to or read your Google Drive account.</p>
+        <p>You can also import supported plain-text formats such as TXT, Markdown, CSV, JSON, HTML, XML, and LOG. For PDF or Word documents, copy the document text into the editor before counting it.</p>
+        <p>To use this as a website word counter or webpage word counter, select and copy the visible text from the page, then paste it into the editor. The tool counts the text you provide; it does not crawl a website or fetch a URL automatically.</p>
 
-          <h3>Social Media Management</h3>
-          <p>
-            Social media managers use word and character counters to optimize posts for different 
-            platforms. Each social network has optimal lengths for maximum engagement, and our tool 
-            helps create perfectly sized content for Twitter, Facebook, LinkedIn, and Instagram.
-          </p>
+        <h2>How to Use the Online Word Counter</h2>
+        <ol>
+          <li>Type or paste your text into the editor, or import a supported text file.</li>
+          <li>Review the live word, character, sentence, paragraph, and other text statistics.</li>
+          <li>Enter a word goal or character limit if you need to meet a specific requirement.</li>
+          <li>Check reading time, speaking time, sentence lengths, and frequently used words.</li>
+          <li>Copy the statistics or download a CSV report for your records.</li>
+        </ol>
 
-          <h3>SEO and Web Content</h3>
-          <p>
-            SEO professionals and web developers use word counters to optimize page content length 
-            for search engine rankings. Meta descriptions, title tags, and body content all have 
-            optimal word counts that improve search visibility and user experience.
-          </p>
-        </section>
+        <h2>How Are Words and Characters Counted?</h2>
+        <p>Word boundaries are determined with the browser's international text segmentation support where available. This helps handle contractions, punctuation, accented letters, and writing systems that do not separate every word with spaces. Character counts use visible grapheme units, so a combined accented character or emoji sequence is counted as one character where browser support is available. Character count without spaces excludes whitespace characters, including spaces, tabs, and line breaks.</p>
+        <p>Sentence and reading-time results are estimates intended to help review text. Abbreviations, quotations, lists, code, tables, and specialized writing can affect automatic segmentation. Always use the word-count rules specified by your school, publisher, or platform when an exact official count is required.</p>
 
         <h2>Frequently Asked Questions</h2>
-        
-        <h3>How do I count unique words in my text?</h3>
-        <p>Our tool automatically calculates the number of unique words for you. Simply paste your text into the input box, and look for the "Unique Words" metric in the results. Our <strong>unique words counter</strong> algorithm processes the text instantly, giving you a count of all distinct terms.</p>
-        
-        <h3>Can I use this as a website word count checker?</h3>
-        <p>Absolutely. While this tool requires you to paste text manually, it functions perfectly as a <strong>website word count checker</strong>. Simply copy the text from any webpage (Ctrl+A, Ctrl+C) and paste it into the box above. You'll instantly get the word count, character count, and other vital metrics for any web content.</p>
-        
-        <h3>What is the maximum text length this tool can handle?</h3>
-        <p>Our word counter can handle extremely large documents with hundreds of thousands of words. The tool is optimized for performance and will continue to provide accurate counts even with lengthy manuscripts, books, or research papers.</p>
-
-        <h3>How accurate is the word and character counting?</h3>
-        <p>Our counting algorithm is highly accurate and follows standard text processing rules. Words are counted by splitting text on whitespace and punctuation, while characters include all visible text, spaces, and punctuation marks. The tool provides both character counts with and without spaces for maximum flexibility.</p>
-
-        <h3>Does this tool work without an internet connection?</h3>
-        <p>Yes! Once the page loads, our word counter works entirely offline. All processing happens in your browser, so you can count words even without internet access. This also means your text never leaves your device, ensuring complete privacy.</p>
-
-        <h3>Is my text data secure and private?</h3>
-        <p>Absolutely. Your text is processed entirely within your browser and never sent to our servers or any third parties. We don't store, save, or analyze your content in any way. When you close the page, your text is completely removed from memory.</p>
-
-        <h3>Can I use this tool for languages other than English?</h3>
-        <p>Yes, our word counter supports all languages and character sets, including Chinese, Japanese, Arabic, Russian, and many others. The tool correctly handles different writing systems and provides accurate counts regardless of the language used.</p>
-
+        <h3>Is this word counter free?</h3>
+        <p>Yes. You can count words, characters, sentences, paragraphs, and other text statistics for free without creating an account.</p>
+        <h3>What is the difference between word count and character count?</h3>
+        <p>Word count measures the number of words in your text. Character count measures letters, numbers, punctuation, spaces, and line breaks. Use the separate count without spaces when a form or assignment excludes whitespace.</p>
+        <h3>Can I count characters including spaces?</h3>
+        <p>Yes. The Characters result includes spaces and other whitespace. Characters (no spaces) excludes whitespace so you can compare both totals.</p>
+        <h3>Can I set a word limit?</h3>
+        <p>Yes. Enter a target in Word goal or limit to see your progress and the number of words remaining or exceeded. You can also set a separate character limit.</p>
         <h3>How is reading time calculated?</h3>
-        <p>Reading time is estimated based on the average adult reading speed of 225 words per minute. This is a widely accepted standard for silent reading of normal text. The calculation helps content creators estimate how long it will take readers to consume their content.</p>
+        <p>Reading time is estimated at 238 words per minute. Speaking time is estimated at 130 words per minute. These are general reference speeds; actual reading and speaking pace varies by person and material.</p>
+        <h3>Can I use this as an essay word counter?</h3>
+        <p>Yes. Paste your essay, set the required word goal, and monitor the live count. You can also review paragraph count, sentence lengths, and repeated words.</p>
+        <h3>Does this word counter work with Google Docs?</h3>
+        <p>Copy your text from Google Docs and paste it here to see the additional statistics. Google Docs also has its own word count under Tools → Word count.</p>
+        <h3>Can I count a PDF or Word document?</h3>
+        <p>Copy the document text and paste it into the editor. This version imports text-based files such as TXT, Markdown, CSV, JSON, HTML, XML, and LOG.</p>
+        <h3>Is my text uploaded or saved?</h3>
+        <p>No. Counting and file reading happen in your browser. The text is not sent to a word-count API or stored by this tool. The CSV report is generated locally when you choose to download it.</p>
+        <h3>Does it support languages other than English?</h3>
+        <p>The counter uses browser language segmentation for Unicode text, including accented Latin characters and many non-Latin writing systems. Segmentation quality can vary by language and browser.</p>
 
-        <p>Working with copied contact lists or documents? Use the <a href="/tools/email-extractor/">Email Extractor</a> to collect email addresses already present in supplied text or supported files, then review duplicates and export the list.</p>
-
-        <h2>Word Counter and Your Workflow</h2>
-        <p>Our word counter integrates perfectly into any writing workflow, whether you're crafting academic papers, creating blog content, or managing social media posts. The tool provides instant feedback that helps you meet specific requirements and optimize your content for different platforms.</p>
-        <p>Whether you're a student working on assignments with strict word limits, a content creator optimizing for SEO, or a social media manager crafting platform-specific posts, our word counter delivers the precise metrics you need. The real-time analysis ensures you stay within guidelines while maintaining the quality and impact of your message.</p>
-        <p><strong>Streamline your writing process</strong> with accurate word counting that works entirely in your browser, keeping your content private and secure while providing instant results.</p>
-      </div>
-            </div>
-          </div>
-        </div>
+        <h2>Related Text Tools</h2>
+        <p>Use the <a href="/tools/case-converter/">Case Converter</a> to change text capitalization and developer naming formats, or the <a href="/tools/passive-voice-detector/">Passive Voice Detector</a> to review possible passive constructions in your writing.</p>
       </div>
     </div>
   `;
 }
 
 export async function init() {
-  const textInput = document.getElementById('text-input');
-  const clearBtn = document.getElementById('clear-btn');
-  const copyStatsBtn = document.getElementById('copy-stats-btn');
-  
-  // Statistics elements
-  const wordCountEl = document.getElementById('word-count');
-  const charCountEl = document.getElementById('char-count');
-  const charCountNoSpacesEl = document.getElementById('char-count-no-spaces');
-  const sentenceCountEl = document.getElementById('sentence-count');
-  const paragraphCountEl = document.getElementById('paragraph-count');
-  const uniqueWordsEl = document.getElementById('unique-words');
-  const readingTimeEl = document.getElementById('reading-time');
-  
-  function countWords(text) {
-    if (!text.trim()) return 0;
-    return text.trim().split(/\s+/).length;
+  const textInput = document.getElementById("text-input");
+  const fileInput = document.getElementById("text-file");
+  const clearBtn = document.getElementById("clear-btn");
+  const copyStatsBtn = document.getElementById("copy-stats-btn");
+  const downloadStatsBtn = document.getElementById("download-stats-btn");
+  const feedback = document.getElementById("wc-feedback");
+  const analysisStatus = document.getElementById("analysis-status");
+  const wordGoalInput = document.getElementById("word-goal");
+  const characterLimitInput = document.getElementById("character-limit");
+
+  const fields = {
+    words: "word-count",
+    characters: "char-count",
+    charactersNoSpaces: "char-count-no-spaces",
+    letters: "letter-count",
+    numbers: "number-count",
+    punctuation: "punctuation-count",
+    symbols: "symbol-count",
+    whitespace: "whitespace-count",
+    otherCharacters: "other-character-count",
+    sentences: "sentence-count",
+    paragraphs: "paragraph-count",
+    uniqueWords: "unique-words",
+    lines: "line-count",
+    averageWordsPerSentence: "avg-words-sentence",
+    longestSentence: "longest-sentence",
+    shortestSentence: "shortest-sentence"
+  };
+  const elements = Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, document.getElementById(id)]));
+  let currentStats = analyzeText("");
+  let updateTimer = null;
+  let completionTimer = null;
+  let hasStarted = false;
+
+  function number(value) {
+    return Number(value || 0).toLocaleString();
   }
-  
-  function countSentences(text) {
-    if (!text.trim()) return 0;
-    return text.split(/[.!?]+/).filter(s => s.trim().length > 0).length;
-  }
-  
-  function countParagraphs(text) {
-    if (!text.trim()) return 0;
-    return text.split(/\n\s*\n/).filter(p => p.trim().length > 0).length;
-  }
-  
-  function countUniqueWords(text) {
-    if (!text.trim()) return 0;
-    
-    // Normalize text to lowercase
-    const normalizedText = text.toLowerCase();
-    
-    // Split on whitespace and punctuation, filter out empty strings
-    const words = normalizedText.split(/\W+/).filter(word => word.length > 0);
-    
-    // Use Set to get unique words
-    const uniqueWords = new Set(words);
-    
-    return uniqueWords.size;
-  }
-  
-  function calculateReadingTime(wordCount) {
-    // Average reading speed is 200-250 words per minute
-    // We'll use 225 as a middle ground
-    const wordsPerMinute = 225;
-    return Math.ceil(wordCount / wordsPerMinute);
-  }
-  
-  function updateStats() {
-    const text = textInput.value;
-    
-    const words = countWords(text);
-    const characters = text.length;
-    const charactersNoSpaces = text.replace(/\s/g, '').length;
-    const sentences = countSentences(text);
-    const paragraphs = countParagraphs(text);
-    const uniqueWords = countUniqueWords(text);
-    const readingTime = calculateReadingTime(words);
-    
-    // Update the display with optimized animation
-    animateNumber(wordCountEl, words);
-    animateNumber(charCountEl, characters);
-    animateNumber(charCountNoSpacesEl, charactersNoSpaces);
-    animateNumber(sentenceCountEl, sentences);
-    animateNumber(paragraphCountEl, paragraphs);
-    animateNumber(uniqueWordsEl, uniqueWords);
-    animateNumber(readingTimeEl, readingTime);
-      if (text.trim()) window.simpleOnlineToolAnalytics?.trackComplete('analyze');
-  }
-  
-  // Debounced version for very large texts during typing
-  let updateTimeout;
-  function debouncedUpdateStats() {
-    clearTimeout(updateTimeout);
-    updateTimeout = setTimeout(updateStats, 100); // 100ms delay for large text
-  }
-  
-  function animateNumber(element, newValue) {
-    // PERFORMANCE FIX: Cache current value to avoid forced reflow
-    if (!element._cachedValue) {
-      element._cachedValue = parseInt(element.textContent.replace(/,/g, '')) || 0;
-    }
-    
-    const currentValue = element._cachedValue;
-    const steps = Math.abs(newValue - currentValue);
-    
-    if (steps === 0) return;
-    
-    // For large differences (>100), skip animation and update instantly
-    // This prevents performance issues with large text input
-    if (steps > 100) {
-      element.textContent = newValue.toLocaleString();
-      element._cachedValue = newValue;
+
+  function updateTarget(input, fill, bar, status, count, unit) {
+    const target = Number(input.value);
+    if (!Number.isFinite(target) || target <= 0) {
+      fill.style.width = "0%";
+      bar.setAttribute("aria-valuenow", "0");
+      status.textContent = "Set a " + unit + " goal to track your progress.";
       return;
     }
-    
-    // For smaller differences, use smooth animation
-    const increment = newValue > currentValue ? 1 : -1;
-    const stepDuration = Math.min(300 / steps, 20); // Max 300ms total, min 20ms per step
-    
-    let current = currentValue;
-    const timer = setInterval(() => {
-      current += increment;
-      element.textContent = current.toLocaleString();
-      
-      if (current === newValue) {
-        clearInterval(timer);
-        element._cachedValue = newValue;
-      }
-    }, stepDuration);
+    const percent = Math.min(100, count / target * 100);
+    fill.style.width = percent + "%";
+    bar.setAttribute("aria-valuenow", String(Math.round(percent)));
+    const difference = target - count;
+    status.textContent = difference > 0
+      ? number(difference) + " " + unit + (difference === 1 ? "" : "s") + " remaining (" + Math.floor(percent) + "% complete)."
+      : difference < 0
+        ? number(Math.abs(difference)) + " " + unit + (Math.abs(difference) === 1 ? "" : "s") + " over the limit."
+        : "You reached your " + unit + " goal.";
   }
-  
-  function clearText() {
-    textInput.value = '';
-    textInput.focus();
-    updateStats();
+
+  function updateTargets() {
+    updateTarget(wordGoalInput, document.getElementById("word-goal-fill"), document.getElementById("word-goal-bar"), document.getElementById("word-goal-status"), currentStats.words, "word");
+    updateTarget(characterLimitInput, document.getElementById("character-limit-fill"), document.getElementById("character-limit-bar"), document.getElementById("character-limit-status"), currentStats.characters, "character");
   }
-  
-  function copyStatistics() {
+
+  function renderFrequency(items) {
+    const list = document.getElementById("top-words");
+    list.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement("li");
+      empty.className = "wc-empty";
+      empty.textContent = "Your most frequent words will appear here.";
+      list.appendChild(empty);
+      return;
+    }
+    for (const item of items) {
+      const li = document.createElement("li");
+      const word = document.createElement("span");
+      word.textContent = item.word;
+      const count = document.createElement("strong");
+      count.textContent = number(item.count);
+      li.append(word, count);
+      list.appendChild(li);
+    }
+  }
+
+  function updateStats() {
     const text = textInput.value;
-    const words = countWords(text);
-    const characters = text.length;
-    const charactersNoSpaces = text.replace(/\s/g, '').length;
-    const sentences = countSentences(text);
-    const paragraphs = countParagraphs(text);
-    const uniqueWords = countUniqueWords(text);
-    const readingTime = calculateReadingTime(words);
-    
-    const stats = `Text Statistics:
-Words: ${words.toLocaleString()}
-Characters: ${characters.toLocaleString()}
-Characters (no spaces): ${charactersNoSpaces.toLocaleString()}
-Sentences: ${sentences.toLocaleString()}
-Paragraphs: ${paragraphs.toLocaleString()}
-Unique Words: ${uniqueWords.toLocaleString()}
-Reading Time: ${readingTime} minute${readingTime !== 1 ? 's' : ''}`;
-    
-    navigator.clipboard.writeText(stats).then(() => {
-      // Show success feedback
-      window.simpleOnlineToolAnalytics?.trackAction('copy');
-      const originalText = copyStatsBtn.textContent;
-      copyStatsBtn.textContent = 'Copied!';
-      copyStatsBtn.classList.add('success');
-      
-      setTimeout(() => {
-        copyStatsBtn.textContent = originalText;
-        copyStatsBtn.classList.remove('success');
-      }, 2000);
-    }).catch(err => {
-      console.error('Failed to copy statistics:', err);
-      alert('Failed to copy statistics to clipboard');
-    });
+    currentStats = analyzeText(text);
+    for (const [key, element] of Object.entries(elements)) {
+      const value = currentStats[key];
+      element.textContent = key === "averageWordsPerSentence"
+        ? (value ? value.toFixed(1) : "0")
+        : number(value);
+    }
+    document.getElementById("reading-time").textContent = formatDuration(currentStats.readingSeconds);
+    document.getElementById("speaking-time").textContent = formatDuration(currentStats.speakingSeconds);
+    document.getElementById("live-word-count").textContent = number(currentStats.words);
+    document.getElementById("live-char-count").textContent = number(currentStats.characters);
+    updateTargets();
+    renderFrequency(currentStats.topWords);
+    analysisStatus.textContent = text.trim() ? "Updated just now" : "Ready to count";
   }
-  
-  // Smart event listeners that adapt to text size
-  textInput.addEventListener('input', (e) => {
-    const textLength = e.target.value.length;
-    // Use debouncing for large texts (>5000 chars) to improve performance
-    if (textLength > 5000) {
-      debouncedUpdateStats();
+
+  function scheduleCompletion() {
+    if (completionTimer) clearTimeout(completionTimer);
+    completionTimer = setTimeout(() => {
+      if (textInput.value.trim()) window.simpleOnlineToolAnalytics?.trackComplete("analyze");
+    }, 800);
+  }
+
+  function scheduleUpdate() {
+    scheduleCompletion();
+    if (updateTimer) clearTimeout(updateTimer);
+    if (textInput.value.length > 20000) {
+      analysisStatus.textContent = "Updating statistics…";
+      updateTimer = setTimeout(updateStats, 100);
     } else {
       updateStats();
     }
-  });
-  
-  textInput.addEventListener('paste', () => {
-    // Use setTimeout to ensure paste content is processed
-    setTimeout(() => {
-      const textLength = textInput.value.length;
-      // For large pastes, use immediate update (no animation) for best UX
-      if (textLength > 5000) {
-        updateStats();
-      } else {
-        updateStats();
+  }
+
+  function copyText(value) {
+    const fallback = () => {
+      const helper = document.createElement("textarea");
+      helper.value = value;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      const success = document.execCommand("copy");
+      helper.remove();
+      return success;
+    };
+    try {
+      if (navigator.clipboard?.writeText) {
+        return navigator.clipboard.writeText(value).then(() => true).catch(fallback);
       }
-    }, 10);
+    } catch {
+      return Promise.resolve(fallback());
+    }
+    return Promise.resolve(fallback());
+  }
+
+  function getStatisticsText() {
+    const labels = [
+      ["Words", currentStats.words],
+      ["Characters", currentStats.characters],
+      ["Characters (no spaces)", currentStats.charactersNoSpaces],
+      ["Letters", currentStats.letters],
+      ["Numbers", currentStats.numbers],
+      ["Punctuation", currentStats.punctuation],
+      ["Symbols", currentStats.symbols],
+      ["Whitespace", currentStats.whitespace],
+      ["Other characters", currentStats.otherCharacters],
+      ["Sentences", currentStats.sentences],
+      ["Paragraphs", currentStats.paragraphs],
+      ["Unique words", currentStats.uniqueWords],
+      ["Non-empty lines", currentStats.lines],
+      ["Average words per sentence", currentStats.averageWordsPerSentence.toFixed(1)],
+      ["Longest sentence (words)", currentStats.longestSentence],
+      ["Shortest sentence (words)", currentStats.shortestSentence],
+      ["Reading time", formatDuration(currentStats.readingSeconds)],
+      ["Speaking time", formatDuration(currentStats.speakingSeconds)]
+    ];
+    const frequent = currentStats.topWords.map(item => item.word + ": " + item.count).join("\n");
+    return "Text Statistics\n" + labels.map(([label, value]) => label + ": " + value).join("\n") + (frequent ? "\n\nMost Frequent Words\n" + frequent : "");
+  }
+
+  function csvCell(value) {
+    let text = String(value);
+    if (typeof value === "string" && /^[\s]*[=+@-]/u.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
+  textInput.addEventListener("input", () => {
+    if (textInput.value.trim() && !hasStarted) {
+      hasStarted = true;
+      window.simpleOnlineToolAnalytics?.trackStart();
+    }
+    scheduleUpdate();
   });
-  
-  clearBtn.addEventListener('click', clearText);
-  copyStatsBtn.addEventListener('click', copyStatistics);
-  
-  // Keyboard shortcuts
-  textInput.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey) {
-      switch (e.key.toLowerCase()) {
-        case 'a':
-          // Allow Ctrl+A (select all)
-          break;
-        case 'l':
-          e.preventDefault();
-          clearText();
-          break;
+
+  wordGoalInput.addEventListener("input", updateTargets);
+  characterLimitInput.addEventListener("input", updateTargets);
+
+  async function readImportedText(file) {
+    const buffer = await file.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+      return new TextDecoder("utf-16le").decode(buffer.slice(2));
+    }
+    if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+      return new TextDecoder("utf-16be").decode(buffer.slice(2));
+    }
+    return new TextDecoder("utf-8").decode(buffer);
+  }
+
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      feedback.textContent = "Choose a text file smaller than 10 MB.";
+      fileInput.value = "";
+      return;
+    }
+    if (!/\.(txt|md|csv|json|html?|xml|log)$/i.test(file.name)) {
+      feedback.textContent = "Unsupported file type. Import TXT, Markdown, CSV, JSON, HTML, XML or LOG.";
+      fileInput.value = "";
+      return;
+    }
+    try {
+      let text = await readImportedText(file);
+      if (/\.html?$/i.test(file.name)) {
+        const parsed = new DOMParser().parseFromString(text, "text/html");
+        parsed.querySelectorAll("script,style,noscript,template").forEach(node => node.remove());
+        const blockTags = new Set(["ADDRESS", "ARTICLE", "ASIDE", "BLOCKQUOTE", "DIV", "DL", "DT", "DD", "FIELDSET", "FIGCAPTION", "FIGURE", "FOOTER", "FORM", "H1", "H2", "H3", "H4", "H5", "H6", "HEADER", "HR", "LI", "MAIN", "NAV", "OL", "P", "PRE", "SECTION", "TABLE", "TD", "TH", "TR", "UL"]);
+        function extractHtmlText(node) {
+          if (node.nodeType === 3) return node.nodeValue || "";
+          if (node.nodeType !== 1) return "";
+          const tag = node.tagName.toUpperCase();
+          if (["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"].includes(tag)) return "";
+          if (tag === "BR") return "\n";
+          const content = Array.from(node.childNodes).map(extractHtmlText).join("");
+          return blockTags.has(tag) ? "\n\n" + content + "\n\n" : content;
+        }
+        text = extractHtmlText(parsed.body)
+          .replace(/[ \t]+\n/gu, "\n")
+          .replace(/\n{3,}/gu, "\n\n")
+          .trim();
+      } else if (/\.xml$/i.test(file.name)) {
+        const parsed = new DOMParser().parseFromString(text, "application/xml");
+        if (parsed.querySelector("parsererror")) throw new Error("Invalid XML");
+        const walker = parsed.createTreeWalker(parsed.documentElement, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        while (walker.nextNode()) {
+          const value = walker.currentNode.nodeValue?.trim();
+          if (value) textNodes.push(value);
+        }
+        text = textNodes.join(" ");
       }
+      textInput.value = text;
+      if (text.trim() && !hasStarted) {
+        hasStarted = true;
+        window.simpleOnlineToolAnalytics?.trackStart();
+      }
+      updateStats();
+      scheduleCompletion();
+      feedback.textContent = "Imported " + file.name + ".";
+      window.simpleOnlineToolAnalytics?.trackAction("import");
+    } catch {
+      feedback.textContent = "This file could not be read. Try saving it as UTF-8 text and importing again.";
+    } finally {
+      fileInput.value = "";
     }
   });
-  
-  // Initialize with any existing content
+
+  copyStatsBtn.addEventListener("click", async () => {
+    const copied = await copyText(getStatisticsText());
+    feedback.textContent = copied ? "Statistics copied." : "Copy is unavailable. Select and copy the statistics manually.";
+    if (copied) window.simpleOnlineToolAnalytics?.trackAction("copy");
+  });
+
+  downloadStatsBtn.addEventListener("click", () => {
+    const rows = [["Metric", "Value"], ["Words", currentStats.words], ["Characters", currentStats.characters], ["Characters (no spaces)", currentStats.charactersNoSpaces], ["Letters", currentStats.letters], ["Numbers", currentStats.numbers], ["Punctuation", currentStats.punctuation], ["Symbols", currentStats.symbols], ["Whitespace", currentStats.whitespace], ["Other characters", currentStats.otherCharacters], ["Sentences", currentStats.sentences], ["Paragraphs", currentStats.paragraphs], ["Unique words", currentStats.uniqueWords], ["Non-empty lines", currentStats.lines], ["Average words per sentence", currentStats.averageWordsPerSentence.toFixed(1)], ["Longest sentence (words)", currentStats.longestSentence], ["Shortest sentence (words)", currentStats.shortestSentence], ["Reading time (mm:ss)", formatDuration(currentStats.readingSeconds)], ["Speaking time (mm:ss)", formatDuration(currentStats.speakingSeconds)]];
+    if (currentStats.topWords.length) {
+      rows.push(["", ""], ["Most frequent words", "Count"]);
+      currentStats.topWords.forEach(item => rows.push([item.word, item.count]));
+    }
+    const csv = rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "word-count-report.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    feedback.textContent = "CSV report downloaded.";
+    window.simpleOnlineToolAnalytics?.trackAction("download");
+  });
+
+  clearBtn.addEventListener("click", () => {
+    if (updateTimer) clearTimeout(updateTimer);
+    textInput.value = "";
+    feedback.textContent = "Text cleared.";
+    updateStats();
+    textInput.focus();
+  });
+
+  textInput.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "l") {
+      event.preventDefault();
+      clearBtn.click();
+    }
+  });
+
   updateStats();
-  
-  // Focus the textarea for immediate use
-  textInput.focus();
-  
-  console.log('Word Counter tool initialized successfully');
+  return () => {
+    if (updateTimer) clearTimeout(updateTimer);
+    if (completionTimer) clearTimeout(completionTimer);
+  };
 }
