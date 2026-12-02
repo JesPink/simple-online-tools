@@ -361,6 +361,7 @@ export async function init() {
     stale = true;
     refineBtn.disabled = true;
     resultsActions.style.display = "none";
+    resultsContainer.textContent = "Your inputs changed. Generate again to refresh these drafts.";
     setNotes(["Your inputs changed. Generate again to refresh these drafts."]);
   }
 
