@@ -209,12 +209,12 @@ test.describe('Value Proposition Generator real-input quality matrix', () => {
     await page.locator('#message-focus').selectOption('differentiation');
     await page.locator('#generate-btn').click();
     await expect(page.locator('.result-item')).toHaveCount(0);
-    await expect(page.locator('#generation-notes')).toContainText('meaningful, customer-relevant difference');
+    await expect(page.locator('#results-container')).toContainText('meaningful, customer-relevant difference');
 
     await page.locator('#output-format').selectOption('proofLed');
     await page.locator('#generate-btn').click();
     await expect(page.locator('.result-item')).toHaveCount(0);
-    await expect(page.locator('#generation-notes')).toContainText('evidence');
+    await expect(page.locator('#results-container')).toContainText('evidence');
   });
 
   test('invalidates stale drafts when any source field changes', async ({ page }) => {
@@ -248,6 +248,7 @@ test.describe('Value Proposition Generator real-input quality matrix', () => {
     });
     await page.locator('#output-format').selectOption('headline');
     await page.locator('#message-focus').selectOption('problem');
+    await page.locator('#variation-count').selectOption('3');
     await page.locator('#generate-btn').click();
     const headlineCount = (await page.locator('#results-counter').textContent()).trim();
     console.log('VALUE_PROPOSITION_FOCUS_COMPATIBILITY', JSON.stringify({
