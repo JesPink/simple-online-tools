@@ -770,38 +770,42 @@ test.describe('Recipe Scaler Functionality', () => {
 // ============================================================
 
 test.describe('SEO content accuracy', () => {
-  test('meta description drafts use supplied details without fabricated claims', async ({ page }) => {
+  test('meta description drafts select supplied facts without fabricated claims', async ({ page }) => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
-
     await page.locator('#page-title').fill('Remote Work Policy');
-    await page.locator('#content-summary').fill('Explains eligibility, equipment, and communication expectations for remote employees.');
+    const summary = 'The policy explains eligibility, equipment, and communication expectations for remote employees. The policy also outlines approval steps and guidance for hybrid schedules.';
+    await page.locator('#content-summary').fill(summary);
     await page.locator('#target-keyword').fill('remote work policy');
-    await page.locator('#tone-select').selectOption('urgent');
     await page.locator('#generate-btn').click();
 
     const draft = page.locator('.meta-text').first();
-    const summary = 'Explains eligibility, equipment, and communication expectations for remote employees.';
-    await expect(draft).toHaveText(summary);
-    await expect(page.locator('#length-status')).toContainText('Google');
+    await expect(draft).toContainText(/eligibility, equipment/i);
+    expect(summary).toContain((await draft.textContent()).trim());
+    expect((await draft.textContent()).trim()).toMatch(/[.!?]$/);
+    expect((await draft.textContent()).length).toBeLessThanOrEqual(320);
+    await expect(page.locator('#length-status')).toContainText('drafting range');
 
     await page.locator('#show-more-btn').click();
     const alternatives = page.locator('.variant-text');
-    await expect(alternatives).toHaveCount(2);
-    await expect(alternatives.nth(0)).toHaveText('Remote Work Policy: ' + summary);
-    await expect(alternatives.nth(1)).toHaveText('Find remote work policy. ' + summary);
+    await expect(alternatives).toHaveCount(1);
+    await expect(alternatives.first()).toContainText(/approval steps/i);
+    expect(summary).toContain((await alternatives.first().textContent()).trim());
+    expect((await alternatives.first().textContent()).trim()).toMatch(/[.!?]$/);
     await expect(page.locator('.variant-score')).toHaveCount(0);
   });
 
-  test('meta generator preserves literal backslash sequences in summaries', async ({ page }) => {
+  test('meta generator preserves literal backslash sequences in selected facts', async ({ page }) => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
-
-    const summary = String.raw`Keep \s+ and C:\temp\files exactly as written.`;
+    await page.locator('#page-title').fill('Text Escaping Guide');
+    const summary = String.raw`The guide preserves literal patterns such as \\s+ and file paths such as C:\\temp\\files for Windows users.`;
     await page.locator('#content-summary').fill(summary);
     await page.locator('#generate-btn').click();
 
-    await expect(page.locator('.meta-text').first()).toHaveText(summary);
+    const draft = page.locator('.meta-text').first();
+    await expect(draft).toContainText(String.raw`\\s+`);
+    await expect(draft).toContainText(String.raw`C:\\temp\\files`);
   });
 
   test('meta description preview treats supplied HTML as text', async ({ page }) => {
@@ -809,11 +813,48 @@ test.describe('SEO content accuracy', () => {
     await page.waitForLoadState('networkidle');
 
     await page.locator('#page-title').fill('Example page');
-    await page.locator('#content-summary').fill('<img src=x onerror="window.__injected=true"> describes the page.');
+    await page.locator('#content-summary').fill('The documentation explains the literal <img> tag and why browser input must be treated as text.');
     await page.locator('#generate-btn').click();
 
     await expect(page.locator('#meta-preview img')).toHaveCount(0);
-    await expect(page.locator('#meta-preview')).toContainText('<img');
+    await expect(page.locator('#meta-preview')).toContainText('<img>');
+  });
+
+
+  test('rejects the broken kettle feature-list input instead of emitting decimal fragments', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    const title = 'Stainless Steel Pour-Over Kettle (0.9L)';
+    const summary = '9-liter capacity, 1200W rapid heating base, gooseneck spout for slow pouring, built-in PID temperature control from 40°C to 100°C, and a 2-year warranty.';
+    await page.locator('#page-title').fill(title);
+    await page.locator('#content-summary').fill(summary);
+    await page.locator('#generate-btn').click();
+
+    await expect(page.locator('#meta-preview')).toContainText(/fragment or feature list/i);
+    await expect(page.locator('.meta-fact-warning')).toContainText('0.9L');
+    await expect(page.locator('.meta-fact-warning')).toContainText('9-liter');
+    await expect(page.locator('.variant-option')).toHaveCount(0);
+    await expect(page.locator('#selected-description-editor')).toBeDisabled();
+    await expect(page.locator('#copy-btn')).toBeDisabled();
+    await expect(page.locator('#copy-tags-btn')).toBeDisabled();
+  });
+
+  test('extracts a concise complete lead clause from a long source sentence', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    const summary = 'The stainless steel pour-over kettle has a 0.9L capacity, a 1200W heating base, a gooseneck spout for controlled pouring, PID temperature control from 40°C to 100°C, and a two-year manufacturer warranty.';
+    const expected = 'The stainless steel pour-over kettle has a 0.9L capacity.';
+    await page.locator('#page-title').fill('Stainless Steel Pour-Over Kettle');
+    await page.locator('#content-summary').fill(summary);
+    await page.locator('#generate-btn').click();
+
+    await expect(page.locator('.variant-option')).toHaveCount(1);
+    await expect(page.locator('.meta-text')).toHaveText(expected);
+    await expect(page.locator('#selected-description-editor')).toHaveValue(expected);
+    await expect(page.locator('#show-more-btn')).toHaveCount(0);
+    expect(summary).toContain(expected.slice(0, -1));
+    await expect(page.locator('#serp-description')).toContainText(expected);
+    await expect(page.locator('#char-count')).toHaveText(String(expected.length));
   });
 
   test('recipe scaler explains its actual unit and cooking limitations', async ({ page }) => {
@@ -1014,3 +1055,202 @@ test.describe('PDF Metadata Editor behavior', () => {
     await expect(page.locator('#metadata-display')).not.toContainText('First selected PDF');
   });
 });
+
+
+test.describe('Meta Description Generator and Checker E2E', () => {
+  test('generates distinct drafts from supplied page details without inventing claims', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#page-title').fill('Remote Work Policy');
+    const summary = 'The policy explains eligibility, equipment, and communication expectations for remote employees. The policy also outlines approval steps and guidance for hybrid schedules.';
+    await page.locator('#content-summary').fill(summary);
+    await page.locator('#target-keyword').fill('remote work policy');
+    await page.locator('#generate-btn').click();
+
+    const firstDraft = page.locator('.meta-text').first();
+    await expect(firstDraft).toContainText(/eligibility, equipment/i);
+    expect(summary).toContain((await firstDraft.textContent()).trim());
+    expect((await firstDraft.textContent()).trim()).toMatch(/[.!?]$/);
+    expect((await firstDraft.textContent()).length).toBeLessThanOrEqual(320);
+    await expect(firstDraft).toBeVisible();
+    await expect(page.locator('#show-more-btn')).toBeVisible();
+    await page.locator('#show-more-btn').click();
+    await expect(page.locator('.variant-text')).toHaveCount(1);
+    await expect(page.locator('.variant-text').first()).toContainText(/approval steps/i);
+    expect(summary).toContain((await page.locator('.variant-text').first().textContent()).trim());
+    expect((await page.locator('.variant-text').first().textContent()).trim()).toMatch(/[.!?]$/);
+    await expect(page.locator('#copy-btn')).toBeEnabled();
+    await expect(page.locator('#copy-tags-btn')).toBeEnabled();
+    await expect(page.locator('#serp-title')).toHaveText('Remote Work Policy');
+  });
+
+
+
+
+  test('does not present an incomplete feature-list continuation as a quality alternative', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#page-title').fill('Ergonomic Mesh Office Chair with Lumbar Support');
+    const first = 'This product page features an adjustable ergonomic mesh office chair designed for 8-hour workdays.';
+    await page.locator('#content-summary').fill(first + ' It includes breathable mesh backing, 4D armrests, seat depth adjustment, and a 5-year warranty, with free shipping');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('.variant-option')).toHaveCount(1);
+    await expect(page.locator('.meta-text')).toHaveText(first);
+    await expect(page.locator('#show-more-btn')).toHaveCount(0);
+    await expect(page.locator('#meta-preview')).not.toContainText('free shipping');
+  });
+
+  test('generates selectable SEO title tag options and uses the selected title in the preview', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#page-title').fill('Growing Herbs Indoors: A Beginner Guide');
+    await page.locator('#content-summary').fill('Learn how to choose herbs, containers, soil, and light for an indoor herb garden.');
+    await page.locator('#target-keyword').fill('indoor herb gardening');
+    await page.locator('#brand-name').fill('Green Thumb Studio');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('#title-drafts .title-draft-option')).toHaveCount(2);
+    await expect(page.locator('#serp-title')).toHaveText('Growing Herbs Indoors: A Beginner Guide');
+    await page.locator('#title-drafts .title-draft-option').nth(1).getByRole('button', { name: 'Use this title' }).click();
+    await expect(page.locator('#serp-title')).toHaveText('Growing Herbs Indoors: A Beginner Guide | Green Thumb Studio');
+    await expect(page.locator('#copy-tags-btn')).toBeEnabled();
+  });
+
+  test('checks title and description together with advisory length guidance', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#checker-tab').click();
+    await page.locator('#check-title').fill('A Clear Page Title for a Useful Guide');
+    await page.locator('#check-description').fill('A practical guide with clear steps, examples, and useful details to help readers complete the task with confidence.');
+    await expect(page.locator('#check-results')).toContainText('characters');
+    await expect(page.locator('#check-results')).toContainText('common drafting range');
+    await expect(page.locator('#serp-title')).toHaveText('A Clear Page Title for a Useful Guide');
+    await expect(page.locator('#serp-description')).toContainText('A practical guide');
+    await expect(page.locator('#copy-checked-tags-btn')).toBeEnabled();
+  });
+
+  test('extracts title and meta description from pasted HTML without rendering supplied markup', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#checker-tab').click();
+    const html = '<!doctype html><html><head><title>Example Product Page</title><meta name="description" content="Features, sizing, and delivery details for the example product."><script>window.__htmlImportExecuted = true</script></head><body><img src=x onerror="window.__htmlImportExecuted = true"></body></html>';
+    await page.locator('.html-import summary').click();
+    await page.locator('#html-source').fill(html);
+    await page.locator('#extract-html-btn').click();
+    await expect(page.locator('#check-title')).toHaveValue('Example Product Page');
+    await expect(page.locator('#check-description')).toHaveValue('Features, sizing, and delivery details for the example product.');
+    await expect(page.locator('#import-status')).toContainText('extracted');
+    expect(await page.evaluate(() => window.__htmlImportExecuted)).toBeUndefined();
+
+    const duplicateHtml = '<html><head><title>First title</title><title>Second title</title><meta name="description" content="First description"><meta name="description" content="Second description"></head></html>';
+    await page.locator('#html-source').fill(duplicateHtml);
+    await page.locator('#extract-html-btn').click();
+    await expect(page.locator('#check-title')).toHaveValue('First title');
+    await expect(page.locator('#import-status')).toContainText('multiple title tags');
+    await expect(page.locator('#import-status')).toContainText('multiple meta description tags');
+  });
+
+  test('handles empty inputs and clears generator and checker state', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('#meta-preview')).toContainText('Enter a page title');
+    await page.locator('#page-title').fill('Example guide');
+    await page.locator('#content-summary').fill('A guide with practical examples for planning indoor herb gardens.');
+    await page.locator('#generate-btn').click();
+    await page.locator('#clear-btn').click();
+    await expect(page.locator('#page-title')).toHaveValue('');
+    await expect(page.locator('#copy-btn')).toBeDisabled();
+    await page.locator('#checker-tab').click();
+    await page.locator('#check-title').fill('Example guide');
+    await page.locator('#clear-checker-btn').click();
+    await expect(page.locator('#check-title')).toHaveValue('');
+    await expect(page.locator('#check-description')).toHaveValue('');
+  });
+
+
+
+  test('switches desktop and mobile SERP previews and marks estimated truncation', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#checker-tab').click();
+    await page.locator('#check-title').fill('An Extremely Detailed and Intentionally Long Page Title That Should Be Cut Off in a Search Result Preview');
+    await page.locator('#check-description').fill('This is a deliberately long meta description with enough words and details to exceed the estimated display width of a typical search snippet and demonstrate the preview truncation behavior on different devices.');
+    await expect(page.locator('#serp-title')).toContainText('…');
+    await expect(page.locator('#preview-title-width')).toContainText('600 px');
+    await expect(page.locator('#preview-description-width')).toContainText('920 px');
+    await page.locator('#preview-device-mobile').click();
+    await expect(page.locator('#serp-preview')).toHaveAttribute('data-device', 'mobile');
+    await expect(page.locator('#preview-device-mobile')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#preview-title-width')).toContainText('360 px');
+    await expect(page.locator('#preview-description-width')).toContainText('340 px');
+    await page.locator('#preview-device-desktop').click();
+    await expect(page.locator('#serp-preview')).toHaveAttribute('data-device', 'desktop');
+  });
+
+  test('keeps preview output safe when user text contains HTML', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#page-title').fill('<img src=x onerror=alert(1)>');
+    await page.locator('#content-summary').fill('A safe text summary with <script> tags as literal input.');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('#serp-preview img')).toHaveCount(0);
+    await expect(page.locator('#meta-preview script')).toHaveCount(0);
+    await expect(page.locator('#meta-preview')).toContainText('<script>');
+  });
+  test('meta generator has no horizontal overflow at narrow mobile widths', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    for (const width of [320, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.locator('#page-title').fill('Stainless Steel Pour-Over Kettle (0.9L)');
+      await page.locator('#content-summary').fill('The kettle has a 9-liter capacity, 1200W heating base, and PID temperature control from 40°C to 100°C.');
+      await page.locator('#generate-btn').click();
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth
+      }));
+      const overflow = await page.evaluate(() => Array.from(document.querySelectorAll('body *')).map(element => {
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName,
+          id: element.id,
+          className: typeof element.className === 'string' ? element.className : '',
+          left: Math.round(rect.left),
+          right: Math.round(rect.right),
+          width: Math.round(rect.width),
+          clientWidth: element.clientWidth,
+          scrollWidth: element.scrollWidth
+        };
+      }).filter(item => item.right > document.documentElement.clientWidth + 1 || item.left < -1 || item.scrollWidth > item.clientWidth + 1)
+        .sort((a, b) => b.right - a.right).slice(0, 20));
+      expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
+      await expect(page.locator('#selected-description-editor')).toBeVisible();
+    }
+  });
+
+});
+  test('flags conflicting product measurements and lets users edit the selected description live', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#page-title').fill('Stainless Steel Pour-Over Kettle (0.9L)');
+    await page.locator('#content-summary').fill('The kettle has a 9-liter capacity, 1200W heating base, PID control from 40°C to 100°C, and a 2-year warranty.');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('.meta-fact-warning')).toContainText('0.9L');
+    await expect(page.locator('.meta-fact-warning')).toContainText('9-liter');
+
+    const editor = page.locator('#selected-description-editor');
+    await expect(editor).toBeEnabled();
+    await editor.fill('Verified 0.9L pour-over kettle with 1200W heating and PID temperature control from 40°C to 100°C.');
+    await expect(page.locator('#serp-description')).toContainText('Verified 0.9L pour-over kettle');
+    await expect(page.locator('#char-count')).toHaveText(String((await editor.inputValue()).length));
+    await expect(page.locator('#copy-btn')).toBeDisabled();
+    await expect(page.locator('#copy-tags-btn')).toBeDisabled();
+    await expect(page.locator('.variant-option.is-selected')).toContainText('Verified 0.9L pour-over kettle');
+
+    await page.locator('#content-summary').fill('The kettle has a 0.9-liter capacity, 1200W heating base, and PID temperature control from 40°C to 100°C.');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('.meta-fact-warning')).toHaveCount(0);
+    await expect(page.locator('#copy-btn')).toBeEnabled();
+    await expect(page.locator('#copy-tags-btn')).toBeEnabled();
+  });
+
