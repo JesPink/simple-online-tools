@@ -79,7 +79,7 @@ function extractLeadClause(sentence, title) {
 
   const lead = tidyText(value.slice(0, commaIndex));
   if (countCharacters(lead) < 50 || countCharacters(lead) > MAX_PREFERRED_LENGTH) return null;
-  if (/(?:and|or|but|for|to|with|of|in|on|at|by|from|including|such as|that|which)$/i.test(lead)) return null;
+  if (/\b(?:and|or|but|for|to|with|of|in|on|at|by|from|including|such as|that|which)\s*$/i.test(lead)) return null;
 
   const candidate = lead.replace(/[.!?]+$/, "") + ".";
   return isUsableSentence(candidate, title) ? candidate : null;
