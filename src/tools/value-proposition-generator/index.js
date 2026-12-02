@@ -159,7 +159,7 @@ export function render() {
           <h3>What is the difference between a value proposition and a USP?</h3>
           <p>A value proposition communicates the value an offer provides. A unique selling proposition emphasizes a distinctive reason to choose it over alternatives. A USP should be based on a real, supportable difference.</p>
           <h3>Does this tool use AI?</h3>
-          <p>No. It uses deterministic, source-based templates in your browser. It does not call an AI service, invent market research, or verify claims. Treat every result as an editable starting point.</p>
+          <p>No. It uses predefined sentence templates and deterministic, source-based rules in your browser. It does not call an AI service, invent market research, or verify claims. Treat every result as an editable starting point.</p>
           <h3>Can it create a USP comparison?</h3>
           <p>Yes, when you provide both the alternative customers use and a meaningful, verified difference. The tool will not create a comparison-led USP from a product name alone.</p>
           <h3>What is the Value Proposition Canvas output?</h3>
@@ -318,7 +318,6 @@ export async function init() {
     lastDrafts = result.drafts;
     resultsCounter.textContent = "(" + result.drafts.length + " drafts)";
     resultsActions.style.display = result.drafts.length ? "flex" : "none";
-    refineBtn.disabled = !result.drafts.length;
     hasGenerated = true;
     stale = false;
     window.simpleOnlineToolAnalytics?.trackComplete("generate");
@@ -354,6 +353,7 @@ export async function init() {
     renderDrafts(result);
     setNotes(result.notes);
     offset += result.drafts.length;
+    refineBtn.disabled = offset >= result.totalAvailable;
   }
 
   function invalidateResults() {
