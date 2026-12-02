@@ -54,7 +54,7 @@ const cases = [
 function simpleQualityReview(drafts, title) {
   return drafts.map(text => {
     const length = Array.from(text).length;
-    const titleTerms = title.toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(term => term.length > 2);
+    const titleTerms = title.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(term => term.length > 2);
     const draft = text.toLowerCase();
     const titleCoverage = titleTerms.length
       ? titleTerms.filter(term => draft.includes(term)).length / titleTerms.length
