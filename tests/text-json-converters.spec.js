@@ -225,7 +225,7 @@ test.describe('Text and JSON converters',()=>{
 
 test('Text to JSON preserves phone and account identifiers when inferring table values',async({page})=>{
  await page.goto('/tools/text-to-json-converter/');
- await page.locator('#tj-input').fill('phone_number,account_id,quantity\\n9725550101,1234567890,42');
+ await page.locator('#tj-input').fill('phone_number,account_id,quantity\n9725550101,1234567890,42');
  await page.locator('#tj-mode').selectOption('table');
  await page.locator('#tj-infer').check();
  await page.locator('#tj-convert').click();
