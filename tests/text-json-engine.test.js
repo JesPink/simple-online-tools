@@ -136,12 +136,15 @@ test('auto mode does not mistake commas inside quoted line values for a table de
 });
 
 test('type inference preserves phone, account, postal and identifier fields by header',()=>{
- const keyValue=parseTextToJson('phone=9725550101\naccount_number=1234567890\nuserId=123456789\npostal_code=02108\nvalid=true\nquantity=42',{mode:'key-value',inferTypes:true}).value;
+ const keyValue=parseTextToJson('phone=9725550101\naccount_number=1234567890\nuserId=123456789\nsubscriptionId=000123\ncustomerID=000456\npostal_code=02108\nvalid=true\ngrid=42\nquantity=42',{mode:'key-value',inferTypes:true}).value;
  assert.equal(keyValue.phone,'9725550101');
  assert.equal(keyValue.account_number,'1234567890');
  assert.equal(keyValue.userId,'123456789');
+ assert.equal(keyValue.subscriptionId,'000123');
+ assert.equal(keyValue.customerID,'000456');
  assert.equal(keyValue.postal_code,'02108');
  assert.equal(keyValue.valid,true);
+ assert.equal(keyValue.grid,42);
  assert.equal(keyValue.quantity,42);
  const table=parseTextToJson('phone_number,account_id,valid,quantity\n9725550101,1234567890,true,42',{mode:'table',inferTypes:true}).value;
  assert.equal(table[0].phone_number,'9725550101');
