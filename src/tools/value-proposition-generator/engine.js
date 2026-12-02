@@ -105,7 +105,7 @@ function clean(value) {
 
 function outcomePhrase(value) {
   const text = clean(value);
-  const match = text.match(/^(?:to\\s+)?([a-z]+)(\\b.*)$/i);
+  const match = text.match(/^(?:to\s+)?([a-z]+)(\b.*)$/i);
   if (!match) return text;
   const gerunds = {
     reduce: "reducing", save: "saving", improve: "improving", increase: "increasing",
