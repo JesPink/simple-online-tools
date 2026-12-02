@@ -947,10 +947,15 @@ export async function init() {
         doc.addImage(logoDataUrl, logoFormat, left, 18 - logoHeight, logoWidth, logoHeight);
       }
       doc.text(typeLabel, logoDataUrl ? left + 34 : left, y);
+      // Keep the document number on its own row: long IDs must never collide
+      // with long document labels such as "PRO FORMA INVOICE".
+      y += 9;
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
-      doc.text(`# ${safeText(invoiceNumber.value)}`, right, y, { align: 'right' });
-      y += 8;
+      const documentNumberText = `Document number: ${safeText(invoiceNumber.value || 'INV-001')}`;
+      const numberLines = doc.splitTextToSize(documentNumberText, 105);
+      doc.text(numberLines, right, y, { align: 'right' });
+      y += Math.max(7, numberLines.length * 4.5);
       doc.text(`Date: ${invoiceDate.value}`, right, y, { align: 'right' });
       y += 5;
       doc.text(`${documentType.value === 'invoice' ? 'Due' : 'Valid until'}: ${dueDate.value}`, right, y, { align: 'right' });
@@ -963,10 +968,16 @@ export async function init() {
       doc.setTextColor(31, 41, 55);
 
       doc.setFont('helvetica', 'normal');
-      const fromLines = [fromCompany.value, fromAddress.value, fromEmail.value, fromPhone.value]
-        .filter(Boolean).flatMap(value => String(value).split(/\r?\n/));
-      const toLines = [toCompany.value, toAddress.value, toEmail.value, toPhone.value]
-        .filter(Boolean).flatMap(value => String(value).split(/\r?\n/));
+      const fromLines = [
+        fromCompany.value, fromAddress.value,
+        fromEmail.value ? `Email: ${fromEmail.value}` : '',
+        fromPhone.value ? `Phone: ${fromPhone.value}` : ''
+      ].filter(Boolean).flatMap(value => String(value).split(/\r?\n/));
+      const toLines = [
+        toCompany.value, toAddress.value,
+        toEmail.value ? `Email: ${toEmail.value}` : '',
+        toPhone.value ? `Phone: ${toPhone.value}` : ''
+      ].filter(Boolean).flatMap(value => String(value).split(/\r?\n/));
       const fromWrapped = fromLines.map(line => doc.splitTextToSize(safeText(line), 82));
       const toWrapped = toLines.map(line => doc.splitTextToSize(safeText(line), 82));
       const partyLineCount = Math.max(
@@ -997,15 +1008,15 @@ export async function init() {
       drawTableHeader();
 
       for (const item of totals.items) {
-        const descriptionLines = doc.splitTextToSize(safeText(item.description), 92);
+        const descriptionLines = doc.splitTextToSize(safeText(item.description || '—'), 82);
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(8.5);
         descriptionLines.forEach((line, lineIndex) => {
           ensureSpace(5);
           doc.text(line, left, y);
           if (lineIndex === 0) {
-            doc.text(String(item.quantity), 128, y, { align: 'right' });
-            doc.text(formatPdfCurrency(item.rate), 158, y, { align: 'right' });
+            doc.text(String(item.quantity), 112, y, { align: 'right' });
+            doc.text(formatPdfCurrency(item.rate), 153, y, { align: 'right' });
             doc.text(formatPdfCurrency(item.amount), right, y, { align: 'right' });
           }
           y += 4.5;
