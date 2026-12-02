@@ -60,3 +60,78 @@
   color: var(--primary-color);
   font-weight: var(--font-weight-semibold);
 }
+
+/* Live multi-format previews */
+.case-converter-tool .case-input-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+.case-converter-tool .option-buttons {
+  justify-content: flex-start;
+}
+.case-converter-tool .case-results-intro,
+.case-converter-tool .case-status {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+.case-converter-tool .case-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.case-converter-tool .case-result-card {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+}
+.case-converter-tool .case-result-card.is-selected {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 1px var(--primary-color);
+}
+.case-converter-tool .case-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.case-converter-tool .case-result-heading h3 {
+  margin: 0;
+  font-size: var(--font-size-base);
+  overflow-wrap: anywhere;
+}
+.case-converter-tool .case-result-value {
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+.case-converter-tool .case-copy-btn {
+  flex: 0 0 auto;
+  min-width: 64px;
+}
+@media (max-width: 640px) {
+  .case-converter-tool .case-results-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .case-converter-tool .option-buttons {
+    gap: var(--space-2);
+  }
+  .case-converter-tool .case-result-card {
+    padding: var(--space-3);
+  }
+}
