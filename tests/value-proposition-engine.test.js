@@ -71,6 +71,7 @@ test("creates a customer jobs, pains, and gains fit hypothesis", () => {
 
   assert.equal(result.drafts.length, 1);
   assert.equal(result.drafts[0].type, "canvas");
+  assert.equal(result.drafts[0].canvas.customerSegment, base.audience);
   assert.equal(result.drafts[0].canvas.customerJobs, "book client appointments without back-and-forth");
   assert.equal(result.drafts[0].canvas.customerPains, base.problem);
   assert.equal(result.drafts[0].canvas.customerGains, base.benefit);
