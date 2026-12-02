@@ -956,61 +956,161 @@ test.describe('Meeting Cost Calculator behavior', () => {
 
 // ============================================================
 // PDF METADATA EDITOR REGRESSION TESTS
-// ============================================================
+async function readDownloadedPdf(download) {
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  return Buffer.concat(chunks);
+}
 
-test.describe('PDF Metadata Editor behavior', () => {
-  test('clears supported fields and enables the modified PDF download', async ({ page }) => {
-    const pdf = await PDFDocument.create();
-    pdf.setTitle('Sensitive test title');
-    pdf.setAuthor('Private test author');
-    pdf.setSubject('Internal subject');
-    pdf.setKeywords(['alpha', 'beta']);
-    pdf.setCreator('Test application');
-    const bytes = Buffer.from(await pdf.save());
+test.describe('PDF Metadata Editor end-to-end', () => {
+  async function createPdf(metadata = {}) {
+    const doc = await PDFDocument.create();
+    doc.addPage();
+    if (metadata.title !== undefined) doc.setTitle(metadata.title);
+    if (metadata.author !== undefined) doc.setAuthor(metadata.author);
+    if (metadata.subject !== undefined) doc.setSubject(metadata.subject);
+    if (metadata.keywords !== undefined) doc.setKeywords(metadata.keywords);
+    if (metadata.creator !== undefined) doc.setCreator(metadata.creator);
+    if (metadata.producer !== undefined) doc.setProducer(metadata.producer);
+    if (metadata.creationDate !== undefined) doc.setCreationDate(metadata.creationDate);
+    if (metadata.modificationDate !== undefined) doc.setModificationDate(metadata.modificationDate);
+    return Buffer.from(await doc.save({ updateMetadata: false }));
+  }
 
+  async function uploadPdf(page, name, buffer) {
+    await page.locator('#file-input').setInputFiles({
+      name, mimeType: 'application/pdf', buffer
+    });
+  }
+
+  test('views all standard properties, edits them, and verifies the downloaded PDF round-trip', async ({ page }) => {
+    const original = await createPdf({
+      title: 'Original title', author: 'Original author', subject: 'Original subject',
+      keywords: ['alpha', 'beta'], creator: 'Original creator', producer: 'Original producer',
+      creationDate: new Date('2024-01-02T03:04:05Z'), modificationDate: new Date('2024-02-03T04:05:06Z')
+    });
     await page.goto('/tools/pdf-metadata-editor/');
     await page.waitForLoadState('networkidle');
-    await page.locator('#file-input').setInputFiles({
-      name: 'metadata-test.pdf',
-      mimeType: 'application/pdf',
-      buffer: bytes
-    });
+    await uploadPdf(page, 'metadata round trip.pdf', original);
 
-    const metadata = page.locator('#metadata-display');
-    await expect(metadata).toContainText('Sensitive test title');
-    await expect(metadata).toContainText('Private test author');
-    await expect(metadata).toContainText('alpha');
+    const metadata = page.locator('#pdf-metadata-display');
+    await expect(metadata).toContainText('Original title');
+    await expect(metadata).toContainText('Original author');
+    await expect(metadata).toContainText('Original producer');
+    await expect(metadata).toContainText('alpha beta');
+    await expect(metadata).toContainText('Creation date');
 
-    await page.locator('#remove-all-btn').click();
+    await page.locator('#pdf-edit-toggle').click();
+    await page.locator('#pdf-edit-form [name="title"]').fill('Updated title');
+    await page.locator('#pdf-edit-form [name="author"]').fill('Updated author');
+    await page.locator('#pdf-edit-form [name="subject"]').fill('Updated subject');
+    await page.locator('#pdf-edit-form [name="keywords"]').fill('one, two; three');
+    await page.locator('#pdf-edit-form [name="creator"]').fill('Updated creator');
+    await page.locator('#pdf-edit-form [name="producer"]').fill('Updated producer');
+    await page.locator('#pdf-edit-form [name="creationDate"]').fill('2025-03-04T05:06');
+    await page.locator('#pdf-edit-form [name="modificationDate"]').fill('2025-04-05T06:07');
+    await page.locator('#pdf-save-one').click();
+    await expect(page.locator('#pdf-status')).toContainText('Properties updated');
+    await expect(page.locator('#pdf-download-one')).toBeEnabled();
 
-    await expect(metadata).not.toContainText('Sensitive test title');
-    await expect(metadata).not.toContainText('Private test author');
-    await expect(metadata).not.toContainText('alpha');
-    await expect(page.locator('#download-btn')).toBeEnabled();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#pdf-download-one').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('metadata-round-trip-metadata-edited.pdf');
+    const result = await PDFDocument.load(await readDownloadedPdf(download), { updateMetadata: false });
+    expect(result.getTitle()).toBe('Updated title');
+    expect(result.getAuthor()).toBe('Updated author');
+    expect(result.getSubject()).toBe('Updated subject');
+    expect(result.getKeywords()).toBe('one two three');
+    expect(result.getCreator()).toBe('Updated creator');
+    expect(result.getProducer()).toBe('Updated producer');
+    expect(result.getCreationDate()).toBeInstanceOf(Date);
+    expect(result.getModificationDate()).toBeInstanceOf(Date);
   });
 
-  test('the most recently selected PDF becomes the active document', async ({ page }) => {
-    const firstPdf = await PDFDocument.create();
-    firstPdf.setTitle('First selected PDF');
-    const secondPdf = await PDFDocument.create();
-    secondPdf.setTitle('Second selected PDF');
-
+  test('clears standard metadata including dates and verifies the exported file', async ({ page }) => {
+    const original = await createPdf({
+      title: 'Private title', author: 'Private author', subject: 'Internal subject',
+      keywords: ['secret'], creator: 'Private app', producer: 'Private producer',
+      creationDate: new Date('2023-01-02T03:04:05Z'), modificationDate: new Date('2023-02-03T04:05:06Z')
+    });
     await page.goto('/tools/pdf-metadata-editor/');
     await page.waitForLoadState('networkidle');
+    await uploadPdf(page, 'private.pdf', original);
+    page.on('dialog', dialog => dialog.accept());
+    await page.locator('#pdf-clear-one').click();
+    await expect(page.locator('#pdf-status')).toContainText('were cleared');
+    await expect(page.locator('#pdf-download-one')).toBeEnabled();
 
-    const fileInput = page.locator('#file-input');
-    await fileInput.setInputFiles({
-      name: 'first.pdf',
-      mimeType: 'application/pdf',
-      buffer: Buffer.from(await firstPdf.save())
-    });
-    await fileInput.setInputFiles({
-      name: 'second.pdf',
-      mimeType: 'application/pdf',
-      buffer: Buffer.from(await secondPdf.save())
-    });
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#pdf-download-one').click();
+    const result = await PDFDocument.load(await readDownloadedPdf(await downloadPromise), { updateMetadata: false });
+    expect(result.getTitle() || '').toBe('');
+    expect(result.getAuthor() || '').toBe('');
+    expect(result.getSubject() || '').toBe('');
+    expect(result.getKeywords() || []).toEqual([]);
+    expect(result.getCreator() || '').toBe('');
+    expect(result.getProducer() || '').toBe('');
+    expect(result.getCreationDate()).toBeUndefined();
+    expect(result.getModificationDate()).toBeUndefined();
+  });
 
-    await expect(page.locator('#metadata-display')).toContainText('Second selected PDF');
-    await expect(page.locator('#metadata-display')).not.toContainText('First selected PDF');
+  test('applies one set of metadata to multiple PDFs and exports each file separately', async ({ page }) => {
+    const first = await createPdf({ title: 'First original' });
+    const second = await createPdf({ title: 'Second original' });
+    await page.goto('/tools/pdf-metadata-editor/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#file-input').setInputFiles([
+      { name: 'first.pdf', mimeType: 'application/pdf', buffer: first },
+      { name: 'second.pdf', mimeType: 'application/pdf', buffer: second }
+    ]);
+    await expect(page.locator('.pdf-file-row')).toHaveCount(2);
+    await page.locator('#pdf-edit-toggle').click();
+    await page.locator('#pdf-edit-form [name="title"]').fill('Shared batch title');
+    await page.locator('#pdf-apply-all').click();
+    await expect(page.locator('#pdf-status')).toContainText('all 2 PDFs');
+    await expect(page.locator('.pdf-file-row').nth(0)).toContainText('Edited');
+    await expect(page.locator('.pdf-file-row').nth(1)).toContainText('Edited');
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('[data-download-file="1"]').click();
+    const result = await PDFDocument.load(await readDownloadedPdf(await downloadPromise), { updateMetadata: false });
+    expect(result.getTitle()).toBe('Shared batch title');
+
+    page.on('dialog', dialog => dialog.accept());
+    await page.locator('#pdf-clear-all').click();
+    await expect(page.locator('#pdf-status')).toContainText('all 2 PDFs');
+    const clearedDownloadPromise = page.waitForEvent('download');
+    await page.locator('[data-download-file="1"]').click();
+    const cleared = await PDFDocument.load(await readDownloadedPdf(await clearedDownloadPromise), { updateMetadata: false });
+    expect(cleared.getTitle() || '').toBe('');
+  });
+
+  test('renders untrusted metadata as text and rejects invalid PDF content', async ({ page }) => {
+    const malicious = await createPdf({
+      title: '<img src=x onerror="window.__injected=true">',
+      author: '<script>window.__injected=true</script>'
+    });
+    await page.goto('/tools/pdf-metadata-editor/');
+    await page.waitForLoadState('networkidle');
+    await uploadPdf(page, 'malicious.pdf', malicious);
+    await expect(page.locator('#pdf-metadata-display img, #pdf-metadata-display script')).toHaveCount(0);
+    await expect(page.locator('#pdf-metadata-display')).toContainText('<img');
+    expect(await page.evaluate(() => window.__injected)).toBeUndefined();
+
+    await uploadPdf(page, 'not-a-pdf.pdf', Buffer.from('This is not a PDF.'));
+    await expect(page.locator('#pdf-status')).toContainText('valid PDF signature');
+  });
+
+  test('keeps the editor within narrow mobile viewports', async ({ page }) => {
+    await page.goto('/tools/pdf-metadata-editor/');
+    await page.waitForLoadState('networkidle');
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
+    await expect(page.locator('#upload-area')).toBeVisible();
   });
 });

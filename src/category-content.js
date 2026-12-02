@@ -51,7 +51,7 @@ const CATEGORY_CONTENT = {
     notes: 'Metadata is only one layer of document privacy. A name may still appear in the page text, a scanned signature may remain visible, and revisions or embedded attachments may need separate handling. Keep an untouched original when the document is important, and follow your organization’s retention or records policy before removing information.',
     relatedIntro: 'If you are preparing the text that goes into a document, Text & Writing has tools for word counts, formatting, and writing review. For business paperwork and client billing, see Productivity & Business.',
     tools: {
-      'pdf-metadata-editor': 'View PDF document-information fields, edit selected properties, or clear the supported fields before sharing. It does not remove every kind of PDF metadata or sanitize hidden content.'
+      'pdf-metadata-editor': 'View PDF metadata, edit all supported document properties, clear standard fields, and apply consistent changes across multiple PDFs. Review other embedded content separately before sharing.'
     },
     related: ['text-and-writing', 'productivity-and-business']
   },

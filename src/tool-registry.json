@@ -240,9 +240,9 @@
   },
   {
     "slug": "pdf-metadata-editor",
-    "title": "PDF Metadata Editor | View & Edit PDF Properties",
-    "description": "View and edit common PDF document-information fields, or clear supported fields before sharing. This browser-based editor is not a full PDF sanitization tool.",
-    "keywords": "PDF metadata editor, pdf metadata viewer, change metadata pdf, remove pdf metadata, pdf privacy tool, document metadata viewer",
+    "title": "PDF Metadata Editor & Viewer | Free Online PDF Properties Tool",
+    "description": "View PDF metadata, edit document properties, remove supported metadata, and batch-apply changes to multiple PDFs. Free, browser-based, and private.",
+    "keywords": "pdf metadata editor, pdf metadata viewer, view pdf metadata online, pdf metadata reader, edit pdf metadata online, change pdf properties, change document properties in pdf, remove pdf metadata, delete metadata from pdf, clear pdf metadata, scrub metadata from pdf, remove author from pdf, pdf metadata remover, metadata removal tool, batch edit pdf metadata, batch remove metadata from pdf",
     "category": "productivity-tools",
     "primaryCategory": "files-and-docs",
     "tags": [
@@ -258,24 +258,23 @@
     "jsPath": "/tools/pdf-metadata-editor/index.js",
     "author": "Simple Online Tools",
     "datePublished": "2025-01-16",
-    "dateModified": "2026-11-26",
+    "dateModified": "2026-12-01",
     "relatedTools": [
       "invoice-generator"
     ],
     "seo": {
       "focusKeyword": "PDF metadata editor",
-      "metaTitle": "PDF Metadata Editor – View & Edit PDF Properties Online",
-      "metaDescription": "View and edit common PDF document-information fields, or clear supported fields before sharing. This is not a full PDF sanitization tool.",
+      "metaTitle": "PDF Metadata Editor & Viewer – Edit or Remove Metadata",
+      "metaDescription": "View PDF metadata, edit document properties, remove supported fields, and batch-apply changes to multiple PDFs. Free browser-based tool.",
       "canonicalUrl": "/tools/pdf-metadata-editor/",
-      "lastModified": "2026-11-26",
+      "lastModified": "2026-12-01",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     },
     "seoMetadata": {
       "canonicalUrl": "/tools/pdf-metadata-editor/",
       "openGraph": {
-        "type": "website",
-        "image": "/images/pdf-metadata-editor-preview.jpg"
+        "type": "website"
       },
       "structuredData": {
         "applicationCategory": "BusinessApplication",

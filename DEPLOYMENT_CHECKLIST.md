@@ -72,7 +72,6 @@
 This is for future complex tools that need server-side processing:
 
 1. **Workers Already Set Up** - `/functions` directory created
-2. **Sample API Created** - PDF Metadata Editor example at `/functions/api/pdf-metadata-editor.js`
 3. **Local Testing Setup** - Install Wrangler CLI when needed: `npm install -g wrangler`
 
 ### Adding New Complex Tools (Future)
