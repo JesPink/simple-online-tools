@@ -223,7 +223,7 @@ test.describe('Email Extractor', () => {
     await page.locator('#extract-emails-btn').click();
     await page.locator('#email-removal-text').fill('[old]');
     await page.locator('#create-clean-text-btn').click();
-    await expect(page.locator('#email-clean-output')).toHaveValue('Contact [old].');
+    await expect(page.locator('#email-clean-output')).toHaveValue('--- Pasted text ---\nContact [old].');
 
     await page.locator('#email-removal-text').fill('[new]');
     await expect(page.locator('#email-clean-output')).toHaveValue('');
@@ -231,7 +231,7 @@ test.describe('Email Extractor', () => {
     await expect(page.locator('#download-clean-text-btn')).toBeDisabled();
 
     await page.locator('#create-clean-text-btn').click();
-    await expect(page.locator('#email-clean-output')).toHaveValue('Contact [new].');
+    await expect(page.locator('#email-clean-output')).toHaveValue('--- Pasted text ---\nContact [new].');
   });
 
   test('downloads JSON with the selected addresses and source locations', async ({ page }) => {
