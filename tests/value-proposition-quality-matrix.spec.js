@@ -142,7 +142,7 @@ function reviewDrafts(drafts, inputs) {
     const normalized = text.toLowerCase();
     const terms = [inputs.audience, inputs.problem, inputs.product, inputs.feature]
       .filter(Boolean)
-      .flatMap(value => value.toLowerCase().split(/[^\\p{L}\\p{N}]+/u))
+      .flatMap(value => value.toLowerCase().split(/[^\p{L}\p{N}]+/u))
       .filter(token => token.length > 3);
     const matched = terms.filter(token => normalized.includes(token));
     return {
