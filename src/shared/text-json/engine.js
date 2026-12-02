@@ -16,7 +16,10 @@ export function validateFiles(files, kind) {
   if(total>MAX_TOTAL_FILE_BYTES)throw new Error('Selected files exceed the 20 MB combined file limit.');return true;
 }
 export function checkTextSize(text,maxBytes=MAX_TEXT_BYTES){if(encoder.encode(String(text)).byteLength>maxBytes)throw new Error('Input exceeds the '+(maxBytes/1024/1024)+' MB limit. Split it into smaller parts.');}
-function inferScalar(value){
+function inferScalar(value, fieldName = ''){
+  const key = String(fieldName).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const identifierLike = key.includes('phone') || key.includes('mobile') || key.includes('telephone') || key.includes('fax') || key.includes('postal') || key.includes('postcode') || key.includes('zipcode') || key === 'zip' || key === 'id' || key.endsWith('id') || key.includes('identifier') || key.includes('account') || key.includes('card') || key.includes('sku') || key.includes('serial') || key.includes('tracking') || key.includes('iban') || key.includes('swift') || key.includes('routing') || key.includes('sortcode') || key.includes('code');
+  if (identifierLike) return value;
   const text=String(value).trim();if(text==='')return value;
   if(/^(true|false)$/i.test(text))return text.toLowerCase()==='true';if(/^null$/i.test(text))return null;
   if(/^[+-]?0\d+/.test(text)||/^\+/.test(text)||/^\d{15,}$/.test(text))return value;
@@ -72,7 +75,7 @@ export function parseDelimited(text,delimiter,options={}){
   if(headers.some((h,i)=>h!==unique[i]))warnings.push('Duplicate column names were made unique with numeric suffixes.');
   const value=rows.filter(r=>r.some(v=>v!=='')).map((r,index)=>{
     if(r.length!==unique.length)warnings.push('Row '+(index+2)+' has '+r.length+' cells; expected '+unique.length+'. Missing cells are empty and extra cells are ignored.');
-    return Object.fromEntries(unique.map((h,i)=>[h,options.inferTypes?inferScalar(r[i]??''):(r[i]??'')]));
+    return Object.fromEntries(unique.map((h,i)=>[h,options.inferTypes?inferScalar(r[i]??'', unique[i]):(r[i]??'')]));
   });
   return {value,warnings};
 }
@@ -99,7 +102,7 @@ export function parseTextToJson(text,options={}){
   if(mode==='jsonl'){const lines=input.split('\n').map((line,i)=>({line,i})).filter(x=>x.line.trim());return {value:lines.map(({line,i})=>{try{return parseJsonExact(line).value;}catch(e){throw new Error('JSON Lines error on line '+(i+1)+': '+e.message);}}),warnings};}
   if(mode==='lines')return {value:input.split('\n').filter(line=>line.length>0).map(line=>infer?inferScalar(line):line),warnings};
   if(mode==='key-value'){const records=[];let current={};const flush=()=>{if(Object.keys(current).length){records.push(current);current={};}};
-    input.split('\n').forEach((line,index)=>{if(!line.trim()){flush();return;}const trimmed=line.trim();if(/^[#;]/.test(trimmed))return;const pair=splitKeyValue(trimmed,'=')||splitKeyValue(trimmed,':');if(!pair){warnings.push('Line '+(index+1)+': expected key=value or key:value; line skipped.');return;}const [key,raw]=pair;assignKey(current,key,infer?inferScalar(raw):raw,options.duplicateKeys||'last',warnings,index+1);});flush();return {value:records.length===1?records[0]:records,warnings};}
+    input.split('\n').forEach((line,index)=>{if(!line.trim()){flush();return;}const trimmed=line.trim();if(/^[#;]/.test(trimmed))return;const pair=splitKeyValue(trimmed,'=')||splitKeyValue(trimmed,':');if(!pair){warnings.push('Line '+(index+1)+': expected key=value or key:value; line skipped.');return;}const [key,raw]=pair;assignKey(current,key,infer?inferScalar(raw,key):raw,options.duplicateKeys||'last',warnings,index+1);});flush();return {value:records.length===1?records[0]:records,warnings};}
   if(mode==='table'){const delimiter=options.delimiter==='auto'?(detectDelimiter(input)||','):(options.delimiter||',');return parseDelimited(input,delimiter,{inferTypes:infer});}
   if(mode==='auto'){const lines=input.split('\n').filter(line=>line.trim());if(!lines.length)return {value:[],warnings};
     let documentError;try{return {value:parseJsonExact(input).value,warnings};}catch(error){documentError=error;}
