@@ -26,7 +26,7 @@ export function render() {
               </div>
               <div class="form-group">
                 <label for="key-benefit">Main Benefit <span class="help-text">(Optional: what customers can gain)</span></label>
-                <input type="text" id="key-benefit" placeholder="e.g., reduce manual steps, organize project feedback" />
+                <input type="text" id="key-benefit" placeholder="e.g., fewer manual steps, clearer project feedback" />
                 <div class="example-text">Only enter measurable outcomes you can substantiate.</div>
               </div>
               <details class="form-group value-advanced-fields">
@@ -284,7 +284,7 @@ export async function init() {
       body.className = draft.canvas ? "value-canvas" : "result-text";
       if (draft.canvas) {
         const rows = [
-          ["Customer segment", draft.canvas.customerJobs ? draft.text.split("\n")[0].replace("Customer segment: ", "") : ""],
+          ["Customer segment", draft.canvas.customerSegment],
           ["Customer jobs", draft.canvas.customerJobs],
           ["Customer pains", draft.canvas.customerPains],
           ["Customer gains", draft.canvas.customerGains],
