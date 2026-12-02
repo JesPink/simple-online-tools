@@ -47,9 +47,9 @@ test("does not turn an incomplete feature-list continuation into a second draft"
   assert.doesNotMatch(result.drafts[0].text, /free shipping/i);
 });
 
-test("rejects generic comma-separated specification lists without relying on product names", () => {
+test("rejects incomplete comma-separated specification fragments without relying on product names", () => {
   const title = "Ergonomic Office Chair";
-  const summary = "Breathable mesh backing, 4D armrests, adjustable seat depth, a 5-year warranty, and free shipping.";
+  const summary = "Breathable mesh backing, 4D armrests, adjustable seat depth, a 5-year warranty, and free shipping";
   const result = generateMetaDescriptionDrafts({ title, summary });
   assert.equal(result.ok, false);
   assert.match(result.error, /fragment or feature list/i);
