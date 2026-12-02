@@ -33,7 +33,7 @@ const FORMULAS = {
     ({ audience, product, feature }) =>
       `${product}: ${feature} for ${audience}.`,
     ({ audience, product, problem }) =>
-      `${audience}: ${product} for the challenge of ${problem}.`,
+      `For ${audience}: ${product} for the challenge of ${problem}.`,
     ({ audience, product, benefit }) =>
       `For ${audience}: ${product} and ${benefit || "a clearer workflow"}.`,
     ({ audience, product, feature }) =>
