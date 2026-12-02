@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, product/passive-voice-v2]
   push:
-    branches: [main, seo/phase-2-sitemap-and-content-quality, product/passive-voice-benchmark-rebuild]
+    branches: [main, seo/phase-2-sitemap-and-content-quality, product/passive-voice-benchmark-rebuild, release/value-proposition-e2e-2026-12-02b]
 
 permissions:
   contents: read
