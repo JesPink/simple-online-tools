@@ -55,10 +55,14 @@ function startsWithDependentReference(sentence) {
 function looksLikeFeatureList(sentence, title) {
   const value = tidyText(sentence);
   const titlePrefix = tidyText(title);
-  const commas = (value.match(/,/g) || []).length;
   if (/^\d/.test(value)) return true;
-  if (commas >= 2 && titlePrefix && value.toLocaleLowerCase().startsWith(titlePrefix.toLocaleLowerCase() + ":")) return true;
-  return false;
+  if (titlePrefix && value.toLocaleLowerCase().startsWith(titlePrefix.toLocaleLowerCase() + ":")) return true;
+
+  // Several short comma-separated units usually read as a specification list, not prose.
+  const segments = value.split(",").map(part => tokenize(part));
+  const conjunction = /,\s*(?:and|or)\s+/i.test(value);
+  const averageSegmentLength = segments.reduce((sum, part) => sum + part.length, 0) / Math.max(1, segments.length);
+  return segments.length >= 4 && conjunction && averageSegmentLength <= 5;
 }
 
 function isUsableSentence(sentence, title) {
@@ -140,38 +144,84 @@ export function findNumericConflicts(title = "", summary = "") {
   );
 }
 
-function candidateScore(text, title, keyword, sentenceCount) {
+function sentenceSimilarity(left, right) {
+  const a = new Set(tokenize(left));
+  const b = new Set(tokenize(right));
+  if (!a.size || !b.size) return 0;
+  let shared = 0;
+  for (const token of a) if (b.has(token)) shared += 1;
+  return shared / Math.sqrt(a.size * b.size);
+}
+
+function rankSentenceImportance(sentences) {
+  if (sentences.length <= 1) return sentences.map(() => 1);
+  const links = sentences.map((sentence, index) => sentences.map((other, otherIndex) =>
+    index === otherIndex ? 0 : sentenceSimilarity(sentence, other)
+  ));
+  const outgoing = links.map(row => row.reduce((sum, value) => sum + value, 0));
+  let ranks = sentences.map(() => 1);
+  for (let iteration = 0; iteration < 18; iteration += 1) {
+    ranks = sentences.map((_, target) => {
+      let incoming = 0;
+      for (let source = 0; source < sentences.length; source += 1) {
+        if (outgoing[source] > 0) incoming += ranks[source] * links[source][target] / outgoing[source];
+      }
+      return 0.15 + 0.85 * incoming;
+    });
+  }
+  const maximum = Math.max(...ranks);
+  return ranks.map(rank => maximum ? rank / maximum : 0);
+}
+
+function candidateScore(text, title, keyword, sentenceCount, importance) {
   const titleRelevance = overlapCoverage(text, title);
   const keywordRelevance = overlapCoverage(text, keyword);
   const length = countCharacters(text);
   const lengthScore = length >= 90 && length <= MAX_PREFERRED_LENGTH
-    ? 0.8
-    : length < 90 ? length / 112.5 : Math.max(-1.2, 0.8 - (length - MAX_PREFERRED_LENGTH) / 100);
-  const detailScore = extractNumericFacts(text).length ? 0.25 : 0;
-  return titleRelevance * 2.2 + keywordRelevance * 1.3 + lengthScore + detailScore - Math.max(0, sentenceCount - 1) * 0.12;
+    ? 1
+    : length < 90 ? length / 90 : Math.max(-1.1, 1 - (length - MAX_PREFERRED_LENGTH) / 95);
+  const detailScore = Math.min(0.5, extractNumericFacts(text).length * 0.12);
+  const informationDensity = Math.min(1, tokenize(text).length / 24);
+  const listPenalty = looksLikeFeatureList(text, title) ? 1.5 : 0;
+  const combinationPenalty = Math.max(0, sentenceCount - 1) * 0.18;
+  return titleRelevance * 2.4 + keywordRelevance * 1.7 +
+    importance * 1.25 + informationDensity * 0.35 +
+    lengthScore * 0.65 + detailScore - listPenalty - combinationPenalty;
 }
 
 function buildSourceCandidates(sentences, title, keyword) {
+  const importance = rankSentenceImportance(sentences);
   const candidates = [];
+
   for (let start = 0; start < sentences.length; start += 1) {
     if (startsWithDependentReference(sentences[start])) continue;
+
     for (let size = 1; size <= 3 && start + size <= sentences.length; size += 1) {
       const selected = sentences.slice(start, start + size);
-      if (selected.some((sentence, index) => !isUsableSentence(sentence, title) && !(index > 0 && startsWithDependentReference(sentence)))) break;
+      const invalid = selected.some((sentence, index) =>
+        !isUsableSentence(sentence, title) ||
+        (index > 0 && startsWithDependentReference(sentence) && !/[.!?]$/.test(sentence))
+      );
+      if (invalid) break;
+
       const text = selected.join(" ");
       if (countCharacters(text) > MAX_EDITOR_LENGTH) break;
+
+      const sourceIndexes = selected.map((_, offset) => start + offset);
+      const averageImportance = sourceIndexes.reduce((sum, index) => sum + importance[index], 0) / sourceIndexes.length;
       candidates.push({
         text,
         characters: countCharacters(text),
-        sourceSentences: selected.map(sentence => sentences.indexOf(sentence) + 1),
-        score: candidateScore(text, title, keyword, size)
+        sourceSentences: sourceIndexes.map(index => index + 1),
+        score: candidateScore(text, title, keyword, size, averageImportance)
       });
     }
   }
+
   candidates.sort((a, b) => b.score - a.score || a.characters - b.characters);
   const unique = [];
   for (const candidate of candidates) {
-    if (unique.some(existing => jaccard(existing.text, candidate.text) >= 0.82)) continue;
+    if (unique.some(existing => jaccard(existing.text, candidate.text) >= 0.76)) continue;
     unique.push(candidate);
     if (unique.length === 3) break;
   }

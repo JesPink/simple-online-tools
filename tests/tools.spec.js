@@ -1084,6 +1084,20 @@ test.describe('Meta Description Generator and Checker E2E', () => {
 
 
 
+
+  test('does not present an incomplete feature-list continuation as a quality alternative', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#page-title').fill('Ergonomic Mesh Office Chair with Lumbar Support');
+    const first = 'This product page features an adjustable ergonomic mesh office chair designed for 8-hour workdays.';
+    await page.locator('#content-summary').fill(first + ' It includes breathable mesh backing, 4D armrests, seat depth adjustment, and a 5-year warranty, with free shipping');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('.variant-option')).toHaveCount(1);
+    await expect(page.locator('.meta-text')).toHaveText(first);
+    await expect(page.locator('#show-more-btn')).toHaveCount(0);
+    await expect(page.locator('#meta-preview')).not.toContainText('free shipping');
+  });
+
   test('generates selectable SEO title tag options and uses the selected title in the preview', async ({ page }) => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
@@ -1207,7 +1221,6 @@ test.describe('Meta Description Generator and Checker E2E', () => {
         };
       }).filter(item => item.right > document.documentElement.clientWidth + 1 || item.left < -1 || item.scrollWidth > item.clientWidth + 1)
         .sort((a, b) => b.right - a.right).slice(0, 20));
-      console.log('META_GENERATOR_MOBILE_OVERFLOW', JSON.stringify(overflow));
       expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
       await expect(page.locator('#selected-description-editor')).toBeVisible();
     }

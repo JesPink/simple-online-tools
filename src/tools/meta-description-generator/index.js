@@ -28,8 +28,8 @@ export function render() {
                 </div>
                 <div class="form-group">
                   <label for="content-summary">What is actually on this page?</label>
-                  <textarea id="content-summary" rows="4" maxlength="1200" placeholder="Summarize the page's main information, product, service, or task..." aria-describedby="content-summary-help"></textarea>
-                  <small id="content-summary-help" class="form-help">Write one or more complete sentences about what visitors will find. Include specific facts, but do not paste a comma-separated feature list. Drafts preserve your source wording and are never cut off.</small>
+                  <textarea id="content-summary" rows="4" maxlength="5000" placeholder="Summarize the page's main information, product, service, or task in a few sentences..." aria-describedby="content-summary-help"></textarea>
+                  <small id="content-summary-help" class="form-help">Add a few complete, self-contained sentences about what visitors will find. Include useful details, but avoid fragments and specification lists. The tool ranks source sentences; it does not invent facts or cut them off.</small>
                 </div>
                 <div class="form-group">
                   <label for="target-keyword">Target search phrase <span class="optional-label">(optional)</span></label>
@@ -42,7 +42,7 @@ export function render() {
                   <small class="form-help">Used only to suggest a branded SEO title option.</small>
                 </div>
                  <div class="form-actions">
-                  <button class="btn btn-primary" id="generate-btn" type="button">Create source-based drafts</button>
+                  <button class="btn btn-primary" id="generate-btn" type="button">Find best-match drafts</button>
                   <button class="btn btn-secondary" id="clear-btn" type="button">Clear generator</button>
                 </div>
               </div>
@@ -127,7 +127,7 @@ export function render() {
 
         <section class="seo-content">
           <h2>Free Meta Description Generator and SEO Meta Description Checker</h2>
-          <p>Use this free meta description generator to create source-based search snippet drafts from a page title and a natural-language summary. It selects complete sentences, ranks them by relevance to the page title and optional search phrase, and combines adjacent sentences only when the result remains readable. It does not invent claims, insert keywords, or truncate sentences. Add an optional brand name for a branded SEO title option, compare source-based drafts, edit the selected description, and preview both together on desktop or mobile.</p>
+          <p>Use this free meta description generator to create source-based search snippet drafts from a page title and a natural-language summary. It ranks complete source sentences by topic relevance, sentence importance, and useful detail. Adjacent sentences are combined only when they are complete and add meaningful context. It does not invent claims, insert keywords, or truncate sentences. Add an optional brand name for a branded SEO title option, compare source-based drafts, edit the selected description, and preview both together on desktop or mobile.</p>
           <p>The checker covers common meta description length checks, meta title checks, missing fields, and title-description duplication. You can also paste HTML source to extract the title tag and meta description locally. It does not fetch a website URL, connect to Google Search Console, or report rankings.</p>
 
           <h2>How to Use the Meta Description Maker</h2>
@@ -153,7 +153,7 @@ export function render() {
           </ul>
 
           <h2>How This Meta Description Tool Works</h2>
-          <p>Drafts are created locally from complete sentences in the summary you provide. The generator ranks sentences using page-title and optional search-phrase relevance, then offers distinct source-based combinations. It does not paraphrase, infer missing facts, add claims, or cut sentences to fit a character target. It may return one draft or ask for a clearer summary when the input is a fragment or feature list. This is an extractive drafting workflow, not an AI copywriter or a factual verification service. Review every claim against the page. The checker evaluates the title and description text you provide. HTML extraction uses the browser's local HTML parser. No page URL is fetched, and the text you enter is not sent to an external writing service.</p>
+          <p>Drafts are created locally from complete sentences in the page summary you provide. The generator ranks sentences using topic relevance, sentence importance, and information value, then offers distinct source-based options. It does not paraphrase, infer missing facts, add claims, or cut sentences to fit a character target. It may return one draft or ask for a clearer summary when the input is a fragment or feature list. This is an extractive drafting workflow, not an AI copywriter or a factual verification service. Review every claim against the page. The checker evaluates the title and description text you provide. HTML extraction uses the browser's local HTML parser. No page URL is fetched, and the text you enter is not sent to an external writing service.</p>
 
           <h2>Frequently Asked Questions</h2>
           <h3>Is this an AI meta description generator?</h3>

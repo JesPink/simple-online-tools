@@ -36,6 +36,33 @@ test("builds drafts only from complete source sentences without adding or trunca
   assert.match(result.note, /complete sentences/i);
 });
 
+test("does not turn an incomplete feature-list continuation into a second draft", () => {
+  const title = "Ergonomic Mesh Office Chair with Lumbar Support";
+  const first = "This product page features an adjustable ergonomic mesh office chair designed for 8-hour workdays.";
+  const summary = first + " It includes breathable mesh backing, 4D armrests, seat depth adjustment, and a 5-year warranty, with free shipping";
+  const result = generateMetaDescriptionDrafts({ title, summary });
+  assert.equal(result.ok, true);
+  assert.equal(result.drafts.length, 1);
+  assert.equal(result.drafts[0].text, first);
+  assert.doesNotMatch(result.drafts[0].text, /free shipping/i);
+});
+
+test("rejects generic comma-separated specification lists without relying on product names", () => {
+  const title = "Ergonomic Office Chair";
+  const summary = "Breathable mesh backing, 4D armrests, adjustable seat depth, a 5-year warranty, and free shipping.";
+  const result = generateMetaDescriptionDrafts({ title, summary });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /fragment or feature list/i);
+});
+
+test("keeps complete descriptive prose with ordinary commas", () => {
+  const title = "Ergonomic Office Chair";
+  const summary = "This ergonomic office chair supports long workdays, adjusts to different sitting positions, and fits modern home offices.";
+  const result = generateMetaDescriptionDrafts({ title, summary });
+  assert.equal(result.ok, true);
+  assert.equal(result.drafts[0].text, summary);
+});
+
 test("does not manufacture alternatives from a single source sentence", () => {
   const summary = "The guide explains how to choose herbs, containers, soil, and light for an indoor herb garden.";
   const result = generateMetaDescriptionDrafts({ title: "Indoor Herb Gardening", summary });
