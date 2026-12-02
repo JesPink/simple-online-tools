@@ -249,11 +249,19 @@ test.describe('Value Proposition Generator real-input quality matrix', () => {
     await page.locator('#output-format').selectOption('headline');
     await page.locator('#message-focus').selectOption('problem');
     await page.locator('#generate-btn').click();
+    const headlineCount = (await page.locator('#results-counter').textContent()).trim();
     console.log('VALUE_PROPOSITION_FOCUS_COMPATIBILITY', JSON.stringify({
       format: 'headline',
       focus: 'problem',
-      resultCount: (await page.locator('#results-counter').textContent()).trim(),
+      resultCount: headlineCount,
       emptyMessage: (await page.locator('#results-container').textContent()).trim()
     }));
+    await expect(page.locator('.result-item')).toHaveCount(3);
+
+    await page.locator('#output-format').selectOption('canvas');
+    await page.locator('#message-focus').selectOption('differentiation');
+    await page.locator('#generate-btn').click();
+    await expect(page.locator('.value-canvas')).toHaveCount(1);
+    await expect(page.locator('#generation-notes')).toContainText('not supported');
   });
 });
