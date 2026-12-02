@@ -212,12 +212,12 @@ test.describe('Value Proposition Generator real-input quality matrix', () => {
     await page.locator('#message-focus').selectOption('differentiation');
     await page.locator('#generate-btn').click();
     await expect(page.locator('.result-item')).toHaveCount(0);
-    await expect(page.locator('#results-container')).toContainText('meaningful, customer-relevant difference');
+    await expect(page.locator('#generation-notes')).toContainText('meaningful, customer-relevant difference');
 
     await page.locator('#output-format').selectOption('proofLed');
     await page.locator('#generate-btn').click();
     await expect(page.locator('.result-item')).toHaveCount(0);
-    await expect(page.locator('#results-container')).toContainText('evidence');
+    await expect(page.locator('#generation-notes')).toContainText('evidence');
   });
 
   test('invalidates stale drafts when any source field changes', async ({ page }) => {
