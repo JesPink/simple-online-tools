@@ -332,9 +332,9 @@
   },
   {
     "slug": "recipe-scaler",
-    "title": "Recipe Scaler | Free Kitchen Recipe Converter",
-    "description": "Scale recipe ingredients for more or fewer servings. Adjust quantities and fractions online, then review seasonings and cooking times.",
-    "keywords": "recipe scaler, recipe scaler online, scaling down recipes, scale up recipe, ingredient converter, servings calculator, measurement converter",
+    "title": "Free Recipe Scaler & Serving Calculator",
+    "description": "Double, halve, or resize a recipe for any serving count. Scale ingredient quantities with fractions, ranges, and easy copy or print options.",
+    "keywords": "recipe scaler, recipe serving calculator, recipe scaling calculator, double recipe, halve recipe, recipe converter, recipe adjuster, scale up recipe, scaling down recipes, recipe multiplier, ingredient quantity calculator, serving size calculator",
     "category": "productivity-tools",
     "primaryCategory": "utilities-and-conversion",
     "tags": [
@@ -350,22 +350,21 @@
     "jsPath": "/tools/recipe-scaler/index.js",
     "author": "Simple Online Tools",
     "datePublished": "2025-01-16",
-    "dateModified": "2026-11-26",
+    "dateModified": "2026-12-01",
     "relatedTools": [],
     "seo": {
       "focusKeyword": "recipe scaler",
-      "metaTitle": "Recipe Scaler – Adjust Ingredients & Servings",
-      "metaDescription": "Scale recipe ingredients for more or fewer servings. Adjust quantities and fractions online, then review seasonings and cooking times.",
+      "metaTitle": "Free Recipe Scaler & Serving Calculator | Double or Halve",
+      "metaDescription": "Scale any recipe by servings or multiplier. Double, halve, or resize ingredient amounts with fractions, ranges, copy and print options.",
       "canonicalUrl": "/tools/recipe-scaler/",
-      "lastModified": "2026-11-26",
+      "lastModified": "2026-12-01",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     },
     "seoMetadata": {
       "canonicalUrl": "/tools/recipe-scaler/",
       "openGraph": {
-        "type": "website",
-        "image": "/images/recipe-scaler-preview.jpg"
+        "type": "website"
       },
       "structuredData": {
         "applicationCategory": "UtilityApplication",

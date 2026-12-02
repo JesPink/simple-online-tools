@@ -1,585 +1,437 @@
+import { scaleRecipe, formatRecipeText } from "./engine.js";
+
+let activeDebounceTimer = null;
+
 export function render() {
   return `
     <div class="recipe-scaler-tool">
       <div class="tool-container">
         <div class="tool-interface">
-          <div class="tool-main">
+          <section class="tool-main" aria-labelledby="recipe-scaler-form-title">
             <div class="form-section">
-              <div class="section-title">Recipe Details</div>
+              <div class="section-title" id="recipe-scaler-form-title">Scale your recipe</div>
+              <p class="recipe-intro">Change the serving size or choose a quick multiplier. Ingredient amounts update while units and instructions stay as written.</p>
               <div class="form-group">
-                <label for="recipe-title">Recipe Title</label>
-                <input type="text" id="recipe-title" placeholder="Enter recipe name..." />
+                <label for="recipe-title">Recipe name <span class="optional-label">(optional)</span></label>
+                <input type="text" id="recipe-title" maxlength="120" placeholder="e.g. Sunday tomato pasta" autocomplete="off">
               </div>
               <div class="servings-row">
                 <div class="form-group">
-                  <label for="original-servings">Original Servings</label>
-                  <input type="number" id="original-servings" value="4" min="1" max="100" />
+                  <label for="original-servings">Original servings</label>
+                  <input type="number" id="original-servings" value="4" min="1" max="10000" step="1" inputmode="numeric">
                 </div>
                 <div class="form-group">
-                  <label for="target-servings">Target Servings</label>
-                  <input type="number" id="target-servings" value="8" min="1" max="100" />
+                  <label for="target-servings">New servings</label>
+                  <input type="number" id="target-servings" value="8" min="0.01" max="10000" step="any" inputmode="decimal">
                 </div>
+              </div>
+              <div class="quick-scale" role="group" aria-label="Quick recipe scaling">
+                <span class="quick-scale-label">Quick scale</span>
+                <button type="button" class="btn btn-secondary" data-factor="0.5">½× Halve</button>
+                <button type="button" class="btn btn-secondary" data-factor="2">2× Double</button>
+                <button type="button" class="btn btn-secondary" data-factor="3">3× Triple</button>
+                <button type="button" class="btn btn-secondary" id="reset-scale">Reset 1×</button>
               </div>
               <div class="form-group">
-                <label for="ingredients-input">Ingredients (one per line)</label>
-                <textarea id="ingredients-input" rows="8" placeholder="2 cups flour&#10;1/2 cup sugar&#10;3 tbsp butter&#10;1.5 tsp vanilla extract&#10;to taste pepper"></textarea>
+                <div class="label-with-hint">
+                  <label for="ingredients-input">Ingredients</label>
+                  <span class="field-hint">One ingredient per line · amount first</span>
+                </div>
+                <textarea id="ingredients-input" rows="10" spellcheck="false" placeholder="2 cups all-purpose flour&#10;1 ½ tsp baking powder&#10;½ tsp salt&#10;3 large eggs&#10;¾ cup sugar&#10;115 g butter, melted&#10;2–3 ripe bananas&#10;Salt and pepper to taste"></textarea>
+                <div class="input-footer">
+                  <span id="line-count">0 ingredient lines</span>
+                  <button type="button" class="btn btn-secondary text-button" id="load-example">Load example</button>
+                </div>
+              </div>
+              <div class="form-options">
+                <label class="checkbox-label" for="round-fractions">
+                  <input type="checkbox" id="round-fractions" checked>
+                  <span>Use readable kitchen fractions where close</span>
+                </label>
+                <span class="field-hint">Values are not rounded when that would change them too much.</span>
               </div>
               <div class="form-actions">
-                <button class="btn btn-primary" id="scale-btn">Scale Recipe</button>
-                <button class="btn btn-secondary" id="clear-btn">Clear All</button>
+                <button type="button" class="btn btn-primary" id="scale-btn">Scale recipe</button>
+                <button type="button" class="btn btn-secondary" id="clear-btn">Clear</button>
               </div>
+              <p class="privacy-note">Your recipe is processed in this browser. It is not uploaded to a recipe database.</p>
             </div>
-          </div>
-          <div class="tool-results">
-            <div class="section-title">Scaled Recipe</div>
+          </section>
+
+          <section class="tool-results" aria-labelledby="recipe-result-title">
+            <div class="section-title" id="recipe-result-title">Your scaled recipe</div>
             <div class="results-content">
-              <div id="scaling-info" class="scaling-info">
-                <div class="scale-factor">Scale Factor: <span id="scale-factor-display">2.0x</span></div>
-                <div class="rounding-controls">
-                  <label>
-                    <input type="checkbox" id="round-fractions" checked>
-                    Round to common fractions
-                  </label>
-                </div>
+              <div id="scaling-info" class="scaling-info" aria-live="polite">
+                <div class="scale-factor">Scale factor <strong id="scale-factor-display">2×</strong></div>
+                <div class="serving-summary" id="serving-summary">4 servings → 8 servings</div>
               </div>
-              <div id="scaled-recipe" class="scaled-recipe">
+              <div id="scaled-recipe" class="scaled-recipe" aria-live="polite">
                 <div class="recipe-placeholder">
-                  Your scaled recipe will appear here...
+                  <strong>Your adjusted ingredient list will appear here.</strong>
+                  <span>Enter ingredients and change the servings, or try the example.</span>
                 </div>
               </div>
+              <div id="review-notes" class="review-notes" hidden></div>
               <div class="result-actions">
-                <button class="btn btn-primary" id="copy-btn" disabled>Copy Recipe</button>
-                <button class="btn btn-secondary" id="print-btn" disabled>Print View</button>
-                <button class="btn btn-secondary" id="export-btn" disabled>Export JSON</button>
+                <button type="button" class="btn btn-primary" id="copy-btn" disabled>Copy recipe</button>
+                <button type="button" class="btn btn-secondary" id="print-btn" disabled>Print</button>
+                <button type="button" class="btn btn-secondary" id="download-btn" disabled>Download .txt</button>
+                <button type="button" class="btn btn-secondary" id="export-btn" disabled>Export JSON</button>
               </div>
+              <p class="result-footnote">Check the review notes before cooking. Scaling ingredient quantities does not automatically scale cooking time, temperature, or pan dimensions.</p>
             </div>
-          </div>
+          </section>
         </div>
+
         <div class="seo-content">
-<h2>What the Recipe Scaler Does</h2>
-<p>This recipe scaler adjusts ingredient quantities when you change the number of servings. Enter the original servings, the target servings, and one ingredient per line. The tool calculates a scale factor and multiplies quantities it can recognize by that factor.</p>
-<p>It recognizes common whole numbers, decimals, simple fractions, and mixed numbers. Lines without a quantity the parser recognizes are left unchanged. Optional fraction formatting can make some small results easier to read, but rounding may slightly change the calculated amount.</p>
-<h2>How to Scale a Recipe</h2>
-<ol>
-<li><strong>Enter the original servings:</strong> Use the number of portions in the recipe you are starting with.</li>
-<li><strong>Choose the target servings:</strong> Enter how many portions you want to prepare.</li>
-<li><strong>Add ingredients:</strong> Put each ingredient on its own line, with a quantity followed by its unit and name where applicable.</li>
-<li><strong>Choose fraction formatting:</strong> Leave the option enabled for familiar fractions, or turn it off to retain decimal results.</li>
-<li><strong>Scale and review:</strong> Check the adjusted quantities before cooking, especially for small amounts and ingredients that do not scale linearly in practice.</li>
-<li><strong>Copy, print, or export:</strong> Use the available actions to keep a copy of the adjusted ingredient list.</li>
-</ol>
-<h2>Example: Doubling a Recipe</h2>
-<p>If a recipe serves four and you want eight servings, the scale factor is 2. A recognized quantity of 3/4 cup becomes 1 1/2 cups, and 2 tablespoons becomes 4 tablespoons. The tool performs the arithmetic; it does not judge whether the result is appropriate for a particular ingredient or cooking method.</p>
-<h2>Supported Quantities and Limitations</h2>
-<ul>
-<li><strong>Quantity formats:</strong> Common integers, decimals, fractions such as 1/2, and mixed numbers such as 1 1/2.</li>
-<li><strong>Units:</strong> Units are carried through as entered. The tool does not convert between cups, grams, milliliters, ounces, or other measurement systems.</li>
-<li><strong>Unrecognized lines:</strong> Text without a quantity the parser recognizes is kept unchanged.</li>
-<li><strong>Rounding:</strong> Optional formatting can convert some small decimal results to common fractions. Review rounded values when precision matters.</li>
-<li><strong>Cooking adjustments:</strong> Ingredient quantities are scaled mathematically. The tool does not adjust oven temperature, cooking time, pan size, seasoning to taste, or ingredient behavior.</li>
-</ul>
-<h2>Frequently Asked Questions</h2>
-<h3>Does the recipe scaler convert metric and imperial units?</h3>
-<p>No. It changes recognized quantities by the serving ratio and keeps the units in the ingredient lines. Convert units separately when a recipe requires a different measurement system.</p>
-<h3>Can it scale fractions and mixed numbers?</h3>
-<p>It recognizes common fractions and mixed-number formats, then calculates the scaled quantity. Optional fraction formatting can round some small results to familiar fractions.</p>
-<h3>Does it adjust cooking time or temperature?</h3>
-<p>No. Cooking time, temperature, pan dimensions, and technique may need separate judgment when changing batch size.</p>
-<h3>Will every ingredient line be scaled?</h3>
-<p>No. The parser scales quantities it recognizes. Lines such as “salt to taste” or unfamiliar formats may be left unchanged, so review the full output.</p>
-<h3>Can I save the adjusted recipe?</h3>
-<p>You can copy the result, open a print view, or export the scaled data as JSON using the available actions.</p>
-<h2>Review Before Cooking</h2>
-<p>Scaling is arithmetic, not a substitute for recipe testing. Taste, texture, pan size, evaporation, leavening, and cooking time may not change in direct proportion to serving count. Treat the result as a calculated starting point and use your judgment before preparing the dish.</p>
-</div>
+          <h2>Free Recipe Scaler and Serving Size Calculator</h2>
+          <p>Need to double a recipe for a dinner party, halve it for one or two people, or resize a batch for meal prep? This free recipe scaler calculates ingredient quantities from the original serving count to the number of servings you need. Paste an ingredient list, enter the servings, and get an adjusted recipe you can copy, print, or download.</p>
+          <p>Use it as a <strong>recipe serving calculator</strong>, <strong>recipe adjuster</strong>, or <strong>recipe multiplier</strong>. You can scale by an exact serving ratio or use the quick half, double, and triple buttons. It works with common whole numbers, decimals, fractions, mixed numbers, Unicode fractions, and quantity ranges.</p>
+
+          <h2>How to Double, Halve, or Resize a Recipe</h2>
+          <ol>
+            <li><strong>Paste the ingredients:</strong> Put one ingredient on each line, with its amount at the beginning, such as “1 ½ cups flour” or “3 eggs”.</li>
+            <li><strong>Enter the original servings:</strong> Use the number of portions the source recipe makes.</li>
+            <li><strong>Choose the new serving size:</strong> Enter your target portions, or select ½×, 2×, or 3×.</li>
+            <li><strong>Review the scaled amounts:</strong> Quantities are recalculated and displayed with familiar fractions when a close fraction is available.</li>
+            <li><strong>Keep your recipe:</strong> Copy the adjusted ingredient list, print it, or download it as a text or JSON file.</li>
+          </ol>
+
+          <h2>Recipe Scaling Examples</h2>
+          <h3>Double a recipe</h3>
+          <p>If a recipe serves 4 and you want 8, the scale factor is 8 ÷ 4 = 2. Two cups of flour become 4 cups, ¾ cup of sugar becomes 1 ½ cups, and 3 eggs become 6 eggs.</p>
+          <h3>Halve a recipe</h3>
+          <p>If a recipe serves 4 and you only need 2 portions, the scale factor is 2 ÷ 4 = 0.5. Two cups of flour become 1 cup, 1 tablespoon becomes 1 ½ teaspoons, and 3 eggs become 1 ½ eggs. Beat the egg first, then measure or weigh the portion you need.</p>
+          <h3>Scale to a custom serving size</h3>
+          <p>For a recipe that serves 6 when you need 10, divide 10 by 6. The calculator uses a factor of approximately 1.667 and applies it to each recognized ingredient quantity.</p>
+
+          <h2>What Ingredient Amounts Does It Understand?</h2>
+          <p>The scaler recognizes leading whole-number and decimal quantities, simple fractions such as ½ or 1/2, mixed numbers such as 1 ½ or 1 1/2, and ranges such as 2–3 cloves. It also handles common unit labels such as cups, tablespoons, teaspoons, grams, ounces, pounds, cans, cloves, and eggs. Lines without a leading quantity, such as “salt to taste”, remain unchanged and are identified for review.</p>
+          <p>For package ingredients, the leading count is scaled while details inside the description are kept intact. For example, “1 (14 oz) can diced tomatoes” becomes “2 (14 oz) can diced tomatoes” when doubled. Always check package sizes and the final wording for your particular recipe.</p>
+
+          <h2>Important: What Recipe Scaling Does Not Change</h2>
+          <p>Ingredient quantities do not always behave like cooking time. This calculator does not convert between volume and weight units, and it does not adjust oven temperature, cooking time, or pan dimensions. Doubling a recipe does not mean doubling its oven time or temperature. A larger batch may need multiple pans, more space between ingredients, or a different cooking schedule. Pan dimensions, evaporation, thickness, mixing capacity, and heat distribution all affect the result.</p>
+          <ul>
+            <li><strong>Cooking time:</strong> Check for doneness rather than multiplying the original time by the recipe factor.</li>
+            <li><strong>Oven temperature:</strong> Keep the recipe's temperature as a starting point; do not multiply it by the serving ratio.</li>
+            <li><strong>Pan size:</strong> Use suitable pans and avoid overfilling. A deeper or crowded pan can cook differently.</li>
+            <li><strong>Seasoning:</strong> Salt, hot spices, extracts, and strong flavorings may need gradual adjustment and tasting.</li>
+            <li><strong>Baking:</strong> Baking is sensitive to ingredient ratios. Weigh ingredients when possible and review leaveners, eggs, and pan dimensions carefully.</li>
+          </ul>
+
+          <h2>Frequently Asked Questions</h2>
+          <h3>How do I double a recipe?</h3>
+          <p>Enter the original ingredients and serving count, then choose 2× Double or set the new servings to twice the original. The scaler multiplies each recognized leading quantity by two.</p>
+          <h3>How do I halve a recipe?</h3>
+          <p>Choose ½× Halve or set the new serving count to half the original. If an ingredient becomes a fraction of an egg, beat the egg and measure the amount rather than guessing.</p>
+          <h3>Can I scale a recipe to any number of servings?</h3>
+          <p>Yes. Enter the original serving count and the new number of servings. The calculator derives the ratio and scales the ingredient amounts, including when the target is not a simple double or half.</p>
+          <h3>Does this recipe converter change cups to grams?</h3>
+          <p>This recipe scaler changes quantities while keeping the units you entered. It does not convert volume to weight because ingredients have different densities; a cup of flour does not weigh the same as a cup of sugar.</p>
+          <h3>Are ranges and fractions supported?</h3>
+          <p>Common fractions, mixed numbers, Unicode fractions, decimals, and ranges such as 2–3 are supported at the start of an ingredient line. Lines the parser cannot confidently interpret are kept unchanged and flagged for manual review.</p>
+          <h3>Does doubling a recipe double the cooking time?</h3>
+          <p>No. Cooking time depends on the food, thickness, pan size, oven, and how crowded the pan is. Check the food for doneness and use a food thermometer where appropriate.</p>
+          <h3>Can I save or print my adjusted recipe?</h3>
+          <p>Yes. Copy the recipe, print it, download a plain-text version, or export the structured ingredient data as JSON. Recipe content is processed locally in your browser.</p>
+
+          <h2>Use the Scaled Amounts as a Starting Point</h2>
+          <p>This tool performs ingredient-quantity arithmetic; it does not test recipes or guarantee the same texture, flavor, or cooking result at every batch size. Review every line that was left unchanged, check fractional eggs and small spice amounts, and adjust cooking equipment and doneness checks to suit the larger or smaller batch.</p>
+        </div>
       </div>
     </div>
   `;
 }
 
 export async function init() {
-  const recipeTitleInput = document.getElementById('recipe-title');
-  const originalServingsInput = document.getElementById('original-servings');
-  const targetServingsInput = document.getElementById('target-servings');
-  const ingredientsInput = document.getElementById('ingredients-input');
+  const byId = id => document.getElementById(id);
+  const titleInput = byId("recipe-title");
+  const originalInput = byId("original-servings");
+  const targetInput = byId("target-servings");
+  const ingredientsInput = byId("ingredients-input");
+  const roundInput = byId("round-fractions");
+  const factorDisplay = byId("scale-factor-display");
+  const servingSummary = byId("serving-summary");
+  const resultNode = byId("scaled-recipe");
+  const notesNode = byId("review-notes");
+  const lineCount = byId("line-count");
+  const copyButton = byId("copy-btn");
+  const printButton = byId("print-btn");
+  const downloadButton = byId("download-btn");
+  const exportButton = byId("export-btn");
+  let currentResult = null;
+  let activeFactor = null;
 
-  const scaleBtn = document.getElementById('scale-btn');
-  const clearBtn = document.getElementById('clear-btn');
-  const copyBtn = document.getElementById('copy-btn');
-  const printBtn = document.getElementById('print-btn');
-  const exportBtn = document.getElementById('export-btn');
-  const scaleFactorDisplay = document.getElementById('scale-factor-display');
-  const roundFractionsCheck = document.getElementById('round-fractions');
-  const scaledRecipe = document.getElementById('scaled-recipe');
+  const formatServing = value => Number(value.toFixed(2)).toString();
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
 
-  let debounceTimer;
-  let currentScaledData = null;
-
-  // Unit conversion table
-  const unitConversions = {
-    // Volume conversions (to ml)
-    'cups': 236.588,
-    'cup': 236.588,
-    'c': 236.588,
-    'tbsp': 14.787,
-    'tablespoon': 14.787,
-    'tablespoons': 14.787,
-    'tsp': 4.929,
-    'teaspoon': 4.929,
-    'teaspoons': 4.929,
-    'ml': 1,
-    'milliliter': 1,
-    'milliliters': 1,
-    'l': 1000,
-    'liter': 1000,
-    'liters': 1000,
-    'fl oz': 29.574,
-    'floz': 29.574,
-    'fluid ounce': 29.574,
-    'fluid ounces': 29.574,
-    'pt': 473.176,
-    'pint': 473.176,
-    'pints': 473.176,
-    'qt': 946.353,
-    'quart': 946.353,
-    'quarts': 946.353,
-    
-    // Weight conversions (to grams)
-    'g': 1,
-    'gram': 1,
-    'grams': 1,
-    'kg': 1000,
-    'kilogram': 1000,
-    'kilograms': 1000,
-    'oz': 28.35,
-    'ounce': 28.35,
-    'ounces': 28.35,
-    'lb': 453.592,
-    'lbs': 453.592,
-    'pound': 453.592,
-    'pounds': 453.592
-  };
-
-  // Common fraction conversions
-  const fractions = {
-    0.125: '1/8',
-    0.167: '1/6',
-    0.2: '1/5',
-    0.25: '1/4',
-    0.333: '1/3',
-    0.375: '3/8',
-    0.4: '2/5',
-    0.5: '1/2',
-    0.6: '3/5',
-    0.625: '5/8',
-    0.667: '2/3',
-    0.75: '3/4',
-    0.8: '4/5',
-    0.833: '5/6',
-    0.875: '7/8'
-  };
-
-  function parseIngredientLine(line) {
-    if (!line.trim()) return null;
-    
-    // Enhanced pattern to handle mixed numbers, fractions, and decimals
-    // Matches: "1 1/2 cups flour", "1/2 tsp salt", "3.5 oz butter", "2 cups flour"
-    const pattern = /^(\d+\s\d+\/\d+|\d+\/\d+|\d+(\.\d+)?)(?:\s+([^\s]+))?\s+(.*)$/;
-    const match = line.trim().match(pattern);
-    
-    if (!match) {
-      // If no quantity found, treat entire line as ingredient name (e.g., "to taste pepper")
-      return {
-        quantity: null,
-        unit: '',
-        ingredient: line.trim(),
-        original: line
-      };
-    }
-
-    let [, quantityStr, , unit, ingredient] = match;
-    
-    // Parse quantity (handle mixed numbers, fractions, decimals)
-    let quantity = parseQuantity(quantityStr);
-    
-    return {
-      quantity: isNaN(quantity) ? null : quantity,
-      unit: unit ? unit.trim().toLowerCase() : '',
-      ingredient: ingredient.trim(),
-      original: line
-    };
+  function setActionsEnabled(enabled) {
+    [copyButton, printButton, downloadButton, exportButton].forEach(button => { button.disabled = !enabled; });
   }
 
-  function parseQuantity(str) {
-    if (!str || str.trim() === '') return null;
-    
-    str = str.trim();
-    
-    // Handle mixed numbers like "1 1/2"
-    if (str.includes(' ')) {
-      const parts = str.split(' ');
-      if (parts.length === 2) {
-        const whole = parseFloat(parts[0]);
-        const fractionPart = parts[1];
-        if (fractionPart.includes('/')) {
-          const [numerator, denominator] = fractionPart.split('/');
-          if (denominator !== '0') {
-            return whole + (parseFloat(numerator) / parseFloat(denominator));
-          }
-        }
-      }
-    }
-    
-    // Handle fractions like "1/2", "2/3"
-    if (str.includes('/')) {
-      const parts = str.split('/');
-      if (parts.length === 2) {
-        const numerator = parseFloat(parts[0]);
-        const denominator = parseFloat(parts[1]);
-        if (denominator !== 0) {
-          return numerator / denominator;
-        }
-      }
-    }
-    
-    // Handle decimals and whole numbers
-    return parseFloat(str) || null;
-  }
-
-  function formatQuantity(quantity, useRounding = true) {
-    if (quantity == null || !Number.isFinite(quantity)) return '';
-    if (quantity === 0) return '0';
-    
-    // For small quantities (< 5), use fraction rounding
-    // For larger quantities, use decimal rounding for practicality
-    if (useRounding && quantity < 5) {
-      const whole = Math.floor(quantity);
-      const remainder = quantity - whole;
-      
-      // Check if remainder matches common fractions
-      const tolerance = 0.025;
-      const fracMap = [
-        [0.125, '1/8'],
-        [0.25, '1/4'],
-        [0.333, '1/3'],
-        [0.375, '3/8'],
-        [0.5, '1/2'],
-        [0.625, '5/8'],
-        [0.667, '2/3'],
-        [0.75, '3/4'],
-        [0.875, '7/8']
-      ];
-      
-      for (const [decimal, fraction] of fracMap) {
-        if (Math.abs(remainder - decimal) < tolerance) {
-          return whole > 0 ? `${whole} ${fraction}` : fraction;
-        }
-      }
-    }
-    
-    // Preserve calculated quantities when no common fraction is selected.
-    const rounded = Math.round((quantity + Number.EPSILON) * 1000) / 1000;
-    return rounded.toFixed(3).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
-  }
-
-  function formatUnit(unit, quantity) {
-    if (!unit) return '';
-    
-    // Handle singular/plural forms
-    const singularUnits = {
-      'cups': 'cup',
-      'tablespoons': 'tablespoon', 
-      'tbsp': 'tbsp',
-      'teaspoons': 'teaspoon',
-      'tsp': 'tsp',
-      'ounces': 'ounce',
-      'pounds': 'pound',
-      'lbs': 'lb',
-      'grams': 'gram',
-      'kilograms': 'kilogram',
-      'liters': 'liter',
-      'milliliters': 'milliliter'
-    };
-    
-    // If quantity is 1, use singular form
-    if (Math.abs(quantity - 1) < 0.001) {
-      return singularUnits[unit] || unit;
-    }
-    
-    // For other quantities, use original unit (which is likely plural or standard)
-    return unit;
-  }
-
-  function scaleRecipe() {
-    const title = recipeTitleInput.value.trim() || 'Untitled Recipe';
-    const originalServings = Number.parseInt(originalServingsInput.value, 10);
-    const targetServings = Number.parseInt(targetServingsInput.value, 10);
-    const ingredients = ingredientsInput.value.trim();
-
-    const useRounding = roundFractionsCheck.checked;
-
-    if (!Number.isInteger(originalServings) || originalServings < 1 || !Number.isInteger(targetServings) || targetServings < 1) {
-      showError('Enter valid positive whole-number serving counts.');
-      return;
-    }
-
-    if (!ingredients) {
-      showError('Please enter at least one ingredient.');
-      return;
-    }
-
-    try {
-      const scaleFactor = targetServings / originalServings;
-      scaleFactorDisplay.textContent = `${scaleFactor.toFixed(1)}x`;
-
-      const ingredientLines = ingredients.split('\n').filter(line => line.trim());
-      const scaledIngredients = [];
-
-      for (const line of ingredientLines) {
-        const parsed = parseIngredientLine(line);
-        
-        if (!parsed) continue;
-
-        if (parsed.quantity === null) {
-          // No quantity found, just add the ingredient as-is (e.g., "to taste pepper")
-          scaledIngredients.push({
-            ...parsed,
-            scaledQuantity: null,
-            displayLine: parsed.ingredient
-          });
-        } else {
-          // Scale the quantity
-          let scaledQuantity = parsed.quantity * scaleFactor;
-          
-          const formattedQuantity = formatQuantity(scaledQuantity, useRounding);
-          
-          // Smart unit formatting (singular/plural)
-          let displayUnit = parsed.unit;
-          if (displayUnit && scaledQuantity !== null) {
-            displayUnit = formatUnit(displayUnit, scaledQuantity);
-          }
-          
-          const displayLine = `${formattedQuantity}${displayUnit ? ' ' + displayUnit : ''} ${parsed.ingredient}`.trim();
-
-          scaledIngredients.push({
-            ...parsed,
-            scaledQuantity,
-            displayLine
-          });
-        }
-      }
-
-      currentScaledData = {
-        title,
-        originalServings,
-        targetServings,
-        scaleFactor,
-        ingredients: scaledIngredients
-      };
-
-      displayScaledRecipe(currentScaledData);
-      window.simpleOnlineToolAnalytics?.trackComplete('scale');
-      
-    } catch (error) {
-      console.error('Scaling failed:', error);
-      showError('Failed to scale recipe. Please check your ingredient format.');
-    }
-  }
-
-  function displayScaledRecipe(data) {
-    const recipeHtml = `
-      <div class="recipe-header">
-        <h3>${data.title}</h3>
-        <div class="serving-info">
-          <span>Serves: ${data.targetServings}</span>
-        </div>
-      </div>
-      <div class="ingredients-list">
-        <h5>Ingredients:</h5>
-        <ul>
-          ${data.ingredients.map(ing => `<li>${ing.displayLine}</li>`).join('')}
-        </ul>
-      </div>
-    `;
-    
-    scaledRecipe.innerHTML = recipeHtml;
-    copyBtn.disabled = false;
-    printBtn.disabled = false;
-    exportBtn.disabled = false;
+  function showPlaceholder() {
+    resultNode.replaceChildren();
+    const wrapper = document.createElement("div");
+    wrapper.className = "recipe-placeholder";
+    const strong = document.createElement("strong");
+    strong.textContent = "Your adjusted ingredient list will appear here.";
+    const span = document.createElement("span");
+    span.textContent = "Enter ingredients and change the servings, or try the example.";
+    wrapper.append(strong, span);
+    resultNode.append(wrapper);
+    notesNode.hidden = true;
+    notesNode.replaceChildren();
+    setActionsEnabled(false);
+    currentResult = null;
   }
 
   function showError(message) {
-    scaledRecipe.innerHTML = `<div class="error-message">${message}</div>`;
-    copyBtn.disabled = true;
-    printBtn.disabled = true;
-    exportBtn.disabled = true;
+    resultNode.replaceChildren();
+    const error = document.createElement("p");
+    error.className = "error-message";
+    error.textContent = message;
+    resultNode.append(error);
+    notesNode.hidden = true;
+    setActionsEnabled(false);
+    currentResult = null;
+  }
+
+  function renderResult(data) {
+    resultNode.replaceChildren();
+    const heading = document.createElement("div");
+    heading.className = "recipe-header";
+    const title = document.createElement("h3");
+    title.textContent = data.title || "Scaled recipe";
+    const servings = document.createElement("p");
+    servings.className = "serving-info";
+    servings.textContent = `Serves approximately ${formatServing(data.targetServings)} (scaled from ${data.originalServings})`;
+    heading.append(title, servings);
+
+    const listHeading = document.createElement("h4");
+    listHeading.textContent = "Ingredients";
+    const list = document.createElement("ul");
+    list.className = "scaled-ingredient-list";
+    data.ingredients.forEach(item => {
+      const row = document.createElement("li");
+      row.textContent = item.displayLine;
+      if (!item.scaled) row.classList.add("ingredient-unchanged");
+      list.append(row);
+    });
+    resultNode.append(heading, listHeading, list);
+
+    notesNode.replaceChildren();
+    if (data.warnings.length) {
+      const heading = document.createElement("strong");
+      heading.textContent = "Review before cooking";
+      const list = document.createElement("ul");
+      data.warnings.forEach(note => {
+        const item = document.createElement("li");
+        item.textContent = note;
+        list.append(item);
+      });
+      notesNode.append(heading, list);
+      notesNode.hidden = false;
+    } else {
+      notesNode.hidden = true;
+    }
+    currentResult = data;
+    setActionsEnabled(true);
+  }
+
+  function runScale(showValidation = false) {
+    const original = Number(originalInput.value);
+    const target = Number(targetInput.value);
+    const rawIngredients = ingredientsInput.value;
+    lineCount.textContent = `${rawIngredients.split(/\r?\n/).filter(line => line.trim()).length} ingredient lines`;
+    if (!rawIngredients.trim()) {
+      if (showValidation) showError("Add at least one ingredient line to scale your recipe.");
+      else showPlaceholder();
+      return;
+    }
+    const result = scaleRecipe({
+      title: titleInput.value,
+      originalServings: original,
+      targetServings: target,
+      factor: activeFactor,
+      ingredients: rawIngredients,
+      useFractions: roundInput.checked
+    });
+    if (!result.ok) {
+      showError(result.error);
+      return;
+    }
+    factorDisplay.textContent = `×${result.factorLabel}`;
+    servingSummary.textContent = `${result.originalServings} servings → approximately ${formatServing(result.targetServings)} servings`;
+    renderResult(result);
+    if (showValidation) window.simpleOnlineToolAnalytics?.trackComplete('scale');
+  }
+
+  function queueScale() {
+    clearTimeout(activeDebounceTimer);
+    activeDebounceTimer = setTimeout(() => runScale(false), 220);
+  }
+
+  function updateQuickFactor(factor) {
+    const original = Number(originalInput.value);
+    if (!Number.isInteger(original) || original < 1 || original > 10000) {
+      showError("Enter a valid original serving count before using a quick scale.");
+      return;
+    }
+    activeFactor = factor;
+    targetInput.value = formatServing(original * factor);
+    document.querySelectorAll(".recipe-scaler-tool [data-factor]").forEach(button => {
+      button.classList.toggle("is-active", Number(button.dataset.factor) === factor);
+      button.setAttribute("aria-pressed", String(Number(button.dataset.factor) === factor));
+    });
+    runScale(true);
+  }
+
+  function resetScale() {
+    activeFactor = null;
+    targetInput.value = originalInput.value || "4";
+    document.querySelectorAll(".recipe-scaler-tool [data-factor]").forEach(button => {
+      button.classList.remove("is-active");
+      button.setAttribute("aria-pressed", "false");
+    });
+    runScale(true);
+  }
+
+  async function copyResult() {
+    if (!currentResult) return;
+    const text = formatRecipeText(currentResult);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.append(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) {
+        copyButton.textContent = "Copy unavailable";
+        return;
+      }
+    }
+    copyButton.textContent = "Copied!";
+    window.simpleOnlineToolAnalytics?.trackAction("copy");
+    setTimeout(() => { copyButton.textContent = "Copy recipe"; }, 1600);
+  }
+
+  function printResult() {
+    if (!currentResult) return;
+    const data = currentResult;
+    const list = data.ingredients.map(item => `<li>${escapeHtml(item.displayLine)}</li>`).join("");
+    const warnings = data.warnings.length
+      ? `<h2>Review before cooking</h2><ul>${data.warnings.map(note => `<li>${escapeHtml(note)}</li>`).join("")}</ul>`
+      : "";
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      showError("Your browser blocked the print window. Allow pop-ups for this page and try again.");
+      return;
+    }
+    printWindow.document.write(`<!doctype html><html><head><title>${escapeHtml(data.title || "Scaled recipe")}</title><meta charset="utf-8"><style>body{font:16px/1.5 Arial,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:black}h2{font-size:1.6rem}li{padding:.35rem 0;border-bottom:1px solid lightgray}.muted{color:dimgray}</style></head><body><h2>${escapeHtml(data.title || "Scaled recipe")}</h2><p class="muted">Serves approximately ${formatServing(data.targetServings)} · Scale factor ×${data.factorLabel}</p><h2>Ingredients</h2><ul>${list}</ul>${warnings}</body></html>`);
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+    window.simpleOnlineToolAnalytics?.trackAction("print");
+  }
+
+  function downloadFile(filename, content, type) {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.simpleOnlineToolAnalytics?.trackAction("download");
+  }
+
+  function safeFilename(value) {
+    return (value || "scaled-recipe").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "scaled-recipe";
   }
 
   function clearAll() {
-    recipeTitleInput.value = '';
-    originalServingsInput.value = '4';
-    targetServingsInput.value = '8';
-    ingredientsInput.value = '';
-
-    roundFractionsCheck.checked = true;
-    scaledRecipe.innerHTML = '<div class="recipe-placeholder">Your scaled recipe will appear here...</div>';
-    scaleFactorDisplay.textContent = '2.0x';
-    copyBtn.disabled = true;
-    printBtn.disabled = true;
-    exportBtn.disabled = true;
-    currentScaledData = null;
-  }
-
-  async function copyRecipe() {
-    if (!currentScaledData) return;
-
-    const recipeText = formatRecipeForCopy(currentScaledData);
-    
-    try {
-      await navigator.clipboard.writeText(recipeText);
-      window.simpleOnlineToolAnalytics?.trackAction('copy');
-      copyBtn.textContent = 'Copied!';
-      setTimeout(() => {
-        copyBtn.textContent = 'Copy Recipe';
-      }, 2000);
-    } catch (error) {
-      console.error('Copy failed:', error);
-      // Fallback for older browsers
-      const textArea = document.createElement('textarea');
-      textArea.value = recipeText;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-      copyBtn.textContent = 'Copied!';
-      setTimeout(() => {
-        copyBtn.textContent = 'Copy Recipe';
-      }, 2000);
-    }
-  }
-
-  function formatRecipeForCopy(data) {
-    let text = `${data.title}\n`;
-    text += `Serves: ${data.targetServings}\n`;
-
-    text += `\nIngredients:\n`;
-    data.ingredients.forEach(ing => {
-      text += `• ${ing.displayLine}\n`;
+    clearTimeout(activeDebounceTimer);
+    activeFactor = null;
+    titleInput.value = "";
+    originalInput.value = "4";
+    targetInput.value = "8";
+    ingredientsInput.value = "";
+    roundInput.checked = true;
+    factorDisplay.textContent = "×2";
+    servingSummary.textContent = "4 servings → 8 servings";
+    lineCount.textContent = "0 ingredient lines";
+    document.querySelectorAll(".recipe-scaler-tool [data-factor]").forEach(button => {
+      button.classList.remove("is-active");
+      button.setAttribute("aria-pressed", "false");
     });
-    text += `\nScaled from ${data.originalServings} to ${data.targetServings} servings (${data.scaleFactor.toFixed(1)}x)\n`;
-    return text;
+    showPlaceholder();
   }
 
-  function printRecipe() {
-    if (!currentScaledData) return;
-
-    const printContent = `
-      <html>
-        <head>
-          <title>${currentScaledData.title} - Recipe</title>
-          <style>
-            body { font-family: Arial, sans-serif; max-width: 40em; margin: 0 auto; padding: 1.25em; }
-            h2 { border-bottom: 2px solid lightgray; padding-bottom: 0.5em; }
-            .serving-info { background: whitesmoke; padding: 0.625em; margin: 0.625em 0; border-radius: 0.25em; }
-            ul { list-style-type: none; padding: 0; }
-            li { padding: 0.3125em 0; border-bottom: 1px solid lightgray; }
-            .footer { margin-top: 1.875em; font-size: 0.75em; color: gray; }
-          </style>
-        </head>
-        <body>
-          <div class="section-title">${currentScaledData.title}</div>
-          <div class="serving-info">
-            <strong>Serves:</strong> ${currentScaledData.targetServings}
-          </div>
-          <div class="section-title">Ingredients:</div>
-          <ul>
-            ${currentScaledData.ingredients.map(ing => `<li>${ing.displayLine}</li>`).join('')}
-          </ul>
-          <div class="footer">
-            Scaled from ${currentScaledData.originalServings} to ${currentScaledData.targetServings} servings (${currentScaledData.scaleFactor.toFixed(1)}x)
-          </div>
-        </body>
-      </html>
-    `;
-
-    const printWindow = window.open('', '_blank');
-    printWindow.document.write(printContent);
-    printWindow.document.close();
-    window.simpleOnlineToolAnalytics?.trackAction('print');
-    printWindow.print();
-  }
-
-  function exportRecipe() {
-    if (!currentScaledData) return;
-
-    const exportData = {
-      ...currentScaledData,
-      exportDate: new Date().toISOString(),
-      originalIngredients: ingredientsInput.value.split('\n').filter(line => line.trim())
-    };
-
-    const dataStr = JSON.stringify(exportData, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(dataBlob);
-    
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${currentScaledData.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_scaled_recipe.json`;
-    link.click();
-    window.simpleOnlineToolAnalytics?.trackAction('download');
-    
-    URL.revokeObjectURL(url);
-  }
-
-  // Debounced auto-scaling
-  function debouncedScale() {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      if (ingredientsInput.value.trim() && originalServingsInput.value && targetServingsInput.value) {
-        scaleRecipe();
+  byId("scale-btn").addEventListener("click", () => runScale(true));
+  byId("clear-btn").addEventListener("click", clearAll);
+  byId("reset-scale").addEventListener("click", resetScale);
+  byId("load-example").addEventListener("click", () => {
+    titleInput.value = "Banana chocolate chip muffins";
+    originalInput.value = "12";
+    targetInput.value = "18";
+    activeFactor = null;
+    ingredientsInput.value = [
+      "2 cups all-purpose flour",
+      "1 ½ tsp baking powder",
+      "½ tsp baking soda",
+      "¼ tsp salt",
+      "3 ripe bananas, mashed",
+      "¾ cup sugar",
+      "2 large eggs",
+      "½ cup melted butter",
+      "1 tsp vanilla extract",
+      "1 cup chocolate chips",
+      "Cinnamon to taste"
+    ].join("\n");
+    document.querySelectorAll(".recipe-scaler-tool [data-factor]").forEach(button => button.classList.remove("is-active"));
+    runScale(true);
+  });
+  document.querySelectorAll(".recipe-scaler-tool [data-factor]").forEach(button => {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => updateQuickFactor(Number(button.dataset.factor)));
+  });
+  [titleInput, originalInput, targetInput, ingredientsInput, roundInput].forEach(input => {
+    input.addEventListener("input", () => {
+      if (input === targetInput) {
+        activeFactor = null;
+        document.querySelectorAll(".recipe-scaler-tool [data-factor]").forEach(button => {
+          button.classList.remove("is-active");
+          button.setAttribute("aria-pressed", "false");
+        });
       }
-    }, 800);
-  }
-
-  function updateScaleFactor() {
-    const original = parseInt(originalServingsInput.value) || 1;
-    const target = parseInt(targetServingsInput.value) || 1;
-    const factor = target / original;
-    scaleFactorDisplay.textContent = `${factor.toFixed(1)}x`;
-  }
-
-  // Event listeners
-  scaleBtn.addEventListener('click', scaleRecipe);
-  clearBtn.addEventListener('click', clearAll);
-  copyBtn.addEventListener('click', copyRecipe);
-  printBtn.addEventListener('click', printRecipe);
-  exportBtn.addEventListener('click', exportRecipe);
-  
-  // Real-time updates with debouncing
-  ingredientsInput.addEventListener('input', debouncedScale);
-  originalServingsInput.addEventListener('input', () => {
-    updateScaleFactor();
-    debouncedScale();
+      if (input === originalInput && activeFactor != null) targetInput.value = formatServing(Number(originalInput.value) * activeFactor);
+      queueScale();
+    });
+    input.addEventListener("change", queueScale);
   });
-  targetServingsInput.addEventListener('input', () => {
-    updateScaleFactor();
-    debouncedScale();
+  copyButton.addEventListener("click", copyResult);
+  printButton.addEventListener("click", printResult);
+  downloadButton.addEventListener("click", () => {
+    if (currentResult) downloadFile(`${safeFilename(currentResult.title)}.txt`, formatRecipeText(currentResult), "text/plain;charset=utf-8");
+  });
+  exportButton.addEventListener("click", () => {
+    if (currentResult) downloadFile(`${safeFilename(currentResult.title)}.json`, JSON.stringify(currentResult, null, 2), "application/json");
   });
 
-  roundFractionsCheck.addEventListener('change', () => {
-    if (currentScaledData) {
-      scaleRecipe(); // Re-scale with new rounding setting
-    }
-  });
-
-  // Initialize scale factor display
-  updateScaleFactor();
+  showPlaceholder();
+  factorDisplay.textContent = "×2";
 }
 
 export function cleanup() {
-  // Clear any pending timers
-  const debounceTimer = null;
-  if (debounceTimer) {
-    clearTimeout(debounceTimer);
-  }
+  clearTimeout(activeDebounceTimer);
+  activeDebounceTimer = null;
 }
