@@ -97,8 +97,24 @@ const FOCUS = {
   proofLed: ["differentiation"]
 };
 
+const MAX_DRAFT_LENGTH = 220;
+
 function clean(value) {
-  return String(value ?? "").trim().replace(/\s+/g, " ");
+  return String(value ?? "").trim().replace(/\s+/g, " ").replace(/\s+([,.;!?])/g, "$1");
+}
+
+function scoreDraft(draft, inputs) {
+  const text = draft.text.toLocaleLowerCase();
+  const length = Array.from(draft.text).length;
+  const lengthScore = length <= 160 ? 2 : length <= 180 ? 0.7 : -0.7;
+  return lengthScore
+    + (text.includes(inputs.product.toLocaleLowerCase()) ? 1.2 : 0)
+    + (text.includes(inputs.audience.toLocaleLowerCase()) ? 0.8 : 0)
+    + (inputs.benefit && text.includes(inputs.benefit.toLocaleLowerCase()) ? 0.7 : 0)
+    + (inputs.feature && text.includes(inputs.feature.toLocaleLowerCase()) ? 0.4 : 0)
+    + (inputs.problem && text.includes(inputs.problem.toLocaleLowerCase()) ? 0.4 : 0)
+    + (inputs.differentiator && text.includes(inputs.differentiator.toLocaleLowerCase()) ? 0.6 : 0)
+    + (inputs.proof && text.includes(inputs.proof.toLocaleLowerCase()) ? 0.5 : 0);
 }
 
 export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
@@ -157,7 +173,7 @@ export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
     if (!formulas) continue;
     formulas.forEach((build, index) => {
       const text = build(inputs).replace(/\s+/g, " ").trim();
-      if (text && !candidates.some(item => item.text.toLowerCase() === text.toLowerCase())) {
+      if (text && Array.from(text).length <= MAX_DRAFT_LENGTH && !candidates.some(item => item.text.toLowerCase() === text.toLowerCase())) {
         candidates.push({
           id: `${type}-${index + 1}`,
           type,
@@ -177,6 +193,9 @@ export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
             ...(!inputs.benefit ? ["Add a specific customer outcome if you can substantiate one."] : []),
             ...(!inputs.differentiator && type === "usp"
               ? ["Add a meaningful, customer-relevant difference to make this a stronger USP."]
+              : []),
+            ...(Array.from(text).length > 180
+              ? ["This draft is long for a concise positioning statement; consider shortening the source inputs."]
               : [])
           ]
         });
@@ -192,7 +211,7 @@ export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
   ));
   for (let variantIndex = 0; variantIndex < maxVariants; variantIndex++) {
     for (const type of formats) {
-      const item = candidates.filter(candidate => candidate.type === type)[variantIndex];
+      const item = candidates.filter(candidate => candidate.type === type).sort((a, b) => scoreDraft(b, inputs) - scoreDraft(a, inputs))[variantIndex];
       if (item) interleaved.push(item);
     }
   }
