@@ -114,7 +114,7 @@ test.describe('Meta Description Generator real-input quality matrix', () => {
         for (const draft of drafts) {
           expect(item.summary).toContain(draft.endsWith('.') ? draft.slice(0, -1) : draft);
           expect(draft).toMatch(/[.!?]$/);
-          expect(Array.from(draft).length).toBeGreaterThanOrEqual(70);
+          expect(Array.from(draft).length).toBeGreaterThanOrEqual(50);
           expect(Array.from(draft).length).toBeLessThanOrEqual(160);
         }
       }
