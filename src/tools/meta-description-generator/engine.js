@@ -58,11 +58,14 @@ function looksLikeFeatureList(sentence, title) {
   if (/^\d/.test(value)) return true;
   if (titlePrefix && value.toLocaleLowerCase().startsWith(titlePrefix.toLocaleLowerCase() + ":")) return true;
 
-  // Several short comma-separated units usually read as a specification list, not prose.
+  // Several short comma-separated units without a clear predicate are usually a specification list.
+  // Complete prose that introduces a list (for example, "The guide explains ...") remains valid.
   const segments = value.split(",").map(part => tokenize(part));
   const conjunction = /,\s*(?:and|or)\s+/i.test(value);
   const averageSegmentLength = segments.reduce((sum, part) => sum + part.length, 0) / Math.max(1, segments.length);
-  return segments.length >= 4 && conjunction && averageSegmentLength <= 5;
+  const leadClause = value.split(",")[0] || "";
+  const hasPredicate = /\b(?:is|are|was|were|has|have|had|does|do|did|can|will|should|may|must)\b|\b[\p{L}]{3,}(?:s|ed)\b/i.test(leadClause);
+  return segments.length >= 4 && conjunction && averageSegmentLength <= 5 && !hasPredicate;
 }
 
 function isUsableSentence(sentence, title) {
