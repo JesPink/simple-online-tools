@@ -108,7 +108,8 @@ function clean(value) {
   return String(value ?? "").trim().replace(/\s+/g, " ");
 }
 
-export function generateValuePropositionDrafts(rawInputs, options = {}) {
+export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
+  rawInputs = rawInputs && typeof rawInputs === "object" ? rawInputs : {};
   const inputs = Object.fromEntries(
     ["audience", "customerJob", "problem", "product", "feature", "benefit", "painReliever", "gainCreator", "alternative", "competitorStrength", "differentiator", "proof"]
       .map(key => [key, clean(rawInputs[key])])
@@ -124,6 +125,7 @@ export function generateValuePropositionDrafts(rawInputs, options = {}) {
   const candidates = [];
 
   for (const type of formats) {
+    if (!FOCUS[type]) continue;
     if (focus !== "all" && !FOCUS[type].includes(focus)) continue;
     if (type === "proofLed" && !inputs.proof) continue;
     if (type === "usp" && !inputs.differentiator) continue;
