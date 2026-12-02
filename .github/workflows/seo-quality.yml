@@ -39,6 +39,12 @@ jobs:
         # GitHub-hosted Ubuntu runners include Chromium's system libraries; avoid refreshing third-party apt feeds.
         run: npx playwright install chromium
 
+      - name: Run Invoice Generator calculation engine tests
+        run: node --test tests/invoice-generator-engine.test.js
+
+      - name: Run focused Invoice Generator desktop E2E tests
+        run: npx playwright test --project="Desktop Chrome" tests/invoice-generator.spec.js
+
       - name: Run desktop regression tests
         run: npx playwright test --project="Desktop Chrome"
 
@@ -48,8 +54,14 @@ jobs:
       - name: Run Value Proposition Generator mobile regression tests
         run: npx playwright test --project="Mobile Chrome" tests/tools.spec.js --grep="Value Proposition Generator"
 
+      - name: Run PDF Metadata Editor mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/tools.spec.js --grep="PDF Metadata Editor end-to-end"
+
       - name: Run Email Extractor mobile regression tests
         run: npx playwright test --project="Mobile Chrome" tests/email-extractor.spec.js
 
       - name: Run text and JSON converter mobile regression tests
         run: npx playwright test --project="Mobile Chrome" tests/text-json-converters.spec.js
+
+      - name: Run Invoice Generator mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/invoice-generator.spec.js
