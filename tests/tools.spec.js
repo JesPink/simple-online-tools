@@ -839,20 +839,22 @@ test.describe('SEO content accuracy', () => {
     await expect(page.locator('#copy-tags-btn')).toBeDisabled();
   });
 
-  test('keeps a complete long source sentence intact and returns only one draft when only one exists', async ({ page }) => {
+  test('extracts a concise complete lead clause from a long source sentence', async ({ page }) => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
     const summary = 'The stainless steel pour-over kettle has a 0.9L capacity, a 1200W heating base, a gooseneck spout for controlled pouring, PID temperature control from 40°C to 100°C, and a two-year manufacturer warranty.';
+    const expected = 'The stainless steel pour-over kettle has a 0.9L capacity.';
     await page.locator('#page-title').fill('Stainless Steel Pour-Over Kettle');
     await page.locator('#content-summary').fill(summary);
     await page.locator('#generate-btn').click();
 
     await expect(page.locator('.variant-option')).toHaveCount(1);
-    await expect(page.locator('.meta-text')).toHaveText(summary);
-    await expect(page.locator('#selected-description-editor')).toHaveValue(summary);
+    await expect(page.locator('.meta-text')).toHaveText(expected);
+    await expect(page.locator('#selected-description-editor')).toHaveValue(expected);
     await expect(page.locator('#show-more-btn')).toHaveCount(0);
-    await expect(page.locator('#serp-description')).toContainText('The stainless steel pour-over kettle has a 0.9L capacity');
-    await expect(page.locator('#char-count')).toHaveText(String(summary.length));
+    expect(summary).toContain(expected.slice(0, -1));
+    await expect(page.locator('#serp-description')).toContainText(expected);
+    await expect(page.locator('#char-count')).toHaveText(String(expected.length));
   });
 
   test('recipe scaler explains its actual unit and cooking limitations', async ({ page }) => {
