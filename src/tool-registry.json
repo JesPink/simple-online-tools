@@ -147,9 +147,9 @@
   },
   {
     "slug": "value-proposition-generator",
-    "title": "Value Proposition Generator | Free Business Messaging Tool",
-    "description": "Draft customer-focused value propositions from your audience, problem, product, feature, and benefit. Free template-based generator.",
-    "keywords": "value proposition generator, value proposition maker, value proposition statement, unique selling proposition, USP generator, business messaging",
+    "title": "Value Proposition Generator | Free USP Statement Maker",
+    "description": "Generate value propositions, USP statements, headlines, elevator pitches, a six-block Value Proposition Canvas, and evidence-led drafts.",
+    "keywords": "value proposition generator, value proposition maker, value proposition statement, value proposition canvas generator, customer jobs pains gains, pain reliever, gain creator, unique selling proposition generator, USP statement maker, value statement generator, competitor comparison",
     "category": "productivity-tools",
     "primaryCategory": "productivity-and-business",
     "tags": [
@@ -165,17 +165,17 @@
     "jsPath": "/tools/value-proposition-generator/index.js",
     "author": "Simple Online Tools",
     "datePublished": "2025-09-21",
-    "dateModified": "2025-09-21",
+    "dateModified": "2026-12-02",
     "relatedTools": [
       "meta-description-generator",
       "word-counter"
     ],
     "seo": {
       "focusKeyword": "value proposition generator",
-      "metaTitle": "Value Proposition Generator – Build Clear Messaging",
-      "metaDescription": "Draft value propositions from your audience, customer problem, product, feature, and benefit. Generate template-based messaging variations for review.",
+      "metaTitle": "Value Proposition Generator & USP Maker | Free",
+      "metaDescription": "Create value propositions, USP statements, headlines, and a six-block Value Proposition Canvas. Compare alternatives and draft evidence-led messages.",
       "canonicalUrl": "/tools/value-proposition-generator/",
-      "lastModified": "2026-11-25",
+      "lastModified": "2026-12-02",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     },
