@@ -237,7 +237,7 @@ function buildSourceCandidates(sentences, title, keyword) {
     }
   }
 
-  const preferredCandidates = candidates.filter(candidate => candidate.characters >= 70 && candidate.characters <= MAX_PREFERRED_LENGTH);
+  const preferredCandidates = candidates.filter(candidate => candidate.characters >= 50 && candidate.characters <= MAX_PREFERRED_LENGTH);
   const conciseCandidates = preferredCandidates.length
     ? preferredCandidates
     : candidates.filter(candidate => candidate.characters <= MAX_PREFERRED_LENGTH);
