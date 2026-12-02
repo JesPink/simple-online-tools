@@ -29,7 +29,7 @@ export function render() {
                 <div class="form-group">
                   <label for="content-summary">What is actually on this page?</label>
                   <textarea id="content-summary" rows="4" maxlength="5000" placeholder="Summarize the page's main information, product, service, or task in a few sentences..." aria-describedby="content-summary-help"></textarea>
-                  <small id="content-summary-help" class="form-help">Add a few complete, self-contained sentences about what visitors will find. Include useful details, but avoid fragments and specification lists. The tool ranks source sentences; it does not invent facts or cut them off.</small>
+                  <small id="content-summary-help" class="form-help">Add a few complete sentences about what visitors will find. Include useful details and examples, but avoid isolated fragments or raw specification lists. The tool ranks complete source sentences; it does not invent facts or cut them off.</small>
                 </div>
                 <div class="form-group">
                   <label for="target-keyword">Target search phrase <span class="optional-label">(optional)</span></label>

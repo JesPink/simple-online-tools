@@ -55,6 +55,14 @@ test("rejects generic comma-separated specification lists without relying on pro
   assert.match(result.error, /fragment or feature list/i);
 });
 
+test("accepts complete imperative sentences that naturally include examples", () => {
+  const title = "Indoor Herb Gardening";
+  const summary = "Learn how to choose herbs, containers, soil, and light for an indoor herb garden.";
+  const result = generateMetaDescriptionDrafts({ title, summary });
+  assert.equal(result.ok, true);
+  assert.equal(result.drafts[0].text, summary);
+});
+
 test("keeps complete descriptive prose with ordinary commas", () => {
   const title = "Ergonomic Office Chair";
   const summary = "This ergonomic office chair supports long workdays, adjusts to different sitting positions, and fits modern home offices.";

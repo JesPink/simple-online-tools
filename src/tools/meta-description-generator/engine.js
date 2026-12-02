@@ -56,17 +56,7 @@ function looksLikeFeatureList(sentence, title) {
   const value = tidyText(sentence);
   const titlePrefix = tidyText(title);
   if (/^\d/.test(value)) return true;
-  if (titlePrefix && value.toLocaleLowerCase().startsWith(titlePrefix.toLocaleLowerCase() + ":")) return true;
-
-  // Several short comma-separated units without a clear predicate are usually a specification list.
-  // Complete prose that introduces a list (for example, "The guide explains ...") remains valid.
-  const segments = value.split(",").map(part => tokenize(part));
-  const conjunction = /,\s*(?:and|or)\s+/i.test(value);
-  const averageSegmentLength = segments.reduce((sum, part) => sum + part.length, 0) / Math.max(1, segments.length);
-  const leadClause = value.split(",")[0] || "";
-  const leadWords = leadClause.split(/\s+/).slice(0, 4).join(" ");
-  const hasPredicate = /\b(?:is|are|was|were|has|have|had|does|do|did|can|will|should|may|must)\b|\b[\p{L}]{5,}(?:s|ed)\b/iu.test(leadWords);
-  return segments.length >= 4 && conjunction && averageSegmentLength <= 5 && !hasPredicate;
+  return Boolean(titlePrefix && value.toLocaleLowerCase().startsWith(titlePrefix.toLocaleLowerCase() + ":"));
 }
 
 function isUsableSentence(sentence, title) {
