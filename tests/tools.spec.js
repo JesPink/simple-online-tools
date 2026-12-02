@@ -774,7 +774,7 @@ test.describe('SEO content accuracy', () => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
     await page.locator('#page-title').fill('Remote Work Policy');
-    const summary = 'The policy explains eligibility, equipment, and communication expectations for remote employees. It also outlines approval steps and guidance for hybrid schedules.';
+    const summary = 'The policy explains eligibility, equipment, and communication expectations for remote employees. The policy also outlines approval steps and guidance for hybrid schedules.';
     await page.locator('#content-summary').fill(summary);
     await page.locator('#target-keyword').fill('remote work policy');
     await page.locator('#generate-btn').click();
@@ -1062,7 +1062,7 @@ test.describe('Meta Description Generator and Checker E2E', () => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
     await page.locator('#page-title').fill('Remote Work Policy');
-    const summary = 'The policy explains eligibility, equipment, and communication expectations for remote employees. It also outlines approval steps and guidance for hybrid schedules.';
+    const summary = 'The policy explains eligibility, equipment, and communication expectations for remote employees. The policy also outlines approval steps and guidance for hybrid schedules.';
     await page.locator('#content-summary').fill(summary);
     await page.locator('#target-keyword').fill('remote work policy');
     await page.locator('#generate-btn').click();
