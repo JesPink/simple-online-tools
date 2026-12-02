@@ -80,11 +80,12 @@ else {
         'text-to-json-converter': 'Convert text or TXT files to JSON arrays, objects, or strings. Parse key-value pairs, CSV/TSV tables and JSON Lines; preserve IDs in your browser.',
         'json-to-text-converter': 'Convert JSON to TXT, readable outlines, flattened paths, key-value lines, keys, values or JSON Lines. Preserve large numbers with local processing.',
         'case-converter': 'Convert text to uppercase, lowercase, sentence case, or title case. Format writing, headings, and code snippets online for free.',
-        'pdf-metadata-editor': 'View and edit common PDF document-information fields, or clear supported fields before sharing. This is not a full PDF sanitization tool.',
+        'pdf-metadata-editor': 'View PDF metadata, edit document properties, remove supported fields, and batch-apply changes to multiple PDFs. Free browser-based tool.',
         'recipe-scaler': 'Scale recipe ingredients for more or fewer servings. Adjust quantities and fractions online, then review seasonings and cooking times.',
         'meta-description-generator': 'Draft meta description ideas from a page title and summary. Compare template-based variations, check character counts, and edit before publishing.',
         'meeting-cost-calculator': 'Track a meeting\'s live cost from participant hourly rates and elapsed time. Add attendees, pause or reset the timer, and view cost projections.',
-        'email-extractor': 'Extract email addresses from text or files. Group duplicates, filter domains, review source matches, and export results privately in your browser.'
+        'email-extractor': 'Extract email addresses from text or files. Group duplicates, filter domains, review source matches, and export results privately in your browser.',
+        'invoice-generator': 'Create invoices, estimates, quotes, and pro forma invoices online. Add your logo, itemized lines, tax, discounts, and payment details. Download a free PDF.'
       };
       for (const tool of categoryTools) {
         if (requiredShortDescriptions[tool.slug] && tool.seo?.metaDescription !== requiredShortDescriptions[tool.slug]) {
