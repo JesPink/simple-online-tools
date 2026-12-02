@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, product/passive-voice-v2]
   push:
-    branches: [main, seo/phase-2-sitemap-and-content-quality, product/passive-voice-benchmark-rebuild]
+    branches: [main, seo/phase-2-sitemap-and-content-quality, product/passive-voice-benchmark-rebuild, release/value-proposition-e2e-2026-12-02c]
 
 permissions:
   contents: read
@@ -44,6 +44,12 @@ jobs:
 
       - name: Run focused Invoice Generator desktop E2E tests
         run: npx playwright test --project="Desktop Chrome" tests/invoice-generator.spec.js
+
+      - name: Run Value Proposition Generator quality matrix on desktop
+        run: npx playwright test --project="Desktop Chrome" tests/value-proposition-quality-matrix.spec.js
+
+      - name: Run Value Proposition Generator quality matrix on mobile
+        run: npx playwright test --project="Mobile Chrome" tests/value-proposition-quality-matrix.spec.js
 
       - name: Run desktop regression tests
         run: npx playwright test --project="Desktop Chrome"
