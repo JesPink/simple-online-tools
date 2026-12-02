@@ -269,3 +269,18 @@ test.describe('Value Proposition Generator real-input quality matrix', () => {
     await expect(page.locator('#generation-notes')).toContainText('not supported');
   });
 });
+
+test('renders HTML-like source fields as text without creating markup', async ({ page }) => {
+  await page.goto('/tools/value-proposition-generator/');
+  await page.waitForLoadState('networkidle');
+  await fillInputs(page, {
+    audience: '<img src=x onerror=alert(1)> founders',
+    problem: 'manual reporting and duplicated work',
+    product: 'Report Helper',
+    feature: 'automated report drafts',
+    benefit: 'fewer manual steps'
+  });
+  await page.locator('#generate-btn').click();
+  await expect(page.locator('#results-container img')).toHaveCount(0);
+  await expect(page.locator('#results-container')).toContainText('<img src=x onerror=alert(1)> founders');
+});
