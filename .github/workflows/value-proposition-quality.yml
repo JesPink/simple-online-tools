@@ -1,0 +1,49 @@
+name: Value Proposition Generator quality audit
+
+on:
+  push:
+    branches: [audit/value-proposition-e2e-2026-12-02]
+
+permissions:
+  contents: read
+
+jobs:
+  value-proposition-quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit installed dependencies
+        run: npm audit --audit-level=low
+
+      - name: Build and validate generated SEO output
+        run: npm run build
+
+      - name: Run engine tests
+        run: npm run test:engine
+
+      - name: Install Chromium
+        run: npx playwright install chromium
+
+      - name: Run Value Proposition Generator quality matrix on desktop
+        run: npx playwright test --project="Desktop Chrome" tests/value-proposition-quality-matrix.spec.js
+
+      - name: Run Value Proposition Generator quality matrix on mobile
+        run: npx playwright test --project="Mobile Chrome" tests/value-proposition-quality-matrix.spec.js
+
+      - name: Run existing Value Proposition Generator desktop regression
+        run: npx playwright test --project="Desktop Chrome" tests/tools.spec.js --grep="Value Proposition Generator"
+
+      - name: Run existing Value Proposition Generator mobile regression
+        run: npx playwright test --project="Mobile Chrome" tests/tools.spec.js --grep="Value Proposition Generator"
