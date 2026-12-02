@@ -35,9 +35,9 @@
   },
   {
     "slug": "case-converter",
-    "title": "Case Converter | Uppercase, Lowercase & Text Case Tool",
-    "description": "Convert text to uppercase, lowercase, sentence case, or title case. Format writing, headings, and code snippets online for free.",
-    "keywords": "case converter, uppercase converter, lowercase converter, convert capital letters to lowercase, change text to uppercase, text case tool",
+    "title": "Case Converter | Uppercase, Title Case & camelCase",
+    "description": "Convert text to uppercase, lowercase, Title Case, camelCase, snake_case and more. Compare 12 formats and copy results online for free.",
+    "keywords": "case converter, letter case converter, text case converter, uppercase to lowercase converter, title case converter, sentence case converter, camel case converter, camelcase converter, pascal case converter, snake case converter, kebab case converter, constant case converter",
     "category": "text-tools",
     "primaryCategory": "text-and-writing",
     "tags": [
@@ -47,7 +47,7 @@
       "format",
       "coding"
     ],
-    "complexity": "simple",
+    "complexity": "medium",
     "privacy": "client-side",
     "type": "simple",
     "jsPath": "/tools/case-converter/index.js",
@@ -57,10 +57,10 @@
     ],
     "seo": {
       "focusKeyword": "case converter",
-      "metaTitle": "Case Converter – Change Text Case Online",
-      "metaDescription": "Convert text to uppercase, lowercase, sentence case, or title case. Format writing, headings, and code snippets online for free.",
+      "metaTitle": "Case Converter – Uppercase, Title Case & camelCase",
+      "metaDescription": "Convert text to uppercase, lowercase, Title Case, camelCase, snake_case and more. Compare 12 formats and copy results online for free.",
       "canonicalUrl": "/tools/case-converter/",
-      "lastModified": "2026-11-25",
+      "lastModified": "2026-11-30",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     }
