@@ -159,6 +159,7 @@ export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
 
     if (type === "canvas") {
       const canvas = {
+        customerSegment: inputs.audience,
         customerJobs: inputs.customerJob || "Not provided yet",
         customerPains: inputs.problem || "Not provided yet",
         customerGains: inputs.benefit || "Not provided yet",
