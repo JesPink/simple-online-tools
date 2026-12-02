@@ -889,8 +889,11 @@ test.describe('SEO content accuracy', () => {
 
     const content = page.locator('#tool-container .seo-content');
     await expect(content).toContainText('Combined hourly rate');
-    await expect(content).toContainText('elapsed time in hours');
-    await expect(content).toContainText('Not measured: Meeting quality, business value');
+    await expect(content).toContainText('meeting minutes ÷ 60');
+    await expect(content).toContainText('does not measure meeting quality');
+    await expect(content).toContainText('does not verify the value input');
+    await expect(content).toContainText('does not automatically add employer taxes');
+    await expect(content).toContainText('attendee or role names, pay rates, headcounts');
     await expect(content).not.toContainText('37% of their time in meetings');
     await expect(content).not.toContainText('Long-Term Meeting ROI Analysis');
   });
@@ -922,6 +925,8 @@ test.describe('Meeting Cost Calculator behavior', () => {
     const pausedTime = await page.locator('#timer-display').innerText();
     const pausedCost = await page.locator('#cost-display').innerText();
     await expect(page.locator('#participant-name')).toBeDisabled();
+    await expect(page.locator('#overhead-percent')).toBeDisabled();
+    await expect(page.locator('#estimated-value')).toBeEnabled();
 
     await page.waitForTimeout(1100);
     await expect(page.locator('#timer-display')).toHaveText(pausedTime);
@@ -936,6 +941,8 @@ test.describe('Meeting Cost Calculator behavior', () => {
     await expect(page.locator('#timer-display')).toHaveText('00:00:00');
     await expect(page.locator('#cost-display')).toContainText('0.00');
     await expect(page.locator('#participant-name')).toBeEnabled();
+    await expect(page.locator('#overhead-percent')).toBeEnabled();
+    await expect(page.locator('#estimated-value')).toBeEnabled();
   });
 
   test('reset formats zero cost in the selected currency', async ({ page }) => {
@@ -1112,5 +1119,175 @@ test.describe('PDF Metadata Editor end-to-end', () => {
     }));
     expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
     await expect(page.locator('#upload-area')).toBeVisible();
+  });
+});
+
+
+// ============================================================
+// MEETING COST CALCULATOR E2E REGRESSION COVERAGE
+// ============================================================
+
+test.describe('Meeting Cost Calculator expanded workflows', () => {
+  test('converts annual salary, supports role headcount, recurring forecasts, and user-entered ROI', async ({ page }) => {
+    await page.goto('/tools/meeting-cost-calculator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#rate-basis').selectOption('annual');
+    await expect(page.locator('#annual-hours-group')).toBeVisible();
+    await page.locator('#participant-name').fill('Product managers');
+    await page.locator('#hourly-rate').fill('104000');
+    await page.locator('#participant-count').fill('2');
+    await page.locator('#add-participant-btn').click();
+
+    await expect(page.locator('#participants-list')).toContainText('2 people');
+    await expect(page.locator('#participants-list')).toContainText('$50.00/hour per person');
+    await expect(page.locator('#results-container')).toContainText('$100.00');
+
+    await page.locator('#planned-duration').fill('60');
+    await page.locator('#occurrences-per-week').fill('2');
+    await page.locator('#weeks-per-year').fill('52');
+    await page.locator('#estimated-value').fill('500');
+
+    const results = page.locator('#results-container');
+    await expect(results).toContainText('$10,400.00');
+    await expect(results).toContainText('$866.67');
+    await expect(results).toContainText('400.0%');
+    await expect(results).toContainText('Based only on the value and cost assumptions entered');
+  });
+
+  test('includes optional prep, follow-up, overhead, and fixed expenses in the estimate', async ({ page }) => {
+    await page.goto('/tools/meeting-cost-calculator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#participant-name').fill('Consultant');
+    await page.locator('#hourly-rate').fill('60');
+    await page.locator('#add-participant-btn').click();
+    await page.locator('#planned-duration').fill('60');
+    await page.locator('#prep-minutes').fill('10');
+    await page.locator('#followup-minutes').fill('5');
+    await page.locator('#overhead-percent').fill('20');
+    await page.locator('#additional-expenses').fill('25');
+
+    const results = page.locator('#results-container');
+    await expect(results).toContainText('$115.00');
+    await expect(results).toContainText('Employer overhead (20%)');
+    await expect(results).toContainText('Other expenses');
+  });
+
+  test('finishes and saves a timed meeting, persists history, and exports CSV', async ({ page }) => {
+    await page.goto('/tools/meeting-cost-calculator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#meeting-title').fill('Weekly product review');
+    await page.locator('#participant-name').fill('Product manager');
+    await page.locator('#hourly-rate').fill('60');
+    await page.locator('#add-participant-btn').click();
+    await page.locator('#start-timer-btn').click();
+    await page.waitForTimeout(1200);
+    await page.locator('#pause-timer-btn').click();
+
+    const pausedTime = await page.locator('#timer-display').innerText();
+    await page.waitForTimeout(1100);
+    await expect(page.locator('#timer-display')).toHaveText(pausedTime);
+
+    await page.locator('#start-timer-btn').click();
+    await page.waitForTimeout(1100);
+    await page.locator('#finish-meeting-btn').click();
+
+    await expect(page.locator('.meeting-history-item')).toHaveCount(1);
+    await expect(page.locator('#history-container')).toContainText('Weekly product review');
+    await expect(page.locator('#meeting-status')).toContainText('saved in this browser');
+    await expect(page.locator('#finish-meeting-btn')).toBeDisabled();
+    await expect(page.locator('#estimated-value')).toBeDisabled();
+
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('simple-online-tools:meeting-cost-history:v1')));
+    expect(stored).toHaveLength(1);
+    expect(stored[0].title).toBe('Weekly product review');
+    expect(stored[0].durationMinutes).toBeGreaterThan(0);
+
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('.meeting-history-item')).toHaveCount(1);
+    await expect(page.locator('#history-container')).toContainText('Weekly product review');
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#export-history-btn').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('meeting-cost-history.csv');
+  });
+
+  test('keeps meeting history when the current timer is reset and clears it only on request', async ({ page }) => {
+    await page.goto('/tools/meeting-cost-calculator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#participant-name').fill('Analyst');
+    await page.locator('#hourly-rate').fill('40');
+    await page.locator('#add-participant-btn').click();
+    await page.locator('#start-timer-btn').click();
+    await page.waitForTimeout(1100);
+    await page.locator('#finish-meeting-btn').click();
+
+    await page.locator('#start-timer-btn').click();
+    await page.waitForTimeout(1100);
+    await page.locator('#reset-timer-btn').click();
+    await expect(page.locator('.meeting-history-item')).toHaveCount(1);
+
+    page.on('dialog', dialog => dialog.accept());
+    await page.locator('#clear-history-btn').click();
+    await expect(page.locator('.meeting-history-item')).toHaveCount(0);
+    await expect(page.locator('#export-history-btn')).toBeDisabled();
+  });
+
+  test('renders participant and meeting names as text rather than executable HTML', async ({ page }) => {
+    await page.goto('/tools/meeting-cost-calculator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#meeting-title').fill('<img src=x onerror="window.__meetingInjected=true">');
+    await page.locator('#participant-name').fill('<svg onload="window.__participantInjected=true">');
+    await page.locator('#hourly-rate').fill('60');
+    await page.locator('#add-participant-btn').click();
+
+    await expect(page.locator('#participants-list img, #participants-list svg')).toHaveCount(0);
+    await expect(page.locator('#participants-list')).toContainText('<svg');
+    expect(await page.evaluate(() => window.__participantInjected)).toBeUndefined();
+  });
+
+
+
+  test('retains visible history when browser storage refuses a clear request', async ({ page }) => {
+    await page.goto('/tools/meeting-cost-calculator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#participant-name').fill('Analyst');
+    await page.locator('#hourly-rate').fill('40');
+    await page.locator('#add-participant-btn').click();
+    await page.locator('#start-timer-btn').click();
+    await page.waitForTimeout(1100);
+    await page.locator('#finish-meeting-btn').click();
+    await expect(page.locator('.meeting-history-item')).toHaveCount(1);
+
+    await page.evaluate(() => {
+      Storage.prototype.removeItem = function () {
+        throw new DOMException('Storage is unavailable', 'SecurityError');
+      };
+    });
+    page.on('dialog', dialog => dialog.accept());
+    await page.locator('#clear-history-btn').click();
+
+    await expect(page.locator('.meeting-history-item')).toHaveCount(1);
+    await expect(page.locator('#meeting-status')).toContainText('still available');
+  });
+
+  test('uses currency-specific precision for zero-decimal currencies', async ({ page }) => {
+    await page.goto('/tools/meeting-cost-calculator/');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#currency-select').selectOption('JPY');
+    await page.locator('#participant-name').fill('Engineer');
+    await page.locator('#hourly-rate').fill('100');
+    await page.locator('#add-participant-btn').click();
+
+    await expect(page.locator('#participants-list')).toContainText('¥100/hour per person');
+    await expect(page.locator('#results-container')).toContainText('¥100');
   });
 });
