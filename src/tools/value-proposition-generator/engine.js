@@ -137,7 +137,7 @@ export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
     if (!FOCUS[type]) continue;
     if (focus !== "all" && !FOCUS[type].includes(focus) && format === "all") continue;
     if (type === "proofLed" && !inputs.proof) continue;
-    if (type === "usp" && !inputs.differentiator) continue;
+    if (type === "usp" && (!inputs.alternative || !inputs.differentiator)) continue;
 
     if (type === "canvas") {
       const canvas = {
@@ -228,7 +228,9 @@ export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
   }
   if (!inputs.differentiator) notes.push("Add a meaningful, customer-relevant difference to generate USP-specific drafts.");
   if (inputs.alternative && !inputs.differentiator) notes.push("You named an alternative; add your verified difference before making a comparison.");
-  if (inputs.differentiator && !inputs.alternative) notes.push("Add the main alternative customers use for a more specific comparison.");
+  if (inputs.differentiator && !inputs.alternative) notes.push("Add the main alternative customers use before generating a USP comparison.");
+  if (format !== "all" && !FOCUS[format]) notes.push("The selected output format is not supported. Choose a listed format.");
+  if (focus !== "all" && !["problem", "feature", "benefit", "differentiation"].includes(focus)) notes.push("The selected message focus is not supported. Choose a listed focus.");
   if (!inputs.proof) notes.push("Add a customer quote, measured result, case study, or other evidence for proof-led messaging.");
 
   return { drafts, missing: [], notes, totalAvailable: candidates.length };
