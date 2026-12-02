@@ -1,9 +1,9 @@
 [
   {
     "slug": "word-counter",
-    "title": "Word Counter | Free Character & Text Analysis Tool",
-    "description": "Count words, characters, sentences, paragraphs, and unique words instantly. Perfect for essays, blogs, and SEO content analysis. Free online tool.",
-    "keywords": "unique words counter, paragraph counter, website word count checker, word counter, character counter, unique word counter, text analysis",
+    "title": "Word Counter | Count Words, Characters & Reading Time",
+    "description": "Free online word counter for words, characters, sentences and paragraphs. Set custom limits, estimate reading time, review word frequency and export CSV.",
+    "keywords": "word counter, online word counter, word count tool, word count checker, character counter, character count online, letter counter, letter count, number counter, symbol counter, sentence counter, paragraph counter, essay word counter, word limit checker, reading time calculator, word frequency counter",
     "category": "text-tools",
     "primaryCategory": "text-and-writing",
     "tags": [
@@ -13,7 +13,7 @@
       "seo",
       "counter"
     ],
-    "complexity": "simple",
+    "complexity": "medium",
     "privacy": "client-side",
     "type": "simple",
     "jsPath": "/tools/word-counter/index.js",
@@ -24,11 +24,11 @@
       "email-extractor"
     ],
     "seo": {
-      "focusKeyword": "unique words counter",
-      "metaTitle": "Word Counter Online – Count Words & Characters",
-      "metaDescription": "Count words, characters, sentences, paragraphs, and unique words instantly. Perfect for essays, blogs, and SEO content analysis. Free online tool.",
+      "focusKeyword": "word counter",
+      "metaTitle": "Word Counter & Letter Counter Online | Free Tool",
+      "metaDescription": "Count words, letters, characters, numbers, and symbols online. Check sentences, paragraphs, reading time, word limits, and export a detailed report.",
       "canonicalUrl": "/tools/word-counter/",
-      "lastModified": "2026-11-25",
+      "lastModified": "2026-11-30",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     }
