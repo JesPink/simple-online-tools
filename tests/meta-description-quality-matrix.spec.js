@@ -35,7 +35,7 @@ const cases = [
     name: 'Sparse / weak summary',
     title: 'Best Running Shoes for Beginners',
     keyword: 'running shoes for beginners',
-    summary: 'Running shoes for beginners with comfort and quality.'
+    summary: 'Comfortable shoes for beginners.'
   },
   {
     name: 'Long source sentence',
