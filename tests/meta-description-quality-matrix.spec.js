@@ -63,7 +63,7 @@ function simpleQualityReview(drafts, title) {
       text,
       characters: length,
       titleTermCoverage: Number(titleCoverage.toFixed(2)),
-      withinSuggestedRange: length >= 120 && length <= 160,
+      withinSuggestedRange: length >= 70 && length <= 160,
       completeSentence: /[.!?]$/.test(text)
     };
   });
@@ -114,7 +114,8 @@ test.describe('Meta Description Generator real-input quality matrix', () => {
         for (const draft of drafts) {
           expect(item.summary).toContain(draft.endsWith('.') ? draft.slice(0, -1) : draft);
           expect(draft).toMatch(/[.!?]$/);
-          expect(Array.from(draft).length).toBeLessThanOrEqual(320);
+          expect(Array.from(draft).length).toBeGreaterThanOrEqual(70);
+          expect(Array.from(draft).length).toBeLessThanOrEqual(160);
         }
       }
     });
