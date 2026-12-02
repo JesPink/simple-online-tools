@@ -43,6 +43,24 @@ test("does not invent a unique comparison without a supplied differentiator", ()
   assert.ok(result.notes.some(note => note.includes("meaningful, customer-relevant difference")));
 });
 
+test("does not generate USP comparisons without a named alternative", () => {
+  const result = generateValuePropositionDrafts({
+    ...base,
+    differentiator: "booking rules tailored to each service"
+  }, { format: "usp", count: 3 });
+  assert.deepEqual(result.drafts, []);
+  assert.ok(result.notes.some(note => note.includes("main alternative customers use")));
+});
+
+test("normalizes common verb-form benefits into readable outcome phrases", () => {
+  const result = generateValuePropositionDrafts({
+    ...base,
+    benefit: "reduce manual steps"
+  }, { format: "proposition", count: 1 });
+  assert.match(result.drafts[0].text, /reducing manual steps/i);
+  assert.doesNotMatch(result.drafts[0].text, /support reduce manual steps/i);
+});
+
 test("creates a customer jobs, pains, and gains fit hypothesis", () => {
   const result = generateValuePropositionDrafts({
     ...base,
