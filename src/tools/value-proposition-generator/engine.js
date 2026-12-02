@@ -103,6 +103,24 @@ function clean(value) {
   return String(value ?? "").trim().replace(/\s+/g, " ").replace(/\s+([,.;!?])/g, "$1");
 }
 
+function outcomePhrase(value) {
+  const text = clean(value);
+  const match = text.match(/^(?:to\\s+)?([a-z]+)(\\b.*)$/i);
+  if (!match) return text;
+  const gerunds = {
+    reduce: "reducing", save: "saving", improve: "improving", increase: "increasing",
+    decrease: "decreasing", avoid: "avoiding", simplify: "simplifying", manage: "managing",
+    track: "tracking", organize: "organizing", organise: "organising", automate: "automating",
+    streamline: "streamlining", prevent: "preventing", eliminate: "eliminating",
+    shorten: "shortening", speed: "speeding", cut: "cutting", lower: "lowering",
+    raise: "raising", deliver: "delivering", create: "creating", provide: "providing",
+    find: "finding", gain: "gaining", maintain: "maintaining", coordinate: "coordinating",
+    plan: "planning", grow: "growing"
+  };
+  const gerund = gerunds[match[1].toLowerCase()];
+  return gerund ? gerund + match[2] : text;
+}
+
 function scoreDraft(draft, inputs) {
   const text = draft.text.toLocaleLowerCase();
   const length = Array.from(draft.text).length;
@@ -172,7 +190,7 @@ export function generateValuePropositionDrafts(rawInputs = {}, options = {}) {
     const formulas = FORMULAS[type];
     if (!formulas) continue;
     formulas.forEach((build, index) => {
-      const text = build(inputs).replace(/\s+/g, " ").trim();
+      const text = build({ ...inputs, benefit: outcomePhrase(inputs.benefit) }).replace(/\s+/g, " ").trim();
       if (text && Array.from(text).length <= MAX_DRAFT_LENGTH && !candidates.some(item => item.text.toLowerCase() === text.toLowerCase())) {
         candidates.push({
           id: `${type}-${index + 1}`,
