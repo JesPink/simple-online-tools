@@ -82,7 +82,7 @@ else {
         'email-extractor': 'Extract email addresses from text or files. Group duplicates, filter domains, review source matches, and export results privately in your browser.',
         'value-proposition-generator': 'Create value proposition statements, USP comparisons, headlines, and a Value Proposition Canvas from customer problems, benefits, and supplied evidence.',
         'invoice-generator': 'Create invoices, estimates, quotes, and pro forma invoices online. Add your logo, itemized lines, tax, discounts, and payment details. Download a free PDF.',
-        'word-counter': 'Count words, letters, characters, numbers, and symbols online. Check sentences, paragraphs, reading time, word limits, and export a detailed report.'
+        'word-counter': 'Free online word and character counter. Count letters, spaces, numbers, symbols, sentences and paragraphs; check reading time and limits, and export CSV.'
       };
       for (const tool of categoryTools) {
         if (requiredShortDescriptions[tool.slug] && tool.seo?.metaDescription !== requiredShortDescriptions[tool.slug]) {

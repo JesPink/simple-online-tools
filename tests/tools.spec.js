@@ -68,7 +68,20 @@ test.describe('Word Counter Functionality', () => {
 });
 
 test.describe('Word Counter extended E2E', () => {
-  test('updates accurate word, character, sentence and paragraph statistics', async ({ page }) => {
+test('targets the supported word and character counter search intent', async ({ page }) => {
+    await page.goto('/tools/word-counter/');
+    await page.waitForLoadState('networkidle');
+
+    expect(await page.locator('title').textContent()).toBe('Word Counter & Character Counter Online | Free Tool');
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(description).toContain('word and character counter');
+    expect(description.length).toBeLessThanOrEqual(155);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('.word-counter-tool .seo-content h2').first()).toHaveText('Free Online Word Counter and Character Counter');
+    await expect(page.locator('.word-counter-tool .seo-content')).toContainText('Online Character Counter: Count Characters With or Without Spaces');
+  });
+
+    test('updates accurate word, character, sentence and paragraph statistics', async ({ page }) => {
     await page.goto('/tools/word-counter/');
     await page.waitForLoadState('networkidle');
     await page.locator('#text-input').fill('Hello, world! This is a test.\n\nA second paragraph.');
@@ -410,7 +423,17 @@ test.describe('Invoice Generator Functionality', () => {
 // ============================================================
 
 test.describe('Passive Voice Detector Functionality', () => {
-  test('should have analyze button', async ({ page }) => {
+  test('renders exactly one visible semantic H1 without changing the tool header', async ({ page }) => {
+    await page.goto('/tools/passive-voice-detector/');
+    await page.waitForLoadState('networkidle');
+
+    const heading = page.locator('#tool-container .tool-header h1');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveText('Passive Voice Detector');
+  });
+
+    test('should have analyze button', async ({ page }) => {
     await page.goto('/tools/passive-voice-detector/');
     await page.waitForLoadState('networkidle');
     
