@@ -213,6 +213,8 @@ export function render() {
           <h2>Forecast Weekly, Monthly, and Annual Meeting Costs</h2>
           <p>Set a planned meeting duration, the number of occurrences per week, and the number of weeks per year. The calculator estimates the cost per meeting, weekly total, average monthly cost, and annual total using your current attendee rates and cost assumptions. The forecast is a scenario, not a prediction that the meeting will occur exactly as scheduled.</p>
           <p>For a recurring meeting, compare different durations or attendee groups to understand how schedule changes affect the projected cost. The calculator does not connect to calendars or automatically detect attendance.</p>
+          <h3>Worked example: weekly meeting cost over a year</h3>
+          <p>Suppose four employees each have an hourly rate of $50 and attend a 30-minute meeting twice a week for 48 weeks. Their combined hourly rate is $200, so each meeting costs $100 in attendee time. That is $200 per week and $9,600 per year ($200 × 2 meetings × 48 weeks), or an average of $800 per month ($9,600 ÷ 12). This example excludes preparation, follow-up, overhead, and other expenses; add those separately when they apply.</p>
 
           <h2>Meeting ROI Calculator: Estimate Value Against Cost</h2>
           <p>If you can estimate the financial value created or costs avoided by a meeting, enter that amount to compare it with the estimated meeting cost. The calculator reports net value (estimated value minus meeting cost) and estimated ROI:</p>
