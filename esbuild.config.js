@@ -1052,6 +1052,10 @@ function extractCriticalToolCSS(toolCSS, toolSlug) {
 // Extract SEO content from tool's render() function during build
 // Helper function to extract content from nested divs properly
 function extractNestedDivContent(content, className) {
+  // SEO article wrappers are currently a mix of <div> and <section>.
+  // Extract the matching element regardless of its wrapper tag so static
+  // crawlable content is not silently omitted from generated tool HTML.
+  const escapedClassName = className.replace(/[.*+?^${}()|[\]\\]/g, '\\function extractNestedDivContent(content, className) {
   const openTag = `<div class="${className}">`;
   const openTagIndex = content.indexOf(openTag);
   
@@ -1085,6 +1089,31 @@ function extractNestedDivContent(content, className) {
     }
   }
   
+  return null;
+}');
+  const openingTagPattern = new RegExp(
+    `<([a-z][a-z0-9-]*)\\b(?=[^>]*\\bclass=["'][^"']*(?:^|\\s)${escapedClassName}(?:\\s|$)[^"']*["'])[^>]*>`,
+    'i'
+  );
+  const openingMatch = openingTagPattern.exec(content);
+  if (!openingMatch) return null;
+
+  const tagName = openingMatch[1];
+  const contentStart = openingMatch.index + openingMatch[0].length;
+  const tagPattern = new RegExp(`</?${tagName}\\b[^>]*>`, 'gi');
+  tagPattern.lastIndex = contentStart;
+  let depth = 1;
+  let match;
+
+  while ((match = tagPattern.exec(content)) !== null) {
+    if (/^<\\//.test(match[0])) {
+      depth--;
+      if (depth === 0) return content.substring(contentStart, match.index).trim();
+    } else if (!/\\/\\s*>$/.test(match[0])) {
+      depth++;
+    }
+  }
+
   return null;
 }
 
