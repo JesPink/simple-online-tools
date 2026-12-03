@@ -1152,6 +1152,35 @@ test.describe('SEO content accuracy', () => {
     await expect(content).not.toContainText('completely safe for sensitive documents');
   });
 
+  test('priority tool pages align search snippets and explanations with shipped capabilities', async ({ page }) => {
+    await page.goto('/tools/passive-voice-detector/');
+    await page.waitForLoadState('networkidle');
+    expect(await page.locator('title').textContent()).toMatch(/^Free Passive Voice Detector/);
+    const passiveDescription = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(passiveDescription).toContain('passive-voice patterns');
+    await expect(page.locator('.passive-voice-detector-tool .seo-content h2').first()).toHaveText('Free Online Passive Voice Detector and Checker');
+
+    await page.goto('/tools/value-proposition-generator/');
+    await page.waitForLoadState('networkidle');
+    expect(await page.locator('title').textContent()).toMatch(/^Value Proposition Generator/);
+    const valueContent = page.locator('.value-proposition-generator-tool .seo-content');
+    await expect(valueContent).toContainText('not an AI model');
+    await expect(valueContent).toContainText('Choosing a Value Proposition Generator Output Format');
+    await expect(valueContent).toContainText('USP comparison');
+    await expect(valueContent).toContainText('Evidence-led statement');
+    await expect(valueContent).toContainText('Value Proposition Canvas');
+
+    await page.goto('/tools/meeting-cost-calculator/');
+    await page.waitForLoadState('networkidle');
+    expect(await page.locator('title').textContent()).toMatch(/^Meeting Cost Calculator/);
+    const meetingContent = page.locator('.meeting-cost-calculator-tool .seo-content');
+    await expect(meetingContent).toContainText('Worked example: weekly meeting cost over a year');
+    await expect(meetingContent).toContainText('$100 in attendee time');
+    await expect(meetingContent).toContainText('$200 per week');
+    await expect(meetingContent).toContainText('$9,600 per year');
+    await expect(meetingContent).toContainText('$800 per month');
+  });
+
   test('tool pages do not emit generic HowTo structured data', async ({ page }) => {
     await page.goto('/tools/word-counter/');
     await page.waitForLoadState('networkidle');

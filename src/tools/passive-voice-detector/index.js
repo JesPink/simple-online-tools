@@ -62,7 +62,7 @@ export function render() {
         </div>
       
       <div class="seo-content">
-        <h2>Free Online Passive Voice Checker and Detector</h2>
+        <h2>Free Online Passive Voice Detector and Checker</h2>
         <p>Use this free passive voice checker to review English text for common passive-voice patterns. Paste or type your writing, select <strong>Analyze Text</strong>, and review highlighted sentences, construction counts, and explanations. For supported simple, modal, and perfect passive constructions with an explicit actor, preview and apply an active-voice rewrite. When several safe rewrites are available, you can apply them together and undo the entire batch.</p>
         <p>The summary separates sentences containing passive voice from the passive constructions detected within them. A sentence is counted once if it contains one or more passive constructions, so the sentence rate is not a measure of how much of the text is passive.</p>
         <p>The detector is a quick first-pass editing aid, not a complete grammar checker. It uses browser-based word and pattern matching, so it can miss passive constructions and flag phrases that are not passive in context. Treat each highlight as a prompt to review the sentence—not an instruction to remove every passive construction.</p>

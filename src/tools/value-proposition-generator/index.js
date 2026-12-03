@@ -128,6 +128,19 @@ export function render() {
             <li><strong>Generate and refine:</strong> compare the draft variations, rewrite awkward wording, and keep only statements supported by evidence.</li>
           </ol>
 
+          <h2>Choosing a Value Proposition Generator Output Format</h2>
+          <p>Choose a format based on where you plan to use the message and what information you can support:</p>
+          <ul>
+            <li><strong>Value proposition statement:</strong> connect the intended audience, customer problem, product, feature, and benefit in a clear positioning sentence.</li>
+            <li><strong>Homepage headline:</strong> create a shorter first-screen message that puts the product and its most relevant feature or benefit up front.</li>
+            <li><strong>Elevator pitch:</strong> explain the audience, problem, product, and solution in a compact introduction.</li>
+            <li><strong>Before-and-after message:</strong> contrast the customer's current problem with the workflow or support the product offers.</li>
+            <li><strong>USP comparison:</strong> compare your offer with a named alternative only after you provide both that alternative and a meaningful differentiator. The generator does not decide which product is better.</li>
+            <li><strong>Evidence-led statement:</strong> format proof you supply into a draft. The tool does not verify studies, testimonials, or performance claims.</li>
+            <li><strong>Value Proposition Canvas:</strong> organize the customer segment, jobs, pains, gains, products and services, pain relievers, and gain creators. Treat the canvas as a hypothesis to validate, not proof of product-market fit.</li>
+          </ul>
+          <p>The same inputs can support different formats, but the output is still a template-based draft. Select the format that matches the job, then edit it using customer language and evidence.</p>
+
           <h2>Value Proposition vs. Unique Selling Proposition (USP)</h2>
           <p>A value proposition explains the value a customer can expect: who the offer is for, what problem it addresses, and what benefit it provides. A unique selling proposition (USP) focuses more specifically on the distinctive reason to choose one offer over alternatives. The ideas overlap, but they are not interchangeable: a useful value proposition does not need to claim that a product is completely unique.</p>
           <p>This generator can help draft either type of message when you supply a real differentiator in the feature or benefit fields. It does not discover that differentiator for you. Compare your draft with competing offers and customer feedback before describing something as unique, faster, cheaper, or better.</p>
