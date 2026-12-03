@@ -1072,34 +1072,33 @@ test.describe('Recipe Scaler E2E', () => {
 // ============================================================
 
 test.describe('SEO content accuracy', () => {
-  test('meta description drafts use supplied details without fabricated claims', async ({ page }) => {
+  test('meta description drafts select relevant source sentences without fabricated claims', async ({ page }) => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
 
-    await page.locator('#page-title').fill('Remote Work Policy');
-    await page.locator('#content-summary').fill('Explains eligibility, equipment, and communication expectations for remote employees.');
+    const title = 'Remote Work Policy';
+    const first = 'The policy explains eligibility, equipment, and communication expectations for remote employees.';
+    const second = 'Managers can review approval steps and guidance for hybrid schedules.';
+    await page.locator('#page-title').fill(title);
+    await page.locator('#content-summary').fill(first + ' ' + second);
     await page.locator('#target-keyword').fill('remote work policy');
-    await page.locator('#tone-select').selectOption('urgent');
     await page.locator('#generate-btn').click();
 
-    const draft = page.locator('.meta-text').first();
-    const summary = 'Explains eligibility, equipment, and communication expectations for remote employees.';
-    await expect(draft).toHaveText(summary);
-    await expect(page.locator('#length-status')).toContainText('Google');
-
+    await expect(page.locator('.meta-text').first()).toHaveText(first);
+    await expect(page.locator('#length-status')).toContainText('Common drafting range');
     await page.locator('#show-more-btn').click();
-    const alternatives = page.locator('.variant-text');
-    await expect(alternatives).toHaveCount(2);
-    await expect(alternatives.nth(0)).toHaveText('Remote Work Policy: ' + summary);
-    await expect(alternatives.nth(1)).toHaveText('Find remote work policy. ' + summary);
-    await expect(page.locator('.variant-score')).toHaveCount(0);
+    await expect(page.locator('.variant-option')).toHaveCount(2);
+    await expect(page.locator('.variant-text').first()).toHaveText(second);
+    await expect(page.locator('.meta-preview')).not.toContainText(/trusted by thousands|guaranteed results/i);
   });
 
   test('meta generator preserves literal backslash sequences in summaries', async ({ page }) => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
 
-    const summary = String.raw`Keep \s+ and C:\temp\files exactly as written.`;
+    const title = 'Windows Path Guide';
+    const summary = String.raw`Keep \s+ and C:\temp\files exactly as written in this Windows path example.`;
+    await page.locator('#page-title').fill(title);
     await page.locator('#content-summary').fill(summary);
     await page.locator('#generate-btn').click();
 
@@ -1591,5 +1590,49 @@ test.describe('Meeting Cost Calculator expanded workflows', () => {
 
     await expect(page.locator('#participants-list')).toContainText('¥100/hour per person');
     await expect(page.locator('#results-container')).toContainText('¥100');
+  });
+});
+
+
+test.describe('Meta Description Generator HTML import E2E', () => {
+  test('extracts raw HTML title and description locally and reports duplicate tags', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#checker-tab').click();
+    const htmlImport = page.locator('details.html-import');
+    await htmlImport.locator('summary').click();
+    await expect(page.locator('#html-source')).toBeVisible();
+
+    const source = '<!doctype html><html><head>' +
+      '<title>Indoor Herb Gardening Guide</title>' +
+      '<meta name="description" content="Learn how to grow fresh herbs indoors with practical care tips.">' +
+      '<meta name="description" content="A second description for duplicate detection.">' +
+      '</head><body></body></html>';
+
+    await page.locator('#html-source').fill(source);
+    await page.locator('#extract-html-btn').click();
+
+    await expect(page.locator('#check-title')).toHaveValue('Indoor Herb Gardening Guide');
+    await expect(page.locator('#check-description')).toHaveValue(
+      'Learn how to grow fresh herbs indoors with practical care tips.'
+    );
+    await expect(page.locator('#import-status')).toContainText('multiple meta description tags (2)');
+    await expect(page.locator('#check-results')).toContainText('Title tag — 27 characters');
+    await expect(page.locator('#check-results')).toContainText('Meta description — 63 characters');
+  });
+
+  test('rejects empty pasted HTML without changing checker fields', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#checker-tab').click();
+    await page.locator('#check-title').fill('Existing title');
+    const htmlImport = page.locator('details.html-import');
+    await htmlImport.locator('summary').click();
+    await expect(page.locator('#html-source')).toBeVisible();
+    await page.locator('#html-source').fill('   ');
+    await page.locator('#extract-html-btn').click();
+
+    await expect(page.locator('#import-status')).toHaveText('Paste HTML source first.');
+    await expect(page.locator('#check-title')).toHaveValue('Existing title');
   });
 });
