@@ -1076,7 +1076,7 @@ test.describe('SEO content accuracy', () => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
     const description = await page.locator('meta[name="description"]').getAttribute('content');
-    expect(description).toContain('source-based options');
+    expect(description).toContain('source-based meta descriptions');
     expect(description).not.toContain('template-based variations');
 
     const title = 'Remote Work Policy';
