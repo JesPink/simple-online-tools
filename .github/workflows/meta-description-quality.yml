@@ -1,0 +1,91 @@
+name: SEO and tool regression checks
+
+on:
+  pull_request:
+    branches: [main, product/passive-voice-v2]
+  push:
+    branches: [main, seo/phase-2-sitemap-and-content-quality, product/passive-voice-benchmark-rebuild, release/value-proposition-e2e-2026-12-02c]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit installed dependencies
+        run: npm audit --audit-level=low
+
+      - name: Build and validate generated SEO output
+        run: npm run build
+
+      - name: Run passive voice engine benchmark
+        run: npm run test:engine
+
+      - name: Run Meta Description Generator engine tests
+        run: node --test tests/meta-description-engine.test.js
+
+      - name: Install Chromium
+        # GitHub-hosted Ubuntu runners include Chromium's system libraries; avoid refreshing third-party apt feeds.
+        run: npx playwright install chromium
+
+      - name: Run Meta Description Generator real-input quality matrix on desktop
+        run: npx playwright test --project="Desktop Chrome" tests/meta-description-quality-matrix.spec.js
+
+      - name: Run Meta Description Generator real-input quality matrix on mobile
+        run: npx playwright test --project="Mobile Chrome" tests/meta-description-quality-matrix.spec.js
+
+      - name: Run Invoice Generator calculation engine tests
+        run: node --test tests/invoice-generator-engine.test.js
+
+      - name: Run focused Invoice Generator desktop E2E tests
+        run: npx playwright test --project="Desktop Chrome" tests/invoice-generator.spec.js
+
+      - name: Run Value Proposition Generator quality matrix on desktop
+        run: npx playwright test --project="Desktop Chrome" tests/value-proposition-quality-matrix.spec.js
+
+      - name: Run Value Proposition Generator quality matrix on mobile
+        run: npx playwright test --project="Mobile Chrome" tests/value-proposition-quality-matrix.spec.js
+
+      - name: Run desktop regression tests
+        run: npx playwright test --project="Desktop Chrome"
+
+      - name: Run passive detector mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/foundation.spec.js tests/tools.spec.js --grep="passive-voice-detector|Passive Voice Detector"
+
+      - name: Run PDF Metadata Editor mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/tools.spec.js --grep="PDF Metadata Editor end-to-end"
+
+      - name: Run Email Extractor mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/email-extractor.spec.js
+
+      - name: Run text and JSON converter mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/text-json-converters.spec.js
+
+      - name: Run Invoice Generator mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/invoice-generator.spec.js
+
+      - name: Run Word Counter mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/tools.spec.js --grep="Word Counter"
+
+      - name: Run Case Converter mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/foundation.spec.js tests/tools.spec.js --grep="case-converter|Case Converter"
+
+      - name: Run Recipe Scaler mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/tools.spec.js --grep="Recipe Scaler"
+
+      - name: Run meeting cost calculator mobile regression tests
+        run: npx playwright test --project="Mobile Chrome" tests/tools.spec.js --grep="Meeting Cost Calculator"
