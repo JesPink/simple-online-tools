@@ -1617,7 +1617,8 @@ test.describe('Meta Description Generator HTML import E2E', () => {
       'Learn how to grow fresh herbs indoors with practical care tips.'
     );
     await expect(page.locator('#import-status')).toContainText('multiple meta description tags (2)');
-    await expect(page.locator('#check-results')).toContainText('Indoor Herb Gardening Guide');
+    await expect(page.locator('#check-results')).toContainText('Title tag — 27 characters');
+    await expect(page.locator('#check-results')).toContainText('Meta description — 63 characters');
   });
 
   test('rejects empty pasted HTML without changing checker fields', async ({ page }) => {
