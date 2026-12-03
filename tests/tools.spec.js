@@ -1599,6 +1599,9 @@ test.describe('Meta Description Generator HTML import E2E', () => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
     await page.locator('#checker-tab').click();
+    const htmlImport = page.locator('details.html-import');
+    await htmlImport.locator('summary').click();
+    await expect(page.locator('#html-source')).toBeVisible();
 
     const source = '<!doctype html><html><head>' +
       '<title>Indoor Herb Gardening Guide</title>' +
@@ -1622,6 +1625,9 @@ test.describe('Meta Description Generator HTML import E2E', () => {
     await page.waitForLoadState('networkidle');
     await page.locator('#checker-tab').click();
     await page.locator('#check-title').fill('Existing title');
+    const htmlImport = page.locator('details.html-import');
+    await htmlImport.locator('summary').click();
+    await expect(page.locator('#html-source')).toBeVisible();
     await page.locator('#html-source').fill('   ');
     await page.locator('#extract-html-btn').click();
 
