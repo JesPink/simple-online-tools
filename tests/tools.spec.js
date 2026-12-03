@@ -1592,3 +1592,40 @@ test.describe('Meeting Cost Calculator expanded workflows', () => {
     await expect(page.locator('#results-container')).toContainText('¥100');
   });
 });
+
+
+test.describe('Meta Description Generator HTML import E2E', () => {
+  test('extracts raw HTML title and description locally and reports duplicate tags', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#checker-tab').click();
+
+    const source = '<!doctype html><html><head>' +
+      '<title>Indoor Herb Gardening Guide</title>' +
+      '<meta name="description" content="Learn how to grow fresh herbs indoors with practical care tips.">' +
+      '<meta name="description" content="A second description for duplicate detection.">' +
+      '</head><body></body></html>';
+
+    await page.locator('#html-source').fill(source);
+    await page.locator('#extract-html-btn').click();
+
+    await expect(page.locator('#check-title')).toHaveValue('Indoor Herb Gardening Guide');
+    await expect(page.locator('#check-description')).toHaveValue(
+      'Learn how to grow fresh herbs indoors with practical care tips.'
+    );
+    await expect(page.locator('#import-status')).toContainText('multiple meta description tags (2)');
+    await expect(page.locator('#check-results')).toContainText('Indoor Herb Gardening Guide');
+  });
+
+  test('rejects empty pasted HTML without changing checker fields', async ({ page }) => {
+    await page.goto('/tools/meta-description-generator/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#checker-tab').click();
+    await page.locator('#check-title').fill('Existing title');
+    await page.locator('#html-source').fill('   ');
+    await page.locator('#extract-html-btn').click();
+
+    await expect(page.locator('#import-status')).toHaveText('Paste HTML source first.');
+    await expect(page.locator('#check-title')).toHaveValue('Existing title');
+  });
+});
