@@ -430,7 +430,7 @@ test.describe('Passive Voice Detector Functionality', () => {
     const heading = page.locator('h1');
     await expect(heading).toHaveCount(1);
     await expect(heading).toBeVisible();
-    await expect(heading).toHaveText('Passive Voice Detector | Free Grammar Checker Tool');
+    await expect(heading).toHaveText('Passive Voice Detector');
   });
 
     test('should have analyze button', async ({ page }) => {
