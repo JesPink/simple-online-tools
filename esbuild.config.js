@@ -1053,54 +1053,17 @@ function extractCriticalToolCSS(toolCSS, toolSlug) {
 // Helper function to extract content from nested divs properly
 function extractNestedDivContent(content, className) {
   // SEO article wrappers are currently a mix of <div> and <section>.
-  // Extract the matching element regardless of its wrapper tag so static
-  // crawlable content is not silently omitted from generated tool HTML.
-  const escapedClassName = className.replace(/[.*+?^${}()|[\]\\]/g, '\\function extractNestedDivContent(content, className) {
-  const openTag = `<div class="${className}">`;
-  const openTagIndex = content.indexOf(openTag);
-  
-  if (openTagIndex === -1) {
-    return null;
-  }
-  
-  let divCount = 0;
-  let contentStart = openTagIndex + openTag.length;
-  let currentIndex = contentStart;
-  
-  // Track opening and closing div tags to find the correct matching closing tag
-  while (currentIndex < content.length) {
-    const nextOpenDiv = content.indexOf('<div', currentIndex);
-    const nextCloseDiv = content.indexOf('</div>', currentIndex);
-    
-    if (nextCloseDiv === -1) break;
-    
-    if (nextOpenDiv !== -1 && nextOpenDiv < nextCloseDiv) {
-      // Found opening div before closing div
-      divCount++;
-      currentIndex = nextOpenDiv + 4; // Move past '<div'
-    } else {
-      // Found closing div
-      if (divCount === 0) {
-        // This is our matching closing tag
-        return content.substring(contentStart, nextCloseDiv).trim();
-      }
-      divCount--;
-      currentIndex = nextCloseDiv + 6; // Move past '</div>'
-    }
-  }
-  
-  return null;
-}');
-  const openingTagPattern = new RegExp(
-    `<([a-z][a-z0-9-]*)\\b(?=[^>]*\\bclass=["'][^"']*(?:^|\\s)${escapedClassName}(?:\\s|$)[^"']*["'])[^>]*>`,
-    'i'
-  );
-  const openingMatch = openingTagPattern.exec(content);
-  if (!openingMatch) return null;
+  // Extract either wrapper so static crawlable content is not silently omitted.
+  const candidates = [`<div class="${className}">`, `<section class="${className}">`];
+  const openingTag = candidates
+    .map(tag => ({ tag, index: content.indexOf(tag) }))
+    .filter(item => item.index !== -1)
+    .sort((a, b) => a.index - b.index)[0];
+  if (!openingTag) return null;
 
-  const tagName = openingMatch[1];
-  const contentStart = openingMatch.index + openingMatch[0].length;
-  const tagPattern = new RegExp(`</?${tagName}\\b[^>]*>`, 'gi');
+  const tagName = openingTag.tag.startsWith('<section') ? 'section' : 'div';
+  const contentStart = openingTag.index + openingTag.tag.length;
+  const tagPattern = new RegExp('</?' + tagName + '\\b[^>]*>', 'gi');
   tagPattern.lastIndex = contentStart;
   let depth = 1;
   let match;
