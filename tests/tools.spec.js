@@ -1097,7 +1097,7 @@ test.describe('SEO content accuracy', () => {
     await page.waitForLoadState('networkidle');
 
     const title = 'Windows Path Guide';
-    const summary = String.raw`Keep \\s+ and C:\\temp\\files exactly as written in this Windows path example.`;
+    const summary = String.raw`Keep \s+ and C:\temp\files exactly as written in this Windows path example.`;
     await page.locator('#page-title').fill(title);
     await page.locator('#content-summary').fill(summary);
     await page.locator('#generate-btn').click();
