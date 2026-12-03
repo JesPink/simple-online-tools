@@ -286,7 +286,7 @@
   {
     "slug": "meta-description-generator",
     "title": "Meta Description Generator | Free Online Tool",
-    "description": "Draft meta description ideas from a page title and summary. Compare template-based variations, check character counts, and edit before publishing.",
+    "description": "Draft source-based meta descriptions from your page summary. Compare relevant sentences, check title and snippet length, and preview search results.",
     "keywords": "meta description generator, meta description creator, seo description generator, meta description maker, meta description writer, free meta description generator",
     "category": "text-tools",
     "primaryCategory": "seo-and-marketing",
@@ -303,7 +303,7 @@
     "jsPath": "/tools/meta-description-generator/index.js",
     "author": "Simple Online Tools",
     "datePublished": "2025-01-16",
-    "dateModified": "2026-11-26",
+    "dateModified": "2026-12-03",
     "relatedTools": [
       "passive-voice-detector",
       "word-counter"
@@ -311,9 +311,9 @@
     "seo": {
       "focusKeyword": "meta description generator",
       "metaTitle": "Meta Description Generator – Draft Search Snippets",
-      "metaDescription": "Draft meta description ideas from a page title and summary. Compare template-based variations, check character counts, and edit before publishing.",
+      "metaDescription": "Draft source-based meta descriptions from your page summary. Compare relevant sentences, check title and snippet length, and preview search results.",
       "canonicalUrl": "/tools/meta-description-generator/",
-      "lastModified": "2026-11-26",
+      "lastModified": "2026-12-03",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     },

@@ -76,7 +76,7 @@ else {
         'case-converter': 'Convert text to uppercase, lowercase, Title Case, camelCase, snake_case and more. Compare 12 formats and copy results online for free.',
         'pdf-metadata-editor': 'View PDF metadata, edit document properties, remove supported fields, and batch-apply changes to multiple PDFs. Free browser-based tool.',
         'recipe-scaler': 'Scale any recipe by servings or multiplier. Double, halve, or resize ingredient amounts with fractions, ranges, copy and print options.',
-        'meta-description-generator': 'Draft meta description ideas from a page title and summary. Compare template-based variations, check character counts, and edit before publishing.',
+        'meta-description-generator': 'Draft source-based meta descriptions from your page summary. Compare relevant sentences, check title and snippet length, and preview search results.',
         'meeting-cost-calculator': 'Calculate meeting costs from hourly rates or annual salaries. Track live costs, forecast recurring meetings, include overhead and extra time, and estimate ROI.',
         'email-extractor': 'Extract email addresses from text or files. Group duplicates, filter domains, review source matches, and export results privately in your browser.',
         'value-proposition-generator': 'Create value propositions, USP statements, headlines, and a six-block Value Proposition Canvas. Compare alternatives and draft evidence-led messages.',

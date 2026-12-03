@@ -1075,6 +1075,9 @@ test.describe('SEO content accuracy', () => {
   test('meta description drafts select relevant source sentences without fabricated claims', async ({ page }) => {
     await page.goto('/tools/meta-description-generator/');
     await page.waitForLoadState('networkidle');
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(description).toContain('source-based meta descriptions');
+    expect(description).not.toContain('template-based variations');
 
     const title = 'Remote Work Policy';
     const first = 'The policy explains eligibility, equipment, and communication expectations for remote employees.';
