@@ -35,9 +35,18 @@ jobs:
       - name: Run passive voice engine benchmark
         run: npm run test:engine
 
+      - name: Run Meta Description Generator engine tests
+        run: node --test tests/meta-description-engine.test.js
+
       - name: Install Chromium
         # GitHub-hosted Ubuntu runners include Chromium's system libraries; avoid refreshing third-party apt feeds.
         run: npx playwright install chromium
+
+      - name: Run Meta Description Generator real-input quality matrix on desktop
+        run: npx playwright test --project="Desktop Chrome" tests/meta-description-quality-matrix.spec.js
+
+      - name: Run Meta Description Generator real-input quality matrix on mobile
+        run: npx playwright test --project="Mobile Chrome" tests/meta-description-quality-matrix.spec.js
 
       - name: Run Invoice Generator calculation engine tests
         run: node --test tests/invoice-generator-engine.test.js
