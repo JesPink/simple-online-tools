@@ -1069,10 +1069,10 @@ function extractNestedDivContent(content, className) {
   let match;
 
   while ((match = tagPattern.exec(content)) !== null) {
-    if (/^<\\//.test(match[0])) {
+    if (match[0].startsWith('</')) {
       depth--;
       if (depth === 0) return content.substring(contentStart, match.index).trim();
-    } else if (!/\\/\\s*>$/.test(match[0])) {
+    } else if (!match[0].trimEnd().endsWith('/>')) {
       depth++;
     }
   }
