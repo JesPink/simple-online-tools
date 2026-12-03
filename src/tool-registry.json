@@ -303,7 +303,7 @@
     "jsPath": "/tools/meta-description-generator/index.js",
     "author": "Simple Online Tools",
     "datePublished": "2025-01-16",
-    "dateModified": "2026-11-26",
+    "dateModified": "2026-12-03",
     "relatedTools": [
       "passive-voice-detector",
       "word-counter"
@@ -313,7 +313,7 @@
       "metaTitle": "Meta Description Generator – Draft Search Snippets",
       "metaDescription": "Draft source-based meta descriptions from your page summary. Compare relevant sentences, check title and snippet length, and preview search results.",
       "canonicalUrl": "/tools/meta-description-generator/",
-      "lastModified": "2026-11-26",
+      "lastModified": "2026-12-03",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     },
