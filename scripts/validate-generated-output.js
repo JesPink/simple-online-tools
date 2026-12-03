@@ -107,6 +107,22 @@ if (fs.existsSync(registryPath)) {
   }
 }
 
+// Every generated tool page must retain exactly one semantic H1 matching its tool name.
+if (fs.existsSync(registryPath)) {
+  const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+  for (const tool of registry) {
+    const relative = 'tools/' + tool.slug + '/index.html';
+    if (!exists(relative)) continue;
+    const html = fs.readFileSync(path.join(root, relative), 'utf8');
+    const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)]
+      .map(match => match[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+    const expected = tool.title.split(' | ')[0].trim();
+    if (h1s.length !== 1 || h1s[0] !== expected) {
+      errors.push(relative + ': expected exactly one semantic H1 matching "' + expected + '"');
+    }
+  }
+}
+
 // Guard the three tool-page descriptions shortened after the Screaming Frog audit.
 if (fs.existsSync(registryPath)) {
   const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
