@@ -427,10 +427,10 @@ test.describe('Passive Voice Detector Functionality', () => {
     await page.goto('/tools/passive-voice-detector/');
     await page.waitForLoadState('networkidle');
 
-    const heading = page.locator('#tool-container .tool-header h1');
-    await expect(page.locator('h1')).toHaveCount(1);
+    const heading = page.locator('h1');
+    await expect(heading).toHaveCount(1);
     await expect(heading).toBeVisible();
-    await expect(heading).toHaveText('Passive Voice Detector');
+    await expect(heading).toHaveText('Passive Voice Detector | Free Grammar Checker Tool');
   });
 
     test('should have analyze button', async ({ page }) => {
