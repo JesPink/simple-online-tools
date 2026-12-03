@@ -123,6 +123,34 @@ if (fs.existsSync(registryPath)) {
   }
 }
 
+// The Meta Description Generator's explanatory article must be present in the initial HTML,
+// not only after the tool's client-side JavaScript has rendered.
+{
+  const relative = 'tools/meta-description-generator/index.html';
+  if (!exists(relative)) {
+    errors.push('Missing generated Meta Description Generator page');
+  } else {
+    const html = fs.readFileSync(path.join(root, relative), 'utf8');
+    const article = html.match(/<div id="static-seo-content" class="seo-content">([\s\S]*?)<\/div>/i)?.[1] || '';
+    const visibleText = article
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    const words = (visibleText.match(/[A-Za-z0-9][A-Za-z0-9'’_-]*/g) || []).length;
+    const h2Count = (article.match(/<h2\b/gi) || []).length;
+    const h3Count = (article.match(/<h3\b/gi) || []).length;
+    if (!article) errors.push(relative + ': missing static SEO article in initial HTML');
+    if (words < 500) errors.push(relative + ': static SEO article has only ' + words + ' words; expected at least 500');
+    if (h2Count < 6) errors.push(relative + ': expected at least six static H2 sections, found ' + h2Count);
+    if (h3Count < 5) errors.push(relative + ': expected at least five static FAQ H3 headings, found ' + h3Count);
+    if (/id="static-seo-content"[^>]*style=["'][^"']*display\s*:\s*none/i.test(html)) {
+      errors.push(relative + ': static SEO article must not be hidden in initial HTML');
+    }
+  }
+}
+
 // Guard the three tool-page descriptions shortened after the Screaming Frog audit.
 if (fs.existsSync(registryPath)) {
   const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));

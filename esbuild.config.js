@@ -1052,39 +1052,31 @@ function extractCriticalToolCSS(toolCSS, toolSlug) {
 // Extract SEO content from tool's render() function during build
 // Helper function to extract content from nested divs properly
 function extractNestedDivContent(content, className) {
-  const openTag = `<div class="${className}">`;
-  const openTagIndex = content.indexOf(openTag);
-  
-  if (openTagIndex === -1) {
-    return null;
-  }
-  
-  let divCount = 0;
-  let contentStart = openTagIndex + openTag.length;
-  let currentIndex = contentStart;
-  
-  // Track opening and closing div tags to find the correct matching closing tag
-  while (currentIndex < content.length) {
-    const nextOpenDiv = content.indexOf('<div', currentIndex);
-    const nextCloseDiv = content.indexOf('</div>', currentIndex);
-    
-    if (nextCloseDiv === -1) break;
-    
-    if (nextOpenDiv !== -1 && nextOpenDiv < nextCloseDiv) {
-      // Found opening div before closing div
-      divCount++;
-      currentIndex = nextOpenDiv + 4; // Move past '<div'
-    } else {
-      // Found closing div
-      if (divCount === 0) {
-        // This is our matching closing tag
-        return content.substring(contentStart, nextCloseDiv).trim();
-      }
-      divCount--;
-      currentIndex = nextCloseDiv + 6; // Move past '</div>'
+  // SEO article wrappers are currently a mix of <div> and <section>.
+  // Extract either wrapper so static crawlable content is not silently omitted.
+  const candidates = [`<div class="${className}">`, `<section class="${className}">`];
+  const openingTag = candidates
+    .map(tag => ({ tag, index: content.indexOf(tag) }))
+    .filter(item => item.index !== -1)
+    .sort((a, b) => a.index - b.index)[0];
+  if (!openingTag) return null;
+
+  const tagName = openingTag.tag.startsWith('<section') ? 'section' : 'div';
+  const contentStart = openingTag.index + openingTag.tag.length;
+  const tagPattern = new RegExp('</?' + tagName + '\\b[^>]*>', 'gi');
+  tagPattern.lastIndex = contentStart;
+  let depth = 1;
+  let match;
+
+  while ((match = tagPattern.exec(content)) !== null) {
+    if (match[0].startsWith('</')) {
+      depth--;
+      if (depth === 0) return content.substring(contentStart, match.index).trim();
+    } else if (!match[0].trimEnd().endsWith('/>')) {
+      depth++;
     }
   }
-  
+
   return null;
 }
 
