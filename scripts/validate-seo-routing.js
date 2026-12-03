@@ -77,9 +77,10 @@ else {
         'pdf-metadata-editor': 'View PDF metadata, edit document properties, remove supported fields, and batch-apply changes to multiple PDFs. Free browser-based tool.',
         'recipe-scaler': 'Scale any recipe by servings or multiplier. Double, halve, or resize ingredient amounts with fractions, ranges, copy and print options.',
         'meta-description-generator': 'Draft source-based meta descriptions from your page summary. Compare relevant sentences, check title and snippet length, and preview search results.',
-        'meeting-cost-calculator': 'Calculate meeting costs from hourly rates or annual salaries. Track live costs, forecast recurring meetings, include overhead and extra time, and estimate ROI.',
+        'passive-voice-detector': 'Find common passive-voice patterns, review why they were flagged, and apply active rewrites when the actor and verb form are clear.',
+        'meeting-cost-calculator': 'Calculate meeting costs from hourly rates or salaries. Track live costs, add overhead and extra time, and forecast weekly, monthly, and annual totals.',
         'email-extractor': 'Extract email addresses from text or files. Group duplicates, filter domains, review source matches, and export results privately in your browser.',
-        'value-proposition-generator': 'Create value propositions, USP statements, headlines, and a six-block Value Proposition Canvas. Compare alternatives and draft evidence-led messages.',
+        'value-proposition-generator': 'Create value proposition statements, USP comparisons, headlines, and a Value Proposition Canvas from customer problems, benefits, and supplied evidence.',
         'invoice-generator': 'Create invoices, estimates, quotes, and pro forma invoices online. Add your logo, itemized lines, tax, discounts, and payment details. Download a free PDF.',
         'word-counter': 'Count words, letters, characters, numbers, and symbols online. Check sentences, paragraphs, reading time, word limits, and export a detailed report.'
       };
