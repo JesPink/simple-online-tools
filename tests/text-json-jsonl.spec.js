@@ -68,12 +68,12 @@ test.describe('Text and JSON converters — JSONL export', () => {
   test('explains JSONL export and uses accurate file extensions on both pages', async ({ page }) => {
     await page.goto('/tools/text-to-json-converter/');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('main')).toContainText('Export text and CSV data as JSONL');
-    await expect(page.locator('main')).toContainText('TXT or CSV to JSONL');
+    await expect(page.locator('#static-seo-content')).toContainText('Export text and CSV data as JSONL');
+    await expect(page.locator('#static-seo-content')).toContainText('TXT or CSV to JSONL');
 
     await page.goto('/tools/json-to-text-converter/');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('main')).toContainText('How to convert JSON to TXT or JSONL');
-    await expect(page.locator('main')).toContainText('converted.jsonl');
+    await expect(page.locator('#static-seo-content')).toContainText('How to convert JSON to TXT or JSONL');
+    await expect(page.locator('#static-seo-content')).toContainText('converted.jsonl');
   });
 });
