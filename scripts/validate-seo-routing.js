@@ -71,8 +71,8 @@ else {
         errors.push('Productivity & Business title must retain its primary topic and core tool intents in a concise title');
       }
       const requiredShortDescriptions = {
-        'text-to-json-converter': 'Convert text or TXT files to JSON arrays, objects, or strings. Parse key-value pairs, CSV/TSV tables and JSON Lines; preserve IDs in your browser.',
-        'json-to-text-converter': 'Convert JSON to TXT, readable outlines, flattened paths, key-value lines, keys, values or JSON Lines. Preserve large numbers with local processing.',
+        'text-to-json-converter': 'Convert text or TXT files to JSON or JSONL. Parse key-value pairs, CSV/TSV tables and JSON Lines; preserve IDs in your browser.',
+        'json-to-text-converter': 'Convert JSON to TXT or JSONL, readable outlines, flattened paths, key-value lines, keys and values. Preserve large numbers with local processing.',
         'case-converter': 'Convert text to uppercase, lowercase, Title Case, camelCase, snake_case and more. Compare 12 formats and copy results online for free.',
         'pdf-metadata-editor': 'View PDF metadata, edit document properties, remove supported fields, and batch-apply changes to multiple PDFs. Free browser-based tool.',
         'recipe-scaler': 'Scale any recipe by servings or multiplier. Double, halve, or resize ingredient amounts with fractions, ranges, copy and print options.',

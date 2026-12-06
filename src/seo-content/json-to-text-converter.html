@@ -1,6 +1,6 @@
 <section class="content-section">
   <h2>Convert JSON to text online</h2>
-  <p>Turn a JSON object or array into a format that is easier to read, share, or inspect. This JSON to text converter can reformat JSON with indentation, flatten nested data into dotted paths, write key-value lines, extract keys only, list values only, or convert a top-level JSON array into JSON Lines (NDJSON). Paste a JSON document or open a supported JSON file, choose the output that fits your next step, and copy or download the result as a text file.</p>
+  <p>Turn a JSON object or array into a format that is easier to read, share, or inspect. This JSON to text converter can reformat JSON with indentation, flatten nested data into dotted paths, write key-value lines, extract keys only, list values only, or convert a top-level JSON array into JSON Lines (NDJSON). Paste a JSON document or open a supported JSON file, choose the output that fits your next step, and copy the result or download it in the matching format: <code>.txt</code> for text views or <code>.jsonl</code> for JSON Lines.</p>
   <p>“JSON to text” can mean several different things. A readable outline keeps keys and hierarchy; values-only output removes the keys; flattened paths identify where nested values came from; and JSON Lines keeps each array item as a complete JSON record. Pick deliberately: some text views are useful extracts, but they are not reversible representations of the original document.</p>
 </section>
 <section class="content-section">
@@ -36,12 +36,12 @@ active: true</code></pre>
   <p>Flattened paths, key-value lines, keys-only, and values-only are alternate views, not full backups. They can discard nesting details, types, or the relationship between fields and values. JSON Lines output is available only when the top-level JSON value is an array; a single object cannot be split into array records automatically. Keep the source JSON as your canonical copy when you need to reconstruct or validate the original data.</p>
 </section>
 <section class="content-section">
-  <h2>How to convert JSON to TXT</h2>
+  <h2>How to convert JSON to TXT or JSONL</h2>
   <ol>
     <li>Paste one valid JSON document or upload a supported JSON, JSONL, or NDJSON file.</li>
     <li>Select pretty JSON, flattened paths, key-value lines, keys, values, or JSON Lines.</li>
     <li>Select Convert and review the result. If parsing fails, use the reported line and column to locate the syntax problem.</li>
-    <li>Copy the output or download it as a <code>.txt</code> file.</li>
+    <li>Copy the output or download it as a <code>.txt</code> file for text views, or as a <code>.jsonl</code> file when JSON Lines is selected.</li>
   </ol>
   <p>For a support ticket or documentation note, key-value lines or flattened paths can make a large API response easier to discuss. For a data pipeline, use JSON Lines when the source is a top-level array and the receiving tool expects one JSON record per line.</p>
 </section>
@@ -54,13 +54,15 @@ active: true</code></pre>
 <section class="content-section">
   <h2>Frequently asked questions</h2>
   <h3>How do I convert JSON to text?</h3>
-  <p>Paste valid JSON, choose an output format, and select Convert. Copy the result or download a TXT file.</p>
+  <p>Paste valid JSON, choose an output format, and select Convert. Copy the result or download a TXT file for text views; JSON Lines downloads as a JSONL file.</p>
   <h3>Can I flatten nested JSON?</h3>
   <p>Yes. Select flattened paths or key-value lines to show where nested object and array values appear.</p>
   <h3>Can I extract only JSON keys or values?</h3>
   <p>Yes. Choose Keys only or Values only. These are extracts and do not preserve the complete JSON structure.</p>
-  <h3>Can I convert JSON to JSON Lines?</h3>
-  <p>Yes, when the top-level JSON value is an array. Each array item becomes one compact JSON record on its own line.</p>
+  <h3>Can I convert JSON to JSONL?</h3>
+  <p>Yes. Select JSON array → JSON Lines. The top-level JSON value must be an array; each array item becomes one compact JSON record on its own line. Download the result as <code>converted.jsonl</code>. A top-level object cannot be split into multiple records automatically.</p>
+  <h3>What is the difference between JSONL and NDJSON?</h3>
+  <p>JSONL (JSON Lines) and NDJSON (newline-delimited JSON) both represent records as one JSON value per line. This converter exports the JSON Lines format as a <code>.jsonl</code> file.</p>
   <h3>Are large numeric tokens preserved?</h3>
   <p>Yes. Numeric tokens are retained exactly as written to avoid precision loss during parsing.</p>
   <h3>Can I upload a JSONL or NDJSON file?</h3>

@@ -406,9 +406,9 @@
   },
   {
     "slug": "text-to-json-converter",
-    "title": "Text to JSON Converter | Convert TXT Online Free",
-    "description": "Convert text and TXT files into JSON arrays, objects, or strings. Parse key-value pairs, CSV/TSV tables, and JSON Lines with safe ID handling.",
-    "keywords": "text to json converter, txt to json, txt to json converter, convert text to json, text to json online, plain text to json, text file to json, jsonl to json, key value text to json, csv to json, tsv to json",
+    "title": "Text to JSON Converter | Free TXT to JSON & JSONL",
+    "description": "Convert TXT, plain text, and CSV files to JSON or JSONL. Parse lines, key-value records, tables, and JSON Lines, then download structured data privately in your browser.",
+    "keywords": "text to json converter, txt to json, txt to json converter, convert text to json, text to json online, plain text to json, text file to json, jsonl to json, key value text to json, csv to json, tsv to json, txt to jsonl, text to jsonl, csv to jsonl, text to jsonl converter, json lines output",
     "category": "developer-tools",
     "primaryCategory": "developer-and-data",
     "tags": [
@@ -428,19 +428,19 @@
     ],
     "seo": {
       "focusKeyword": "text to json converter",
-      "metaTitle": "Text to JSON Converter – Free TXT to JSON",
-      "metaDescription": "Convert text or TXT files to JSON arrays, objects, or strings. Parse key-value pairs, CSV/TSV tables and JSON Lines; preserve IDs in your browser.",
+      "metaTitle": "Text to JSON Converter & JSONL Export | Free",
+      "metaDescription": "Convert text or TXT files to JSON or JSONL. Parse key-value pairs, CSV/TSV tables and JSON Lines; preserve IDs in your browser.",
       "canonicalUrl": "/tools/text-to-json-converter/",
-      "lastModified": "2026-11-29",
+      "lastModified": "2026-12-06",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     }
   },
   {
     "slug": "json-to-text-converter",
-    "title": "JSON to Text Converter | Convert JSON to TXT",
-    "description": "Convert JSON to readable text, flattened paths, key-value lines, keys, values, or JSON Lines. Keep large numeric tokens exact in your browser.",
-    "keywords": "json to text converter, json to txt, json to txt converter, convert json to text, json to text online, json to plain text, flatten json, extract keys from json, extract values from json, json to jsonl",
+    "title": "JSON to Text Converter | JSON to JSONL & TXT",
+    "description": "Convert JSON to readable text, flattened paths, key-value lines, keys, values, or JSONL. Export top-level arrays as one JSON record per line and preserve large numeric tokens.",
+    "keywords": "json to text converter, json to txt, json to txt converter, convert json to text, json to text online, json to plain text, flatten json, extract keys from json, extract values from json, json to jsonl, json to ndjson, json array to jsonl, jsonl converter, ndjson converter",
     "category": "developer-tools",
     "primaryCategory": "developer-and-data",
     "tags": [
@@ -460,10 +460,10 @@
     ],
     "seo": {
       "focusKeyword": "json to text converter",
-      "metaTitle": "JSON to Text Converter – JSON to TXT Online",
-      "metaDescription": "Convert JSON to TXT, readable outlines, flattened paths, key-value lines, keys, values or JSON Lines. Preserve large numbers with local processing.",
+      "metaTitle": "JSON to Text Converter & JSONL Export | Free",
+      "metaDescription": "Convert JSON to TXT or JSONL, readable outlines, flattened paths, key-value lines, keys and values. Preserve large numbers with local processing.",
       "canonicalUrl": "/tools/json-to-text-converter/",
-      "lastModified": "2026-11-29",
+      "lastModified": "2026-12-06",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     }
