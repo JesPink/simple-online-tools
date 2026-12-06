@@ -429,7 +429,7 @@
     "seo": {
       "focusKeyword": "text to json converter",
       "metaTitle": "Text to JSON & JSONL Converter | Free Online",
-      "metaDescription": "Convert TXT, text, or CSV to JSON or JSONL. Parse lists, key-value records, tables, and JSON Lines, then download structured data in your browser.",
+      "metaDescription": "Convert text or TXT files to JSON or JSONL. Parse key-value pairs, CSV/TSV tables and JSON Lines; preserve IDs in your browser.",
       "canonicalUrl": "/tools/text-to-json-converter/",
       "lastModified": "2026-12-06",
       "author": "Simple Online Tools",
@@ -461,7 +461,7 @@
     "seo": {
       "focusKeyword": "json to text converter",
       "metaTitle": "JSON to JSONL & Text Converter | Free Online",
-      "metaDescription": "Convert JSON arrays to JSONL or extract readable text, flattened paths, keys, and values. Download JSONL or TXT while preserving large numeric tokens.",
+      "metaDescription": "Convert JSON to TXT or JSONL, readable outlines, flattened paths, key-value lines, keys and values. Preserve large numbers with local processing.",
       "canonicalUrl": "/tools/json-to-text-converter/",
       "lastModified": "2026-12-06",
       "author": "Simple Online Tools",
