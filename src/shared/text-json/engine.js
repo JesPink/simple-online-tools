@@ -147,6 +147,10 @@ function exactStringify(v,space=2,depth=0){
  const keys=Object.keys(v);if(!keys.length)return '{}';return '{\n'+keys.map(k=>next+JSON.stringify(k)+': '+exactStringify(v[k],space,depth+1)).join(',\n')+'\n'+indent+'}';
 }
 export function stringifyParsedJson(value,space=2){return exactStringify(value,space,0);}
+export function stringifyJsonLines(value){
+  const records=Array.isArray(value)?value:[value];
+  return records.map(record=>exactStringify(record,0)).join('\n');
+}
 export function convertJsonToText(text,options={}){
   checkTextSize(text,options.maxBytes||MAX_TEXT_BYTES);
   let root;
