@@ -37,6 +37,31 @@ test.describe('Text and JSON converters — JSONL export', () => {
     expect(download.suggestedFilename()).toBe('converted.jsonl');
   });
 
+  test('keeps the JSONL metadata, canonical URLs, and primary search intent aligned', async ({ page }) => {
+    await page.goto('/tools/text-to-json-converter/');
+    await page.waitForLoadState('networkidle');
+    await expect(page).toHaveTitle('Text to JSON Converter & JSONL Export | Free');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://simpleonlinetool.com/tools/text-to-json-converter/');
+    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /JSONL/);
+
+    await page.goto('/tools/json-to-text-converter/');
+    await page.waitForLoadState('networkidle');
+    await expect(page).toHaveTitle('JSON to Text Converter & JSONL Export | Free');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://simpleonlinetool.com/tools/json-to-text-converter/');
+    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /JSONL/);
+  });
+
+  test('keeps both converter pages within a narrow mobile viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const slug of ['text-to-json-converter', 'json-to-text-converter']) {
+      await page.goto('/tools/' + slug + '/');
+      await page.waitForLoadState('networkidle');
+      const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth }));
+      expect(dimensions.document, slug + ' should not overflow horizontally').toBeLessThanOrEqual(dimensions.viewport);
+      await expect(page.locator('#tj-input')).toBeVisible();
+    }
+  });
+
   test('explains JSONL export and uses accurate file extensions on both pages', async ({ page }) => {
     await page.goto('/tools/text-to-json-converter/');
     await page.waitForLoadState('networkidle');
