@@ -28,7 +28,7 @@
 </section>
 <section class="content-section">
   <h2>Export text and CSV data as JSONL</h2>
-  <p>After converting your text, CSV, or TSV input, use the <strong>Output format</strong> selector to choose <strong>JSON Lines (.jsonl)</strong>. The converter writes each item in the generated array as one compact JSON value on its own line, without the surrounding JSON array brackets or commas. For table input, each line is a JSON object; for a simple list, each line is a JSON string. Download the result as <code>converted.jsonl</code> or copy it directly into a JSONL-compatible data pipeline. If you need a conventional JSON document, keep the JSON output format selected.</p>
+  <p>Before converting your text, CSV, or TSV input, use the <strong>Output format</strong> selector to choose <strong>JSON Lines (.jsonl)</strong>. The converter writes each item in the generated array as one compact JSON value on its own line, without the surrounding JSON array brackets or commas. For table input, each line is a JSON object; for a simple list, each line is a JSON string. Download the result as <code>converted.jsonl</code> or copy it directly into a JSONL-compatible data pipeline. If you need a conventional JSON document, keep the JSON output format selected.</p>
 </section>
 <section class="content-section">
   <h2>Duplicate keys, table warnings, and JSON formatting</h2>
@@ -41,7 +41,7 @@
     <li>Paste your text or select one or more supported files from your device.</li>
     <li>Choose auto-detect, lines, key-value, table, JSON Lines, or raw-text mode.</li>
     <li>Set the delimiter, type-inference, duplicate-key, and indentation options when they apply.</li>
-    <li>Select Convert, inspect the output and any warnings, choose JSON or JSONL in the Output format selector, then copy or download the matching file.</li>
+    <li>Choose JSON or JSONL in the Output format selector before selecting Convert. Inspect the output and any warnings, then copy or download the matching file.</li>
   </ol>
   <p>For example, use lines mode for a simple list, table mode for a spreadsheet export, and key-value mode for configuration snippets. If the input is already one JSON value per line, choose JSON Lines rather than treating each line as ordinary text.</p>
 </section>
