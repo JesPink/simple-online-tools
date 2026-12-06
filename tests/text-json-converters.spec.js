@@ -232,3 +232,30 @@ test('Text to JSON preserves phone and account identifiers when inferring table 
  const result=JSON.parse(await page.locator('#tj-output').inputValue());
  expect(result).toEqual([{phone_number:'+1-202-555-0147',account_id:'1234567890',quantity:42}]);
 });
+
+test('Text to JSON exports JSONL as one valid compact record per line',async({page})=>{
+ await page.goto('/tools/text-to-json-converter/');
+ await page.locator('#tj-input').fill('id,name\n001,Ada\n002,Lin');
+ await page.locator('#tj-mode').selectOption('table');
+ await page.locator('#tj-output-format').selectOption('jsonl');
+ await page.locator('#tj-convert').click();
+ const output=await page.locator('#tj-output').inputValue();
+ expect(output.split('\n').map(line=>JSON.parse(line))).toEqual([{id:'001',name:'Ada'},{id:'002',name:'Lin'}]);
+ await expect(page.locator('#tj-output-title')).toHaveText('JSON Lines output');
+ const downloadPromise=page.waitForEvent('download');await page.locator('#tj-download').click();
+ expect((await downloadPromise).suggestedFilename()).toBe('converted.jsonl');
+});
+test('Text to JSON allows downloading a valid empty JSONL result',async({page})=>{
+ await page.goto('/tools/text-to-json-converter/');
+ await page.locator('#tj-files').setInputFiles({name:'empty.jsonl',mimeType:'application/x-ndjson',buffer:Buffer.from('')});
+ await page.locator('#tj-mode').selectOption('jsonl');await page.locator('#tj-output-format').selectOption('jsonl');await page.locator('#tj-convert').click();
+ await expect(page.locator('#tj-error')).toBeHidden();await expect(page.locator('#tj-download')).toBeEnabled();
+ const downloadPromise=page.waitForEvent('download');await page.locator('#tj-download').click();
+ expect((await downloadPromise).suggestedFilename()).toBe('converted.jsonl');
+});
+test('JSON to Text names JSON Lines downloads with the .jsonl extension',async({page})=>{
+ await page.goto('/tools/json-to-text-converter/');await page.locator('#tj-input').fill('[{"id":1},{"id":2}]');
+ await page.locator('#tj-mode').selectOption('jsonl');await page.locator('#tj-convert').click();
+ const downloadPromise=page.waitForEvent('download');await page.locator('#tj-download').click();
+ expect((await downloadPromise).suggestedFilename()).toBe('converted.jsonl');
+});
