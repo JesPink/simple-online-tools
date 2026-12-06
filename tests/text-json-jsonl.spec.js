@@ -45,13 +45,13 @@ test.describe('Text and JSON converters — JSONL export', () => {
     await page.waitForLoadState('networkidle');
     await expect(page).toHaveTitle('Text to JSON Converter & JSONL Export | Free');
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://simpleonlinetool.com/tools/text-to-json-converter/');
-    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /JSONL/);
+    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', 'Convert text or TXT files to JSON or JSONL. Parse key-value pairs, CSV/TSV tables and JSON Lines; preserve IDs in your browser.');
 
     await page.goto('/tools/json-to-text-converter/');
     await page.waitForLoadState('networkidle');
     await expect(page).toHaveTitle('JSON to Text Converter & JSONL Export | Free');
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://simpleonlinetool.com/tools/json-to-text-converter/');
-    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /JSONL/);
+    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', 'Convert JSON to TXT or JSONL, readable outlines, flattened paths, key-value lines, keys and values. Preserve large numbers with local processing.');
   });
 
   test('keeps both converter pages within a narrow mobile viewport', async ({ page }) => {
