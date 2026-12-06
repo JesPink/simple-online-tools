@@ -164,6 +164,8 @@ test('Text-to-JSON JSONL serializer handles object, scalar and empty-array roots
  assert.equal(stringifyJsonLines({ok:true}),'{"ok":true}');
  assert.equal(stringifyJsonLines('plain text'),'"plain text"');
  assert.equal(stringifyJsonLines([]),'');
+ const exact=parseJsonExact('[{\"id\":900719925474099312345}]').value;
+ assert.equal(stringifyJsonLines(exact),' {\"id\":900719925474099312345}'.trim());
 });
 test('JSON-to-Text JSONL output remains compact and preserves exact numeric tokens',()=>{
  assert.equal(convertJsonToText('[{"id":900719925474099312345},{"ok":true}]',{mode:'jsonl'}),'{"id":900719925474099312345}\n{"ok":true}');
