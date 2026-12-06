@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 test.describe('Text and JSON converters — JSONL export', () => {
   test('converts a CSV table to JSONL and downloads a .jsonl file', async ({ page }) => {
@@ -18,6 +19,7 @@ test.describe('Text and JSON converters — JSONL export', () => {
     await page.locator('#tj-download').click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe('converted.jsonl');
+    expect(await readFile(await download.path(), 'utf8')).toBe('{"id":"00123","name":"Ada"}\n{"id":"9007199254740993","name":"Lin"}');
   });
 
   test('converts a top-level JSON array to JSONL and downloads a .jsonl file', async ({ page }) => {
@@ -35,6 +37,7 @@ test.describe('Text and JSON converters — JSONL export', () => {
     await page.locator('#tj-download').click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe('converted.jsonl');
+    expect(await readFile(await download.path(), 'utf8')).toBe('{"id":1,"name":"Ada"}\n{"id":2,"name":"Lin"}');
   });
 
   test('keeps the JSONL metadata, canonical URLs, and primary search intent aligned', async ({ page }) => {
