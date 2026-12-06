@@ -1,6 +1,6 @@
 <section class="content-section">
-  <h2>Convert text to JSON online</h2>
-  <p>Turn plain text and text files into structured JSON without writing a parser. This text to JSON converter supports line-separated lists, key=value or key:value settings, CSV and TSV tables, semicolon- or pipe-delimited data, and JSON Lines (NDJSON). Choose the mode that matches the shape of your source: a list becomes an array, a table becomes an array of objects, and key-value records become JSON objects. You can also wrap unstructured text as one JSON string when you need to preserve it rather than interpret it.</p>
+  <h2>Convert text to JSON or JSONL online</h2>
+  <p>Turn plain text and text files into structured JSON without writing a parser. This text to JSON converter supports line-separated lists, key=value or key:value settings, CSV and TSV tables, semicolon- or pipe-delimited data, and JSON Lines (NDJSON). Choose the mode that matches the shape of your source: a list becomes an array, a table becomes an array of objects, and key-value records become JSON objects. You can also wrap unstructured text as one JSON string when you need to preserve it rather than interpret it. Choose JSON for a standard structured document or JSONL (JSON Lines) to export one compact JSON record per line.</p>
   <p>There is no single safe way to infer a schema from arbitrary prose. Automatic detection is a convenience for recognizable input, not a promise that every text file has an obvious structure. If the preview or warnings do not match what you expect, select a mode manually and review the generated JSON before using it in an API, script, database import, or configuration file.</p>
 </section>
 <section class="content-section">
@@ -27,9 +27,13 @@
   <p>Values are strings by default. Optional inference recognizes booleans, null, and safely represented numbers; it does not blindly convert phone-like values, leading-zero identifiers, or long integers that could change during numeric conversion. Review the output when the distinction between a number and an identifier matters to your application.</p>
 </section>
 <section class="content-section">
+  <h2>Export text and CSV data as JSONL</h2>
+  <p>After converting your text, CSV, or TSV input, use the <strong>Output format</strong> selector to choose <strong>JSON Lines (.jsonl)</strong>. The converter writes each item in the generated array as one compact JSON value on its own line, without the surrounding JSON array brackets or commas. For table input, each line is a JSON object; for a simple list, each line is a JSON string. Download the result as <code>converted.jsonl</code> or copy it directly into a JSONL-compatible data pipeline. If you need a conventional JSON document, keep the JSON output format selected.</p>
+</section>
+<section class="content-section">
   <h2>Duplicate keys, table warnings, and JSON formatting</h2>
   <p>Key-value mode lets you decide what happens when a key appears more than once: keep the first value, keep the last value, collect repeated values into an array, or stop with an error. This is important when parsing environment-style settings or repeated fields, where silently overwriting a value may hide a source-data problem.</p>
-  <p>Table mode reports duplicate column names and makes repeated headers unique with suffixes such as <code>_2</code>. Rows with missing or extra cells produce warnings; missing cells are filled with empty values and extra cells are ignored. Check those warnings before importing the result. Choose two-space or four-space indentation for readable JSON, or compact output for a smaller payload. Copy the result or download a <code>.json</code> file.</p>
+  <p>Table mode reports duplicate column names and makes repeated headers unique with suffixes such as <code>_2</code>. Rows with missing or extra cells produce warnings; missing cells are filled with empty values and extra cells are ignored. Check those warnings before importing the result. Choose two-space or four-space indentation for readable JSON, or compact output for a smaller payload. Select JSON or JSONL as the output format, then copy the result or download the matching <code>.json</code> or <code>.jsonl</code> file.</p>
 </section>
 <section class="content-section">
   <h2>How to convert a TXT file to JSON</h2>
@@ -37,7 +41,7 @@
     <li>Paste your text or select one or more supported files from your device.</li>
     <li>Choose auto-detect, lines, key-value, table, JSON Lines, or raw-text mode.</li>
     <li>Set the delimiter, type-inference, duplicate-key, and indentation options when they apply.</li>
-    <li>Select Convert, inspect the output and any warnings, then copy or download the JSON.</li>
+    <li>Select Convert, inspect the output and any warnings, choose JSON or JSONL in the Output format selector, then copy or download the matching file.</li>
   </ol>
   <p>For example, use lines mode for a simple list, table mode for a spreadsheet export, and key-value mode for configuration snippets. If the input is already one JSON value per line, choose JSON Lines rather than treating each line as ordinary text.</p>
 </section>
@@ -53,14 +57,18 @@
   <p>Paste the source, choose a mode that matches its structure, and select Convert. Review the generated JSON and warnings before copying or downloading it.</p>
   <h3>Can I convert a TXT file to JSON?</h3>
   <p>Yes. Upload a TXT or TEXT file and choose lines, key-value, raw text, or another mode based on how the file is organized.</p>
+  <h3>Can I convert TXT or CSV to JSONL?</h3>
+  <p>Yes. Choose the input mode that matches your data (such as lines or table), convert it, and select JSON Lines (.jsonl) under Output format. Each generated array item is written as one compact JSON value per line. CSV and TSV rows become JSON objects when you use table mode.</p>
+  <h3>What is the difference between JSON and JSONL output?</h3>
+  <p>JSON output is a single valid JSON document, usually an array or object. JSONL output contains one compact JSON value per line, with no enclosing array. Choose JSONL when the receiving tool expects newline-delimited records.</p>
   <h3>Can I convert CSV or TSV to JSON?</h3>
-  <p>Yes. Select table mode. The first row becomes the object keys, and quoted fields can contain delimiters or escaped quotes.</p>
+  <p>Yes. Select table mode. The first row becomes the object keys, and quoted fields can contain delimiters or escaped quotes. You can then download either a JSON array or JSONL records.</p>
   <h3>Can I convert key-value text into multiple JSON objects?</h3>
   <p>Yes. In key-value mode, put a blank line between records. Each block becomes an object, and multiple blocks are returned in an array.</p>
   <h3>Does the converter preserve leading zeros and long IDs?</h3>
   <p>Yes. Values remain strings by default. When type inference is enabled, leading-zero identifiers and unsafe long integers are still kept as strings.</p>
   <h3>What is JSON Lines?</h3>
-  <p>JSON Lines stores one complete JSON value on each non-empty line. Choose JSON Lines mode to parse those records into a JSON array.</p>
+  <p>JSON Lines stores one complete JSON value on each non-empty line. Choose JSON Lines mode to parse those records into a JSON array, or select JSON Lines as the output format to export an array as one record per line.</p>
   <h3>Is my text uploaded?</h3>
   <p>No. The conversion takes place in your browser, and input content is not sent to our servers or analytics.</p>
 </section>
