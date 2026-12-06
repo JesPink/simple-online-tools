@@ -73,7 +73,7 @@ jobs:
         run: npx playwright test --project="Mobile Chrome" tests/email-extractor.spec.js
 
       - name: Run text and JSON converter mobile regression tests
-        run: npx playwright test --project="Mobile Chrome" tests/text-json-converters.spec.js
+        run: npx playwright test --project="Mobile Chrome" tests/text-json-converters.spec.js tests/text-json-jsonl.spec.js
 
       - name: Run Invoice Generator mobile regression tests
         run: npx playwright test --project="Mobile Chrome" tests/invoice-generator.spec.js
