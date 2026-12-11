@@ -57,7 +57,7 @@ const CATEGORY_CONTENT = {
   },
   'seo-and-marketing': {
     seoTitle: 'Free SEO & Marketing Tools | Write Better Meta Descriptions',
-    lastModified: '2026-11-25',
+    lastModified: '2026-12-11',
     metaDescription: 'Draft source-based meta descriptions from page summaries, compare complete sentences, check title and snippet length, and preview search results.',
     heading: 'SEO & Marketing Tools',
     decisionHeading: "Create a useful description for each page",
