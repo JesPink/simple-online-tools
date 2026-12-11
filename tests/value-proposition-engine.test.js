@@ -113,6 +113,22 @@ test("headline drafts retain the supplied problem when no benefit is available",
   assert.ok(result.drafts.every(draft => draft.text.includes("coordinating appointments by email")));
 });
 
+test("formats avoid repeated with-prepositions when a feature already contains with", () => {
+  const input = {
+    audience: "independent home renovators",
+    problem: "losing time coordinating site visits and quote approvals",
+    product: "BuildFlow",
+    feature: "a shared project schedule with client approvals",
+    benefit: "fewer coordination messages and clearer project status",
+    proof: "a verified customer result"
+  };
+  for (const format of ["proposition", "headline", "elevator", "beforeAfter", "proofLed"]) {
+    const result = generateValuePropositionDrafts(input, { format, count: 5 });
+    assert.ok(result.drafts.length > 0, format);
+    assert.ok(result.drafts.every(draft => !/\bwith\b[^.]{0,80}\bwith\b/i.test(draft.text)), format);
+  }
+});
+
 test("benefit-led proposition uses a complete independent outcome sentence", () => {
   const result = generateValuePropositionDrafts({
     ...base,
