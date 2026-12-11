@@ -2,12 +2,12 @@ const FORMULAS = {
   proposition: [
     ({ audience, problem, product, feature, benefit }) =>
       benefit
-        ? `For ${audience}, ${product} offers ${feature} to support ${benefit}.`
-        : `For ${audience}, ${product} offers ${feature} to help address ${problem}.`,
+        ? `For ${audience}, ${product} offers ${feature}. The intended outcome is ${benefit}.`
+        : `For ${audience}, ${product} offers ${feature}. It is designed to address the challenge of ${problem}.`,
     ({ audience, problem, product, feature }) =>
       `${product} helps ${audience} address the challenge of ${problem} with ${feature}.`,
     ({ audience, product, feature, benefit }) =>
-      `${product} for ${audience}: ${feature}${benefit ? ` designed to support ${benefit}` : ""}.`,
+      `For ${audience}, ${product} provides ${feature}${benefit ? `. The intended outcome is ${benefit}` : ""}.`,
     ({ audience, product, feature }) =>
       `A focused offer for ${audience}: ${product} provides ${feature}.`,
     ({ audience, problem, product, feature }) =>
@@ -28,16 +28,16 @@ const FORMULAS = {
       `Compared with ${alternative}, ${product} focuses on ${differentiator} for ${audience}.`
   ],
   headline: [
-    ({ audience, product, benefit, feature }) =>
-      `${product} for ${audience}: ${benefit || feature}.`,
+    ({ audience, product, feature }) =>
+      `${product} for ${audience}: ${feature}.`,
     ({ audience, product, feature }) =>
       `${product}: ${feature} for ${audience}.`,
-    ({ audience, product, problem }) =>
-      `For ${audience}: ${product} for the challenge of ${problem}.`,
-    ({ audience, product, benefit }) =>
-      `For ${audience}: ${product} and ${benefit || "a clearer workflow"}.`,
-    ({ audience, product, feature }) =>
-      `Meet ${product}: ${feature} for ${audience}.`
+    ({ audience, product }) =>
+      `${product}: practical support for ${audience}.`,
+    ({ audience, product }) =>
+      `A clearer way for ${audience} to use ${product}.`,
+    ({ product, feature }) =>
+      `Meet ${product}, built around ${feature}.`
   ],
   elevator: [
     ({ audience, problem, product, feature, benefit }) =>
