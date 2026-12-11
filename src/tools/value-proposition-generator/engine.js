@@ -5,7 +5,7 @@ const FORMULAS = {
         ? `For ${audience}, ${product} offers ${feature}. The intended outcome is ${benefit}.`
         : `For ${audience}, ${product} offers ${feature}. It is designed to address the challenge of ${problem}.`,
     ({ audience, problem, product, feature }) =>
-      `${product} helps ${audience} address the challenge of ${problem} with ${feature}.`,
+      `${product} helps ${audience} address the challenge of ${problem} through ${feature}.`,
     ({ audience, product, feature, benefit }) =>
       `For ${audience}, ${product} provides ${feature}${benefit ? `. The intended outcome is ${benefit}` : ""}.`,
     ({ audience, product, feature }) =>
@@ -65,15 +65,15 @@ const FORMULAS = {
   ],
   beforeAfter: [
     ({ audience, problem, product, feature }) =>
-      `Before: ${problem}. With ${product}, ${audience} can use ${feature}.`,
+      `Before: ${problem}. After: ${product} provides ${feature} for ${audience}.`,
     ({ audience, problem, product, feature }) =>
-      `A more structured response to the challenge of ${problem}: ${product} provides ${feature} for ${audience}.`,
+      `A response to the challenge of ${problem}: ${product} provides ${feature} for ${audience}.`,
     ({ audience, problem, product, feature }) =>
       `${product} helps ${audience} work through the challenge of ${problem} using ${feature}.`,
     ({ problem, product, feature }) =>
-      `From the challenge of ${problem} to a more structured workflow with ${product} and ${feature}.`,
+      `From the challenge of ${problem} to a workflow using ${product} and ${feature}.`,
     ({ audience, product, feature, benefit }) =>
-      `For ${audience}, ${product} offers ${feature}${benefit ? ` to support ${benefit}` : ""}.`
+      `For ${audience}, ${product} offers ${feature}${benefit ? `. The intended outcome is ${benefit}` : ""}.`
   ],
   proofLed: [
     ({ audience, product, feature, proof }) =>
@@ -85,7 +85,7 @@ const FORMULAS = {
     ({ audience, product, feature, differentiator, proof }) =>
       `${product} provides ${feature}${differentiator ? ` and ${differentiator}` : ""} for ${audience}. Supporting evidence: ${proof}.`,
     ({ audience, product, feature, proof }) =>
-      `${product} supports ${audience} with ${feature}; supplied evidence: ${proof}.`
+      `${product} provides ${feature} for ${audience}; supplied evidence: ${proof}.`
   ]
 };
 
