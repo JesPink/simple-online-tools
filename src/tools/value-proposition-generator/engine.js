@@ -104,7 +104,7 @@ function clean(value) {
 }
 
 function outcomePhrase(value) {
-  const text = clean(value).replace(/\\s*;\\s*/g, " and ");
+  const text = clean(value).replace(/\s*;\s*/g, " and ");
   const match = text.match(/^(?:to\s+)?([a-z]+)(\b.*)$/i);
   if (!match) return text;
   const gerunds = {
