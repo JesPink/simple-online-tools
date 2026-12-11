@@ -107,8 +107,8 @@ test("elevator pitches avoid repeated with-clauses and keep outcomes independent
     benefit: "fewer coordination messages and clearer project status"
   }, { format: "elevator", count: 5 });
   assert.ok(result.drafts.length >= 3);
-  assert.ok(result.drafts.every(draft => !/\\bwith\\b[^.]{0,80}\\bwith a focus on\\b/i.test(draft.text)));
-  assert.ok(result.drafts.some(draft => /The intended outcome is fewer coordination messages and clearer project status\\./i.test(draft.text)));
+  assert.ok(result.drafts.every(draft => !/\bwith\b[^.]{0,80}\bwith a focus on\b/i.test(draft.text)));
+  assert.ok(result.drafts.some(draft => /The intended outcome is fewer coordination messages and clearer project status\./i.test(draft.text)));
 });
 
 test("normalizes semicolon-separated benefit outcomes into a readable list", () => {
@@ -120,7 +120,7 @@ test("normalizes semicolon-separated benefit outcomes into a readable list", () 
     benefit: "fewer scheduling messages; clearer client expectations"
   }, { format: "elevator", count: 5 });
   assert.ok(result.drafts.some(draft => /fewer scheduling messages and clearer client expectations/i.test(draft.text)));
-  assert.ok(result.drafts.every(draft => !/fewer scheduling messages;\\s*clearer client expectations/i.test(draft.text)));
+  assert.ok(result.drafts.every(draft => !/fewer scheduling messages;\s*clearer client expectations/i.test(draft.text)));
 });
 
 test("creates a customer jobs, pains, and gains fit hypothesis", () => {
