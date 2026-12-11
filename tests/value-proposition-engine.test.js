@@ -61,6 +61,43 @@ test("normalizes common verb-form benefits into readable outcome phrases", () =>
   assert.doesNotMatch(result.drafts[0].text, /support reduce manual steps/i);
 });
 
+test("keeps gerund-form problem inputs grammatical when the benefit is omitted", () => {
+  const result = generateValuePropositionDrafts({
+    audience: "small business owners",
+    problem: "managing customer requests",
+    product: "DeskMate",
+    feature: "a shared inbox"
+  }, { format: "proposition", count: 5 });
+  assert.ok(result.drafts.length > 0);
+  assert.ok(result.drafts.every(draft => !/to help address managing customer requests/i.test(draft.text)));
+  assert.ok(result.drafts.some(draft => /challenge of managing customer requests/i.test(draft.text)));
+  assert.ok(result.drafts.some(draft => /offers a shared inbox\. It is designed to address/i.test(draft.text)));
+});
+
+test("headline templates do not join a product name to an outcome with an ungrammatical conjunction", () => {
+  const result = generateValuePropositionDrafts({
+    audience: "independent home renovators",
+    problem: "losing time coordinating site visits and quote approvals",
+    product: "BuildFlow",
+    feature: "a shared project schedule with client approvals",
+    benefit: "fewer coordination messages and clearer project status"
+  }, { format: "headline", count: 5 });
+  assert.equal(result.drafts.length, 5);
+  assert.ok(result.drafts.every(draft => !/BuildFlow and fewer coordination messages/i.test(draft.text)));
+  assert.ok(result.drafts.every(draft => draft.text.includes("BuildFlow")));
+  assert.ok(result.drafts.every(draft => /[.!?]$/.test(draft.text)));
+});
+
+test("benefit-led proposition uses a complete independent outcome sentence", () => {
+  const result = generateValuePropositionDrafts({
+    ...base,
+    benefit: "reduce manual steps"
+  }, { format: "proposition", count: 1 });
+  assert.equal(result.drafts.length, 1);
+  assert.match(result.drafts[0].text, /The intended outcome is reducing manual steps\./i);
+  assert.doesNotMatch(result.drafts[0].text, /support reduce manual steps/i);
+});
+
 test("creates a customer jobs, pains, and gains fit hypothesis", () => {
   const result = generateValuePropositionDrafts({
     ...base,
