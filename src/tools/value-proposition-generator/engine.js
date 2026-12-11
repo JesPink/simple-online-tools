@@ -28,16 +28,26 @@ const FORMULAS = {
       `Compared with ${alternative}, ${product} focuses on ${differentiator} for ${audience}.`
   ],
   headline: [
-    ({ audience, product, feature }) =>
-      `${product} for ${audience}: ${feature}.`,
-    ({ audience, product, feature }) =>
-      `${product}: ${feature} for ${audience}.`,
-    ({ audience, product }) =>
-      `${product}: practical support for ${audience}.`,
-    ({ audience, product }) =>
-      `A clearer way for ${audience} to use ${product}.`,
-    ({ product, feature }) =>
-      `Meet ${product}, built around ${feature}.`
+    ({ audience, problem, product, feature, benefit }) =>
+      benefit
+        ? `${product} for ${audience}: ${feature}. The goal is ${benefit}.`
+        : `${product} for ${audience}: ${feature} to address the challenge of ${problem}.`,
+    ({ audience, problem, product, benefit }) =>
+      benefit
+        ? `For ${audience}, ${product} addresses the challenge of ${problem}. The goal is ${benefit}.`
+        : `For ${audience}, ${product} addresses the challenge of ${problem}.`,
+    ({ audience, problem, product, feature, benefit }) =>
+      benefit
+        ? `${product} gives ${audience} ${feature}. Intended outcome: ${benefit}.`
+        : `${product} gives ${audience} ${feature} to address the challenge of ${problem}.`,
+    ({ problem, product, feature, benefit }) =>
+      benefit
+        ? `${product} tackles the problem of ${problem} using ${feature}. Goal: ${benefit}.`
+        : `${product} tackles the problem of ${problem} using ${feature}.`,
+    ({ audience, problem, product, feature, benefit }) =>
+      benefit
+        ? `For ${audience}: ${product} offers ${feature}. Intended outcome: ${benefit}.`
+        : `For ${audience}: ${product} offers ${feature} to address the challenge of ${problem}.`
   ],
   elevator: [
     ({ audience, problem, product, feature, benefit }) =>
