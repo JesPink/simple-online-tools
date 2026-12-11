@@ -41,15 +41,15 @@ const FORMULAS = {
   ],
   elevator: [
     ({ audience, problem, product, feature, benefit }) =>
-      `We built ${product} for ${audience} facing the challenge of ${problem}. It offers ${feature}${benefit ? ` to support ${benefit}` : ""}.`,
+      `For ${audience}, ${product} addresses the challenge of ${problem} through ${feature}${benefit ? `. The intended outcome is ${benefit}` : ""}.`,
     ({ audience, problem, product, feature }) =>
       `${product} helps ${audience} address the challenge of ${problem} through ${feature}.`,
     ({ audience, product, feature, benefit }) =>
-      `For ${audience}, ${product} combines ${feature}${benefit ? ` with a focus on ${benefit}` : ""}.`,
+      `For ${audience}, ${product} offers ${feature}${benefit ? `. The goal is ${benefit}` : ""}.`,
     ({ problem, product, feature }) =>
       `The challenge: ${problem}. The offer: ${product} with ${feature}.`,
     ({ audience, product, feature, benefit }) =>
-      `${product} provides ${feature} for ${audience}${benefit ? `, with the aim of ${benefit}` : ""}.`
+      `${product} provides ${feature} for ${audience}${benefit ? `. The goal is ${benefit}` : ""}.`
   ],
   beforeAfter: [
     ({ audience, problem, product, feature }) =>
@@ -104,7 +104,7 @@ function clean(value) {
 }
 
 function outcomePhrase(value) {
-  const text = clean(value);
+  const text = clean(value).replace(/\\s*;\\s*/g, " and ");
   const match = text.match(/^(?:to\s+)?([a-z]+)(\b.*)$/i);
   if (!match) return text;
   const gerunds = {
