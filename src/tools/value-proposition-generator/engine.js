@@ -59,7 +59,7 @@ const FORMULAS = {
     ({ audience, product, feature, benefit }) =>
       `For ${audience}, ${product} offers ${feature}${benefit ? `. The goal is ${benefit}` : ""}.`,
     ({ problem, product, feature }) =>
-      `The challenge: ${problem}. The offer: ${product} with ${feature}.`,
+      `The challenge: ${problem}. The offer: ${product}, featuring ${feature}.`,
     ({ audience, product, feature, benefit }) =>
       `${product} provides ${feature} for ${audience}${benefit ? `. The goal is ${benefit}` : ""}.`
   ],
