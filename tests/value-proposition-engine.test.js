@@ -83,9 +83,34 @@ test("headline templates do not join a product name to an outcome with an ungram
     benefit: "fewer coordination messages and clearer project status"
   }, { format: "headline", count: 5 });
   assert.equal(result.drafts.length, 5);
+  assert.ok(result.drafts.every(draft => draft.type === "headline"));
   assert.ok(result.drafts.every(draft => !/BuildFlow and fewer coordination messages/i.test(draft.text)));
   assert.ok(result.drafts.every(draft => draft.text.includes("BuildFlow")));
+  assert.ok(result.drafts.every(draft => draft.text.includes("fewer coordination messages and clearer project status")));
+  assert.ok(result.drafts.some(draft => draft.text.includes("challenge of losing time coordinating site visits and quote approvals")));
+  assert.ok(result.drafts.every(draft => !/A clearer way/i.test(draft.text)));
   assert.ok(result.drafts.every(draft => /[.!?]$/.test(draft.text)));
+});
+
+test("headline drafts use the supplied benefit instead of asserting an unsupported clarity improvement", () => {
+  const result = generateValuePropositionDrafts({
+    ...base,
+    benefit: "reduce manual steps"
+  }, { format: "headline", count: 5 });
+  assert.equal(result.drafts.length, 5);
+  assert.ok(result.drafts.every(draft => draft.type === "headline"));
+  assert.ok(result.drafts.every(draft => draft.text.includes("reducing manual steps")));
+  assert.ok(result.drafts.every(draft => !/clearer way|easier way|better way/i.test(draft.text)));
+});
+
+test("headline drafts retain the supplied problem when no benefit is available", () => {
+  const result = generateValuePropositionDrafts({
+    ...base,
+    benefit: ""
+  }, { format: "headline", count: 5 });
+  assert.equal(result.drafts.length, 5);
+  assert.ok(result.drafts.every(draft => draft.type === "headline"));
+  assert.ok(result.drafts.every(draft => draft.text.includes("coordinating appointments by email")));
 });
 
 test("benefit-led proposition uses a complete independent outcome sentence", () => {
