@@ -41,7 +41,9 @@ const FORMULAS = {
   ],
   elevator: [
     ({ audience, problem, product, feature, benefit }) =>
-      `For ${audience}, ${product} addresses the challenge of ${problem} through ${feature}${benefit ? `. The intended outcome is ${benefit}` : ""}.`,
+      benefit
+        ? `${product} gives ${audience} ${feature}. The intended outcome is ${benefit}.`
+        : `${product} gives ${audience} ${feature} to address the challenge of ${problem}.`,
     ({ audience, problem, product, feature }) =>
       `${product} helps ${audience} address the challenge of ${problem} through ${feature}.`,
     ({ audience, product, feature, benefit }) =>
