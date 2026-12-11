@@ -98,6 +98,31 @@ test("benefit-led proposition uses a complete independent outcome sentence", () 
   assert.doesNotMatch(result.drafts[0].text, /support reduce manual steps/i);
 });
 
+test("elevator pitches avoid repeated with-clauses and keep outcomes independent", () => {
+  const result = generateValuePropositionDrafts({
+    audience: "independent home renovators",
+    problem: "losing time coordinating site visits and quote approvals",
+    product: "BuildFlow",
+    feature: "a shared project schedule with client approvals",
+    benefit: "fewer coordination messages and clearer project status"
+  }, { format: "elevator", count: 5 });
+  assert.ok(result.drafts.length >= 3);
+  assert.ok(result.drafts.every(draft => !/\\bwith\\b[^.]{0,80}\\bwith a focus on\\b/i.test(draft.text)));
+  assert.ok(result.drafts.some(draft => /The intended outcome is fewer coordination messages and clearer project status\\./i.test(draft.text)));
+});
+
+test("normalizes semicolon-separated benefit outcomes into a readable list", () => {
+  const result = generateValuePropositionDrafts({
+    audience: "independent consultants",
+    problem: "email-based scheduling",
+    product: "ClearSlot",
+    feature: "a shared booking page",
+    benefit: "fewer scheduling messages; clearer client expectations"
+  }, { format: "elevator", count: 5 });
+  assert.ok(result.drafts.some(draft => /fewer scheduling messages and clearer client expectations/i.test(draft.text)));
+  assert.ok(result.drafts.every(draft => !/fewer scheduling messages;\\s*clearer client expectations/i.test(draft.text)));
+});
+
 test("creates a customer jobs, pains, and gains fit hypothesis", () => {
   const result = generateValuePropositionDrafts({
     ...base,
