@@ -120,9 +120,11 @@ test("formats avoid repeated with-prepositions when a feature already contains w
     product: "BuildFlow",
     feature: "a shared project schedule with client approvals",
     benefit: "fewer coordination messages and clearer project status",
+    differentiator: "built-in client approvals",
+    alternative: "manual coordination",
     proof: "a verified customer result"
   };
-  for (const format of ["proposition", "headline", "elevator", "beforeAfter", "proofLed"]) {
+  for (const format of ["proposition", "usp", "headline", "elevator", "beforeAfter", "proofLed"]) {
     const result = generateValuePropositionDrafts(input, { format, count: 5 });
     assert.ok(result.drafts.length > 0, format);
     assert.ok(result.drafts.every(draft => !/\bwith\b[^.]{0,80}\bwith\b/i.test(draft.text)), format);
