@@ -57,8 +57,8 @@ const CATEGORY_CONTENT = {
   },
   'seo-and-marketing': {
     seoTitle: 'Free SEO & Marketing Tools | Write Better Meta Descriptions',
-    lastModified: '2026-11-25',
-    metaDescription: 'Draft and refine search-result meta descriptions with a free online generator. Explore tone and keyword options, then edit for accuracy and search intent.',
+    lastModified: '2026-12-11',
+    metaDescription: 'Draft source-based meta descriptions from page summaries, compare complete sentences, check title and snippet length, and preview search results.',
     heading: 'SEO & Marketing Tools',
     decisionHeading: "Create a useful description for each page",
     summary: 'A practical writing aid for shaping concise search-result descriptions that accurately represent a page.',
@@ -68,7 +68,7 @@ const CATEGORY_CONTENT = {
     notes: 'Google may generate snippets from page content instead of using the supplied meta description, and there is no fixed character limit that guarantees display. Treat length guidance as a preview aid, not a rule. The description should be accurate and useful even if it is shortened or rewritten in search results. For broader copy editing, use Text & Writing; for explaining an offer to customers, see Productivity & Business.',
     relatedIntro: 'For broader copy editing, use Text & Writing. For explaining an offer to customers, see Productivity & Business.',
     tools: {
-      'meta-description-generator': 'Create and compare draft meta descriptions using your page topic, target keywords, and preferred tone. Use the options as editable starting points, then verify that the final wording accurately reflects the page and gives searchers a clear reason to visit.'
+      'meta-description-generator': 'Create source-based meta description drafts from complete sentences in your page summary. Add a target keyword to help rank relevant source text, check title and description length, and preview the result. Drafts do not add claims or rewrite the source.'
     },
     related: ['text-and-writing', 'productivity-and-business']
   },

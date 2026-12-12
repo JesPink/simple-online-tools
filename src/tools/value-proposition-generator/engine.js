@@ -2,12 +2,12 @@ const FORMULAS = {
   proposition: [
     ({ audience, problem, product, feature, benefit }) =>
       benefit
-        ? `For ${audience}, ${product} offers ${feature} to support ${benefit}.`
-        : `For ${audience}, ${product} offers ${feature} to help address ${problem}.`,
+        ? `For ${audience}, ${product} offers ${feature}. The intended outcome is ${benefit}.`
+        : `For ${audience}, ${product} offers ${feature}. It is designed to address the challenge of ${problem}.`,
     ({ audience, problem, product, feature }) =>
-      `${product} helps ${audience} address the challenge of ${problem} with ${feature}.`,
+      `${product} helps ${audience} address the challenge of ${problem} through ${feature}.`,
     ({ audience, product, feature, benefit }) =>
-      `${product} for ${audience}: ${feature}${benefit ? ` designed to support ${benefit}` : ""}.`,
+      `For ${audience}, ${product} provides ${feature}${benefit ? `. The intended outcome is ${benefit}` : ""}.`,
     ({ audience, product, feature }) =>
       `A focused offer for ${audience}: ${product} provides ${feature}.`,
     ({ audience, problem, product, feature }) =>
@@ -28,40 +28,52 @@ const FORMULAS = {
       `Compared with ${alternative}, ${product} focuses on ${differentiator} for ${audience}.`
   ],
   headline: [
-    ({ audience, product, benefit, feature }) =>
-      `${product} for ${audience}: ${benefit || feature}.`,
-    ({ audience, product, feature }) =>
-      `${product}: ${feature} for ${audience}.`,
-    ({ audience, product, problem }) =>
-      `For ${audience}: ${product} for the challenge of ${problem}.`,
-    ({ audience, product, benefit }) =>
-      `For ${audience}: ${product} and ${benefit || "a clearer workflow"}.`,
-    ({ audience, product, feature }) =>
-      `Meet ${product}: ${feature} for ${audience}.`
+    ({ audience, problem, product, feature, benefit }) =>
+      benefit
+        ? `${product} for ${audience}: ${feature}. The goal is ${benefit}.`
+        : `${product} for ${audience}: ${feature} to address the challenge of ${problem}.`,
+    ({ audience, problem, product, benefit }) =>
+      benefit
+        ? `For ${audience}, ${product} addresses the challenge of ${problem}. The goal is ${benefit}.`
+        : `For ${audience}, ${product} addresses the challenge of ${problem}.`,
+    ({ audience, problem, product, feature, benefit }) =>
+      benefit
+        ? `${product} gives ${audience} ${feature}. Intended outcome: ${benefit}.`
+        : `${product} gives ${audience} ${feature} to address the challenge of ${problem}.`,
+    ({ problem, product, feature, benefit }) =>
+      benefit
+        ? `${product} tackles the problem of ${problem} using ${feature}. Goal: ${benefit}.`
+        : `${product} tackles the problem of ${problem} using ${feature}.`,
+    ({ audience, problem, product, feature, benefit }) =>
+      benefit
+        ? `For ${audience}: ${product} offers ${feature}. Intended outcome: ${benefit}.`
+        : `For ${audience}: ${product} offers ${feature} to address the challenge of ${problem}.`
   ],
   elevator: [
     ({ audience, problem, product, feature, benefit }) =>
-      `We built ${product} for ${audience} facing the challenge of ${problem}. It offers ${feature}${benefit ? ` to support ${benefit}` : ""}.`,
+      benefit
+        ? `${product} gives ${audience} ${feature}. The intended outcome is ${benefit}.`
+        : `${product} gives ${audience} ${feature} to address the challenge of ${problem}.`,
     ({ audience, problem, product, feature }) =>
       `${product} helps ${audience} address the challenge of ${problem} through ${feature}.`,
     ({ audience, product, feature, benefit }) =>
-      `For ${audience}, ${product} combines ${feature}${benefit ? ` with a focus on ${benefit}` : ""}.`,
+      `For ${audience}, ${product} offers ${feature}${benefit ? `. The goal is ${benefit}` : ""}.`,
     ({ problem, product, feature }) =>
-      `The challenge: ${problem}. The offer: ${product} with ${feature}.`,
+      `The challenge: ${problem}. The offer: ${product}, featuring ${feature}.`,
     ({ audience, product, feature, benefit }) =>
-      `${product} provides ${feature} for ${audience}${benefit ? `, with the aim of ${benefit}` : ""}.`
+      `${product} provides ${feature} for ${audience}${benefit ? `. The goal is ${benefit}` : ""}.`
   ],
   beforeAfter: [
     ({ audience, problem, product, feature }) =>
-      `Before: ${problem}. With ${product}, ${audience} can use ${feature}.`,
+      `Before: ${problem}. After: ${product} provides ${feature} for ${audience}.`,
     ({ audience, problem, product, feature }) =>
-      `A more structured response to the challenge of ${problem}: ${product} provides ${feature} for ${audience}.`,
+      `A response to the challenge of ${problem}: ${product} provides ${feature} for ${audience}.`,
     ({ audience, problem, product, feature }) =>
       `${product} helps ${audience} work through the challenge of ${problem} using ${feature}.`,
     ({ problem, product, feature }) =>
-      `From the challenge of ${problem} to a more structured workflow with ${product} and ${feature}.`,
+      `From the challenge of ${problem} to a workflow using ${product} and ${feature}.`,
     ({ audience, product, feature, benefit }) =>
-      `For ${audience}, ${product} offers ${feature}${benefit ? ` to support ${benefit}` : ""}.`
+      `For ${audience}, ${product} offers ${feature}${benefit ? `. The intended outcome is ${benefit}` : ""}.`
   ],
   proofLed: [
     ({ audience, product, feature, proof }) =>
@@ -73,7 +85,7 @@ const FORMULAS = {
     ({ audience, product, feature, differentiator, proof }) =>
       `${product} provides ${feature}${differentiator ? ` and ${differentiator}` : ""} for ${audience}. Supporting evidence: ${proof}.`,
     ({ audience, product, feature, proof }) =>
-      `${product} supports ${audience} with ${feature}; supplied evidence: ${proof}.`
+      `${product} provides ${feature} for ${audience}; supplied evidence: ${proof}.`
   ]
 };
 
@@ -104,7 +116,7 @@ function clean(value) {
 }
 
 function outcomePhrase(value) {
-  const text = clean(value);
+  const text = clean(value).replace(/\s*;\s*/g, " and ");
   const match = text.match(/^(?:to\s+)?([a-z]+)(\b.*)$/i);
   if (!match) return text;
   const gerunds = {
