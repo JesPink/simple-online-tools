@@ -16,10 +16,7 @@ const POPULAR_TOOLS = [
   ['pdf-metadata-editor', 'PDF Metadata Editor'],
   ['email-extractor', 'Email Extractor'],
   ['text-to-json-converter', 'Text to JSON Converter'],
-  ['json-to-text-converter', 'JSON to Text Converter'],
-  ['passive-voice-detector', 'Passive Voice Detector'],
-  ['value-proposition-generator', 'Value Proposition Generator'],
-  ['meeting-cost-calculator', 'Meeting Cost Calculator']
+  ['json-to-text-converter', 'JSON to Text Converter']
 ];
 
 export function createFooter() {
