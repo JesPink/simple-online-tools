@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   elementIsHidden,
   elementOrAncestorIsHidden,
+  findElementByIdAndClass,
   findElementContentByIdAndClass,
   hasRenderedAnchor,
   stripNonRenderedHtml
