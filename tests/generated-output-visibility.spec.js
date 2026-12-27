@@ -102,7 +102,7 @@ test('PDF Metadata Editor guide content and headings are visible after styleshee
 test('rejects a fully clipped anchor even when it retains a layout rectangle', async ({ page }) => {
   await page.goto('/');
   const anchor = page.locator('a[href="/category/developer-and-data/"]').first();
-  await expect(anchor).toHaveCount(1);
+  expect(await anchor.count()).toBeGreaterThan(0);
   await page.addStyleTag({
     content: 'a[href="/category/developer-and-data/"] { clip-path: inset(100%); }'
   });
