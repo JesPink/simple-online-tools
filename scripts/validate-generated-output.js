@@ -423,6 +423,24 @@ for (const [page, expectedHeading] of Object.entries(staticPageHeadings)) {
   }
 }
 
+// Verify sitewide links in the HTML that Cloudflare actually publishes.
+// Component modules are not a build input; these assertions protect the real templates.
+for (const file of walk(root).filter(file => file.endsWith('.html'))) {
+  const relative = path.relative(root, file).replace(/\\\\/g, '/');
+  if (relative === '404.html') continue;
+  const html = fs.readFileSync(file, 'utf8');
+  for (const href of [
+    '/category/developer-and-data/',
+    '/tools/passive-voice-detector/',
+    '/tools/value-proposition-generator/',
+    '/tools/meeting-cost-calculator/'
+  ]) {
+    if (!html.includes('href="' + href + '"')) {
+      errors.push(relative + ': missing sitewide crawlable link to ' + href);
+    }
+  }
+}
+
 const sitemapPath = path.join(root, 'sitemap.xml');
 if (!fs.existsSync(sitemapPath)) errors.push('dist/sitemap.xml is missing');
 else {
