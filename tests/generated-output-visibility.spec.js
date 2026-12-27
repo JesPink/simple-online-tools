@@ -62,6 +62,14 @@ test('PDF Metadata Editor guide content and headings are visible after styleshee
   const article = page.locator('#static-seo-content');
   expect(await visibleThroughAncestors(article)).toBeTruthy();
 
+  const contentElements = article.locator('h2, h3, p, li');
+  for (let index = 0; index < await contentElements.count(); index += 1) {
+    expect(
+      await visibleThroughAncestors(contentElements.nth(index)),
+      'Guide content element ' + index + ' must be visible'
+    ).toBeTruthy();
+  }
+
   const visibleText = await article.innerText();
   const wordCount = (visibleText.match(/[A-Za-z0-9][A-Za-z0-9'’_-]*/g) || []).length;
   expect(wordCount).toBeGreaterThanOrEqual(500);
