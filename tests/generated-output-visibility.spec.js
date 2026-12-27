@@ -97,3 +97,31 @@ test('PDF Metadata Editor guide content and headings are visible after styleshee
   expect(visibleText).toContain('not a certified');
   expect(visibleText).toContain('run locally');
 });
+
+
+test('rejects a fully clipped anchor even when it retains a layout rectangle', async ({ page }) => {
+  await page.goto('/');
+  const anchor = page.locator('a[href="/category/developer-and-data/"]').first();
+  await expect(anchor).toHaveCount(1);
+  await page.addStyleTag({
+    content: 'a[href="/category/developer-and-data/"] { clip-path: inset(100%); }'
+  });
+  expect(await anchor.evaluate(element => element.getClientRects().length)).toBeGreaterThan(0);
+  expect(await visibleThroughAncestors(anchor)).toBeFalsy();
+});
+
+test('allows a visible descendant to override inherited visibility:hidden', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const parent = document.createElement('div');
+    parent.style.visibility = 'hidden';
+    const child = document.createElement('a');
+    child.id = 'visibility-override-test';
+    child.href = '/';
+    child.textContent = 'Visible child';
+    child.style.visibility = 'visible';
+    parent.appendChild(child);
+    document.body.appendChild(parent);
+  });
+  expect(await visibleThroughAncestors(page.locator('#visibility-override-test'))).toBeTruthy();
+});
