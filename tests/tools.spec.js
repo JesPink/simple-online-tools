@@ -1169,9 +1169,11 @@ test.describe('SEO content accuracy', () => {
     await page.waitForLoadState('networkidle');
 
     const content = page.locator('#tool-container .seo-content');
-    await expect(content).toContainText('does not guarantee removal');
-    await expect(content).toContainText('creation or modification dates');
-    await expect(content).toContainText('not a complete sanitization');
+    await expect(content).toContainText('not a certified or forensic sanitization product');
+    await expect(content).toContainText('does not claim to find or remove every possible source');
+    await expect(content).toContainText('No. The tool clears supported standard document information');
+    await expect(content).toContainText('Editing a signed PDF may invalidate its digital signature.');
+    await expect(content).toContainText('custom XMP-only fields are not preserved');
     await expect(content).not.toContainText('completely safe for sensitive documents');
   });
 

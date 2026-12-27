@@ -6,7 +6,8 @@ const CATEGORIES = [
   ['productivity-and-business', 'Productivity & Business'],
   ['files-and-docs', 'Files & Docs'],
   ['seo-and-marketing', 'SEO & Marketing'],
-  ['utilities-and-conversion', 'Utilities & Conversion']
+  ['utilities-and-conversion', 'Utilities & Conversion'],
+  ['developer-and-data', 'Developer & Data']
 ];
 
 export function createHeader() {

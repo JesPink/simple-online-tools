@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getCategorySEO } from '../src/category-content.js';
+import { elementOrAncestorIsHidden, findElementByIdAndClass, hasRenderedAnchor, stripHiddenElements, stripNonRenderedHtml } from './html-validation-utils.js';
 
 const root = path.resolve('dist');
 const errors = [];
@@ -131,22 +132,61 @@ if (fs.existsSync(registryPath)) {
     errors.push('Missing generated Meta Description Generator page');
   } else {
     const html = fs.readFileSync(path.join(root, relative), 'utf8');
-    const article = html.match(/<div id="static-seo-content" class="seo-content">([\s\S]*?)<\/div>/i)?.[1] || '';
-    const visibleText = article
+    const renderedHtml = stripNonRenderedHtml(html);
+    const articleElement = findElementByIdAndClass(renderedHtml, 'static-seo-content', 'seo-content');
+    const article = articleElement ? renderedHtml.slice(articleElement.contentStart, articleElement.contentEnd) : '';
+    const visibleArticle = stripHiddenElements(article);
+    const visibleText = visibleArticle
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, ' ')
       .replace(/\s+/g, ' ').trim();
     const words = (visibleText.match(/[A-Za-z0-9][A-Za-z0-9'’_-]*/g) || []).length;
-    const h2Count = (article.match(/<h2\b/gi) || []).length;
-    const h3Count = (article.match(/<h3\b/gi) || []).length;
+    const h2Count = (visibleArticle.match(/<h2\b/gi) || []).length;
+    const h3Count = (visibleArticle.match(/<h3\b/gi) || []).length;
     if (!article) errors.push(relative + ': missing static SEO article in initial HTML');
     if (words < 500) errors.push(relative + ': static SEO article has only ' + words + ' words; expected at least 500');
     if (h2Count < 6) errors.push(relative + ': expected at least six static H2 sections, found ' + h2Count);
     if (h3Count < 5) errors.push(relative + ': expected at least five static FAQ H3 headings, found ' + h3Count);
-    if (/id="static-seo-content"[^>]*style=["'][^"']*display\s*:\s*none/i.test(html)) {
-      errors.push(relative + ': static SEO article must not be hidden in initial HTML');
+    if (articleElement && elementOrAncestorIsHidden(renderedHtml, articleElement)) {
+      errors.push(relative + ': static SEO article must not have hidden/aria-hidden attributes or inline hiding styles on itself or an ancestor in initial HTML');
+    }
+  }
+}
+
+// The PDF Metadata Editor must expose a substantive, crawlable guide in the initial HTML.
+// This checks the generated output, not merely the source template or client-rendered UI.
+{
+  const relative = 'tools/pdf-metadata-editor/index.html';
+  if (!exists(relative)) {
+    errors.push('Missing generated PDF Metadata Editor page');
+  } else {
+    const html = fs.readFileSync(path.join(root, relative), 'utf8');
+    const renderedHtml = stripNonRenderedHtml(html);
+    const articleElement = findElementByIdAndClass(renderedHtml, 'static-seo-content', 'seo-content');
+    const article = articleElement ? renderedHtml.slice(articleElement.contentStart, articleElement.contentEnd) : '';
+    const visibleArticle = stripHiddenElements(article);
+    const visibleText = visibleArticle
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    const words = (visibleText.match(/[A-Za-z0-9][A-Za-z0-9'’_-]*/g) || []).length;
+    const h2Count = (visibleArticle.match(/<h2\b/gi) || []).length;
+    const h3Count = (visibleArticle.match(/<h3\b/gi) || []).length;
+    if (!article) errors.push(relative + ': missing static PDF metadata guide in initial HTML');
+    if (words < 500) errors.push(relative + ': static PDF metadata guide has only ' + words + ' words; expected at least 500');
+    if (h2Count < 6) errors.push(relative + ': expected at least six descriptive H2 sections, found ' + h2Count);
+    if (h3Count < 5) errors.push(relative + ': expected at least five visible FAQ H3 headings, found ' + h3Count);
+    if (articleElement && elementOrAncestorIsHidden(renderedHtml, articleElement)) {
+      errors.push(relative + ': static PDF metadata guide must not have hidden/aria-hidden attributes or inline hiding styles on itself or an ancestor in initial HTML');
+    }
+    for (const phrase of ['XMP metadata reference', 'custom XMP-only fields are not preserved', 'not a certified', 'run locally']) {
+      if (!visibleText.toLowerCase().includes(phrase.toLowerCase())) {
+        errors.push(relative + ': static PDF metadata guide is missing the capability boundary: ' + phrase);
+      }
     }
   }
 }
@@ -230,24 +270,26 @@ if (fs.existsSync(registryPath)) {
     const relative = 'tools/' + slug + '/index.html';
     if (!tool || !exists(relative)) { errors.push(slug + ': missing registry entry or generated page'); continue; }
     const html = fs.readFileSync(path.join(root, relative), 'utf8');
-    const articleMatch = html.match(/<div id="static-seo-content" class="seo-content">([\s\S]*?)<\/div>/i);
-    if (!articleMatch) { errors.push(relative + ': missing static SEO article in initial HTML'); continue; }
-    const article = articleMatch[1];
-    const visibleText = article.replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    const renderedHtml = stripNonRenderedHtml(html);
+    const articleElement = findElementByIdAndClass(renderedHtml, 'static-seo-content', 'seo-content');
+    if (!articleElement) { errors.push(relative + ': missing static SEO article in initial HTML'); continue; }
+    const article = renderedHtml.slice(articleElement.contentStart, articleElement.contentEnd);
+    const visibleArticle = stripHiddenElements(article);
+    const visibleText = visibleArticle.replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/&(?:nbsp|amp|lt|gt|quot|#39|#9);/g, ' ')
       .replace(/\s+/g, ' ').trim();
     const words = (visibleText.match(/[A-Za-z0-9][A-Za-z0-9'’_-]*/g) || []).length;
-    const h2Count = (article.match(/<h2\b/gi) || []).length;
-    const h3Count = (article.match(/<h3\b/gi) || []).length;
-    const exampleCount = (article.match(/<pre\b[^>]*>\s*<code\b/gi) || []).length;
+    const h2Count = (visibleArticle.match(/<h2\b/gi) || []).length;
+    const h3Count = (visibleArticle.match(/<h3\b/gi) || []).length;
+    const exampleCount = (visibleArticle.match(/<pre\b[^>]*>\s*<code\b/gi) || []).length;
     if (words < 500) errors.push(relative + ': static article has only ' + words + ' words; inspect for missing substantive content');
     if (h2Count < 6) errors.push(relative + ': expected at least six descriptive H2 sections, found ' + h2Count);
     if (h3Count < 5) errors.push(relative + ': FAQ questions must use semantic H3 headings (found ' + h3Count + ')');
     if (exampleCount < 1) errors.push(relative + ': missing practical before/after code example');
     if ((html.match(/class="seo-content"/g) || []).length !== 1) errors.push(relative + ': expected exactly one SEO article container');
-    if (/id="static-seo-content"[^>]*style=["'][^"']*display\s*:\s*none/i.test(html)) errors.push(relative + ': static SEO article is hidden in the generated HTML');
+    if (elementOrAncestorIsHidden(renderedHtml, articleElement)) errors.push(relative + ': static SEO article must not have hidden/aria-hidden attributes or inline hiding styles on itself or an ancestor in initial HTML');
     const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '';
     const description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1] || '';
     const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1] || '';
@@ -386,6 +428,25 @@ for (const [page, expectedHeading] of Object.entries(staticPageHeadings)) {
   for (const linkedPage of staticRoutes) {
     if (!html.includes(`href="/${linkedPage}/"`)) {
       errors.push(`dist/${relative}: missing direct canonical footer link to /${linkedPage}/`);
+    }
+  }
+}
+
+// Verify sitewide links in the HTML that Cloudflare actually publishes.
+// Component modules are not a build input; these assertions protect the real templates.
+for (const file of walk(root).filter(file => file.endsWith('.html'))) {
+  const relative = path.relative(root, file).replace(/\\/g, '/');
+  if (relative === '404.html') continue;
+  const html = fs.readFileSync(file, 'utf8');
+  for (const href of [
+    '/category/developer-and-data/',
+    '/tools/passive-voice-detector/',
+    '/tools/value-proposition-generator/',
+    '/tools/meeting-cost-calculator/',
+    '/tools/pdf-metadata-editor/'
+  ]) {
+    if (!hasRenderedAnchor(html, href)) {
+      errors.push(relative + ': missing sitewide crawlable anchor to ' + href);
     }
   }
 }

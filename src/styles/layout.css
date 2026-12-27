@@ -119,13 +119,16 @@ main {
 @media (min-width: 768px) {
   .nav-container {
     flex-direction: row;
+    flex-wrap: wrap;
     text-align: left;
   }
   
+  /* Keep the expanded category list readable on tablet and narrow desktop widths. */
   .nav-menu {
-    gap: var(--space-6);
-    flex-wrap: nowrap;
-    justify-content: flex-end;
+    flex: 1 1 100%;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    justify-content: center;
   }
   
   .nav-brand .brand-logo {
@@ -134,6 +137,20 @@ main {
   
   .brand-logo {
     font-size: var(--font-size-2xl);
+  }
+}
+
+/* A single-row navigation is safe only when the full category list has room. */
+@media (min-width: 1200px) {
+  .nav-container {
+    flex-wrap: nowrap;
+  }
+
+  .nav-menu {
+    flex: 0 1 auto;
+    gap: var(--space-4);
+    flex-wrap: nowrap;
+    justify-content: flex-end;
   }
 }
 
