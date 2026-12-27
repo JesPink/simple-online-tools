@@ -53,3 +53,10 @@ test('fails closed when a template is unterminated', () => {
   assert.equal(hasRenderedAnchor(html, '/visible/'), true);
   assert.equal(hasRenderedAnchor(html, '/inert/'), false);
 });
+
+
+test('does not treat a self-closing slash as closing a non-void template element', () => {
+  const html = '<template/><a href="/inert/">inert</a></template><a href="/visible/">visible</a>';
+  assert.equal(hasRenderedAnchor(html, '/inert/'), false);
+  assert.equal(hasRenderedAnchor(html, '/visible/'), true);
+});
