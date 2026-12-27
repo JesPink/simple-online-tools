@@ -21,10 +21,38 @@ const requiredLinks = [
 ];
 
 async function visibleThroughAncestors(locator) {
-  const hasLayoutBox = await locator.evaluate(element =>
-    Array.from(element.getClientRects()).some(rect => rect.width > 0 && rect.height > 0)
-  );
-  if (!hasLayoutBox) return false;
+  const canScrollAndInspect = await locator.evaluate(element => {
+    const rects = Array.from(element.getClientRects()).filter(rect => rect.width > 0 && rect.height > 0);
+    if (!rects.length) return false;
+
+    for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
+      if (node.hidden || node.getAttribute('aria-hidden')?.toLowerCase() === 'true') return false;
+      const style = window.getComputedStyle(node);
+      if (
+        style.display === 'none' ||
+        style.contentVisibility === 'hidden' ||
+        Number(style.opacity) === 0 ||
+        (node === element && (style.visibility === 'hidden' || style.visibility === 'collapse'))
+      ) return false;
+
+      // Fully clipped nodes may retain client rects but cannot be brought
+      // into view by scrolling. Detect the common zero-area clip forms first.
+      const clipPath = style.clipPath || 'none';
+      if (/^inset\(\s*100%(?:\s+100%){0,3}\s*\)/i.test(clipPath)) return false;
+      if (/^circle\(\s*0(?:px|%)?(?:\s+at\b[^)]*)?\s*\)/i.test(clipPath)) return false;
+      if (/^ellipse\(\s*0(?:px|%)?\s+0(?:px|%)?/i.test(clipPath)) return false;
+      const clip = style.clip;
+      if (clip && clip !== 'auto') {
+        const values = clip.match(/^rect\(\s*([^,]+),\s*([^,]+),\s*([^,]+),\s*([^)]+)\)$/i);
+        if (values) {
+          const [top, right, bottom, left] = values.slice(1).map(value => Number.parseFloat(value));
+          if (right <= left || bottom <= top) return false;
+        }
+      }
+    }
+    return true;
+  });
+  if (!canScrollAndInspect) return false;
   await locator.scrollIntoViewIfNeeded();
   return locator.evaluate(element => {
     for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
