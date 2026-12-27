@@ -7,7 +7,6 @@ const CATEGORIES = [
   ['files-and-docs', 'Files & Docs'],
   ['seo-and-marketing', 'SEO & Marketing'],
   ['utilities-and-conversion', 'Utilities & Conversion'],
-  ['developer-and-data', 'Developer & Data'],
   ['developer-and-data', 'Developer & Data']
 ];
 const POPULAR_TOOLS = [
