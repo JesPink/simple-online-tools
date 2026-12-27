@@ -1,7 +1,6 @@
 /**
- * Small, dependency-free HTML inspection helpers for generated-output validation.
- * These intentionally handle HTML attributes, nested target elements, and inert
- * template content without relying on brittle attribute order or quote style.
+ * Dependency-free HTML inspection helpers for generated-output validation.
+ * Handles attribute order/quoting, nested target elements, and inert template content.
  */
 
 function parseAttributes(openingTag) {
@@ -13,9 +12,7 @@ function parseAttributes(openingTag) {
   const attributePattern = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
   let match;
   while ((match = attributePattern.exec(source))) {
-    const name = match[1].toLowerCase();
-    const value = match[2] ?? match[3] ?? match[4] ?? '';
-    attributes.set(name, value);
+    attributes.set(match[1].toLowerCase(), match[2] ?? match[3] ?? match[4] ?? '');
   }
   return attributes;
 }
@@ -31,7 +28,7 @@ function findMatchingElement(html, tagName, matchesAttributes = () => true) {
 
   while ((match = tokenPattern.exec(html))) {
     const token = match[0];
-    if (/^<!--/.test(token) || /^<(script|style)\\b/i.test(token)) continue;
+    if (/^<!--/.test(token) || /^<(script|style)\b/i.test(token)) continue;
 
     if (new RegExp('^<\\s*' + tagName + '\\b', 'i').test(token)) {
       if (start === null) {
@@ -39,16 +36,14 @@ function findMatchingElement(html, tagName, matchesAttributes = () => true) {
         if (!matchesAttributes(attributes)) continue;
         start = { start: match.index, contentStart: tokenPattern.lastIndex, openingTag: token, attributes };
       }
-      if (!/\\/\\s*>$/.test(token)) depth += 1;
+      if (!/\/\s*>$/.test(token)) depth += 1;
       if (depth === 0) return { ...start, contentEnd: match.index, end: tokenPattern.lastIndex };
       continue;
     }
 
     if (start !== null && new RegExp('^<\\s*\\/\\s*' + tagName + '\\b', 'i').test(token)) {
       depth -= 1;
-      if (depth === 0) {
-        return { ...start, contentEnd: match.index, end: tokenPattern.lastIndex };
-      }
+      if (depth === 0) return { ...start, contentEnd: match.index, end: tokenPattern.lastIndex };
     }
   }
   return null;
@@ -59,7 +54,7 @@ export function findElementByIdAndClass(html, id, className, tagName = 'div') {
     html,
     tagName,
     attributes => attributes.get('id') === id &&
-      (attributes.get('class') || '').split(/\\s+/).includes(className)
+      (attributes.get('class') || '').split(/\s+/).includes(className)
   );
 }
 
@@ -73,12 +68,11 @@ export function elementIsHidden(openingTag) {
   if (attributes.has('hidden')) return true;
   if ((attributes.get('aria-hidden') || '').trim().toLowerCase() === 'true') return true;
 
-  const style = attributes.get('style') || '';
-  return style.split(';').some(declaration => {
+  return (attributes.get('style') || '').split(';').some(declaration => {
     const separator = declaration.indexOf(':');
     if (separator < 0) return false;
     const property = declaration.slice(0, separator).trim().toLowerCase();
-    const value = declaration.slice(separator + 1).replace(/\\s*!important\\s*$/i, '').trim().toLowerCase();
+    const value = declaration.slice(separator + 1).replace(/\s*!important\s*$/i, '').trim().toLowerCase();
     return property === 'display' && value === 'none';
   });
 }
@@ -91,19 +85,16 @@ function stripBlocks(html, tagName) {
   let output = '';
   let cursor = 0;
   let depth = 0;
-  let blockStart = -1;
   let match;
 
   while ((match = tokenPattern.exec(html))) {
     const token = match[0];
-    if (/^<!--/.test(token) || /^<(script|style)\\b/i.test(token)) continue;
+    if (/^<!--/.test(token) || /^<(script|style)\b/i.test(token)) continue;
     const isOpening = new RegExp('^<\\s*' + tagName + '\\b', 'i').test(token);
+
     if (isOpening) {
-      if (depth === 0) {
-        output += html.slice(cursor, match.index);
-        blockStart = match.index;
-      }
-      if (!/\\/\\s*>$/.test(token)) depth += 1;
+      if (depth === 0) output += html.slice(cursor, match.index);
+      if (!/\/\s*>$/.test(token)) depth += 1;
       if (depth === 0) cursor = tokenPattern.lastIndex;
     } else if (depth > 0) {
       depth -= 1;
@@ -111,21 +102,20 @@ function stripBlocks(html, tagName) {
     }
   }
 
-  // Fail closed on an unterminated template: the browser treats the remainder
-  // as template contents, so none of it is rendered document content.
+  // Fail closed on an unterminated template: its remaining content is inert.
   if (depth > 0) return output;
   return output + html.slice(cursor);
 }
 
 export function stripNonRenderedHtml(html) {
   const withoutComments = html.replace(/<!--[\\s\\S]*?-->/g, ' ');
-  const withoutScripts = withoutComments.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi, ' ');
-  const withoutStyles = withoutScripts.replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style\\s*>/gi, ' ');
+  const withoutScripts = withoutComments.replace(/<script\b[^>]*>[\\s\\S]*?<\\/script\s*>/gi, ' ');
+  const withoutStyles = withoutScripts.replace(/<style\b[^>]*>[\\s\\S]*?<\\/style\s*>/gi, ' ');
   return stripBlocks(withoutStyles, 'template');
 }
 
 export function hasRenderedAnchor(html, expectedHref) {
   const rendered = stripNonRenderedHtml(html);
-  const anchors = rendered.match(/<a\\b[^>]*>/gi) || [];
+  const anchors = rendered.match(/<a\b[^>]*>/gi) || [];
   return anchors.some(openingTag => parseAttributes(openingTag).get('href') === expectedHref);
 }
