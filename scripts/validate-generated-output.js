@@ -176,7 +176,7 @@ if (fs.existsSync(registryPath)) {
     if (/id="static-seo-content"[^>]*style=["'][^"']*display\\s*:\\s*none/i.test(html)) {
       errors.push(relative + ': static PDF metadata guide must not be hidden in initial HTML');
     }
-    for (const phrase of ['XMP metadata reference', 'not a certified', 'processed locally']) {
+    for (const phrase of ['XMP metadata reference', 'not a certified', 'run locally']) {
       if (!visibleText.toLowerCase().includes(phrase.toLowerCase())) {
         errors.push(relative + ': static PDF metadata guide is missing the capability boundary: ' + phrase);
       }
