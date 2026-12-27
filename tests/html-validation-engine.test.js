@@ -148,3 +148,9 @@ test('fails closed on an unterminated HTML comment before link-shaped text', () 
   assert.equal(hasRenderedAnchor(html, '/fake-comment/'), false);
   assert.equal(stripNonRenderedHtml(html).includes('fake-comment'), false);
 });
+
+
+test('uses the first duplicate HTML attribute value, as browsers do', () => {
+  assert.equal(hasRenderedAnchor('<a href="/wrong/" href="/target/">link</a>', '/target/'), false);
+  assert.equal(hasRenderedAnchor('<a href="/target/" href="/wrong/">link</a>', '/target/'), true);
+});
