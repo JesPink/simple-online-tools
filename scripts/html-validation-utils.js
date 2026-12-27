@@ -54,13 +54,17 @@ function findMatchingElement(html, tagName, matchesAttributes = () => true) {
   return null;
 }
 
-export function findElementContentByIdAndClass(html, id, className, tagName = 'div') {
-  const found = findMatchingElement(
+export function findElementByIdAndClass(html, id, className, tagName = 'div') {
+  return findMatchingElement(
     html,
     tagName,
     attributes => attributes.get('id') === id &&
       (attributes.get('class') || '').split(/\\s+/).includes(className)
   );
+}
+
+export function findElementContentByIdAndClass(html, id, className, tagName = 'div') {
+  const found = findElementByIdAndClass(html, id, className, tagName);
   return found ? html.slice(found.contentStart, found.contentEnd) : '';
 }
 
@@ -107,7 +111,9 @@ function stripBlocks(html, tagName) {
     }
   }
 
-  if (depth > 0) return output + html.slice(cursor);
+  // Fail closed on an unterminated template: the browser treats the remainder
+  // as template contents, so none of it is rendered document content.
+  if (depth > 0) return output;
   return output + html.slice(cursor);
 }
 
