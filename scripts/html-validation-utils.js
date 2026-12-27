@@ -216,6 +216,22 @@ function stripBlocks(html, tagName) {
   return output + html.slice(cursor);
 }
 
+function stripHtmlComments(html) {
+  let output = '';
+  let cursor = 0;
+
+  while (true) {
+    const start = html.indexOf('<!--', cursor);
+    if (start < 0) return output + html.slice(cursor);
+    output += html.slice(cursor, start);
+    const end = html.indexOf('-->', start + 4);
+
+    // An unterminated comment consumes the rest of the document in HTML.
+    if (end < 0) return output;
+    cursor = end + 3;
+  }
+}
+
 function stripRawTextElements(html) {
   const rawTextElements = 'script|style|title|textarea|xmp|iframe|noembed|noframes|noscript';
   const openingPattern = new RegExp('<(' + rawTextElements + ')\\b[^>]*>', 'gi');
@@ -241,7 +257,7 @@ function stripRawTextElements(html) {
 }
 
 export function stripNonRenderedHtml(html) {
-  let rendered = html.replace(/<!--[\s\S]*?-->/g, ' ');
+  let rendered = stripHtmlComments(html);
   rendered = stripRawTextElements(rendered);
   rendered = rendered.replace(/<plaintext\b[^>]*>[\s\S]*$/i, ' ');
   return stripBlocks(rendered, 'template');
