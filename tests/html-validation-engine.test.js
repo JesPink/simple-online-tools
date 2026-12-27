@@ -106,7 +106,7 @@ test('excludes hidden descendants from guide text and heading checks', () => {
 
 
 test('allows visibility:visible descendants to override inherited visibility:hidden', () => {
-  const html = '<div style="visibility:hidden"><p>Hidden by inheritance</p><section id="visible-target" class="content" style="visibility:visible"><a href="/target/">Visible override</a></section><p>Hidden again</p></div>';
+  const html = '<div style="visibility:hidden"><p>Hidden by inheritance</p><div id="visible-target" class="content" style="visibility:visible"><a href="/target/">Visible override</a></div><p>Hidden again</p></div>';
   assert.equal(hasRenderedAnchor(html, '/target/'), true);
   const visibleTarget = findElementByIdAndClass(html, 'visible-target', 'content');
   assert.equal(elementOrAncestorIsHidden(html, visibleTarget), false);
