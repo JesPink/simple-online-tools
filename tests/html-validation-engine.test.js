@@ -131,7 +131,7 @@ test('treats visibility:inherit and visibility:unset as inherited values', () =>
 });
 
 test('fails closed on unterminated script and style raw-text elements', () => {
-  const unclosedScript = '<a href="/visible/">visible</a><script>const decoy = \\'<a href="/fake-script/">fake</a>\\';';
+  const unclosedScript = "<a href=\"/visible/\">visible</a><script>const decoy = '<a href=\"/fake-script/\">fake</a>';";
   const unclosedStyle = '<a href="/visible/">visible</a><style>.decoy::after{content:"<a href=/fake-style/>"}';
   assert.equal(hasRenderedAnchor(unclosedScript, '/visible/'), true);
   assert.equal(hasRenderedAnchor(unclosedScript, '/fake-script/'), false);
