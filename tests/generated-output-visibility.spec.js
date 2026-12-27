@@ -27,13 +27,31 @@ async function visibleThroughAncestors(locator) {
       const style = window.getComputedStyle(node);
       if (
         style.display === 'none' ||
-        style.visibility === 'hidden' ||
-        style.visibility === 'collapse' ||
         style.contentVisibility === 'hidden' ||
         Number(style.opacity) === 0
       ) return false;
     }
-    return element.getClientRects().length > 0;
+
+    // visibility:hidden is inherited but a descendant can explicitly restore
+    // visibility:visible. Check the target's computed value, not every ancestor.
+    const ownStyle = window.getComputedStyle(element);
+    if (ownStyle.visibility === 'hidden' || ownStyle.visibility === 'collapse') return false;
+
+    // A client rect alone is insufficient: clip-path can leave a layout box
+    // while making the element completely invisible. Confirm that some part
+    // of each target has a painted hit-testable area.
+    const rects = Array.from(element.getClientRects()).filter(rect => rect.width > 0 && rect.height > 0);
+    for (const rect of rects) {
+      for (const xRatio of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+        for (const yRatio of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+          const x = rect.left + rect.width * xRatio;
+          const y = rect.top + rect.height * yRatio;
+          const hitElements = document.elementsFromPoint(x, y);
+          if (hitElements.some(hit => hit === element || element.contains(hit))) return true;
+        }
+      }
+    }
+    return false;
   });
 }
 
@@ -59,8 +77,8 @@ test('every generated public page exposes visible sitewide crawlable links', asy
 
 test('PDF Metadata Editor guide content and headings are visible after stylesheet application', async ({ page }) => {
   await page.goto('/tools/pdf-metadata-editor/');
-  const article = page.locator('#static-seo-content');
-  expect(await visibleThroughAncestors(article)).toBeTruthy();
+  const article = page.locator('#tool-container .seo-content');
+  await expect(article).toHaveCount(1);
 
   const contentElements = article.locator('*');
   for (let index = 0; index < await contentElements.count(); index += 1) {
