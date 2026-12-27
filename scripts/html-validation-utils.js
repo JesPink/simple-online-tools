@@ -148,7 +148,7 @@ function getElementVisibilityState(openingTag, inheritedVisibilityHidden = false
 
   // CSS visibility is inherited, but a descendant may explicitly restore
   // visibility:visible even when an ancestor uses visibility:hidden.
-  const visibilityHidden = visibility === undefined
+  const visibilityHidden = visibility === undefined || visibility === 'inherit' || visibility === 'unset'
     ? inheritedVisibilityHidden
     : visibility === 'hidden' || visibility === 'collapse';
 
@@ -216,17 +216,36 @@ function stripBlocks(html, tagName) {
   return output + html.slice(cursor);
 }
 
-export function stripNonRenderedHtml(html) {
-  let rendered = html.replace(/<!--[\s\S]*?-->/g, ' ');
+function stripRawTextElements(html) {
   const rawTextElements = 'script|style|title|textarea|xmp|iframe|noembed|noframes|noscript';
-  rendered = rendered.replace(
-    new RegExp('<(' + rawTextElements + ')\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>', 'gi'),
-    ' '
-  );
-  rendered = rendered.replace(/<plaintext\b[^>]*>[\s\S]*$/i, ' ');
-  return stripBlocks(rendered, 'template');
+  const openingPattern = new RegExp('<(' + rawTextElements + ')\\b[^>]*>', 'gi');
+  let output = '';
+  let cursor = 0;
+  let opening;
+
+  while ((opening = openingPattern.exec(html))) {
+    output += html.slice(cursor, opening.index);
+    const closingPattern = new RegExp('<\\/' + opening[1] + '\\s*>', 'gi');
+    closingPattern.lastIndex = openingPattern.lastIndex;
+    const closing = closingPattern.exec(html);
+
+    // An unterminated raw-text element consumes the rest of the document in
+    // HTML parsing. Fail closed instead of scanning link-shaped script/style text.
+    if (!closing) return output;
+
+    cursor = closingPattern.lastIndex;
+    openingPattern.lastIndex = cursor;
+  }
+
+  return output + html.slice(cursor);
 }
 
+export function stripNonRenderedHtml(html) {
+  let rendered = html.replace(/<!--[\\s\\S]*?-->/g, ' ');
+  rendered = stripRawTextElements(rendered);
+  rendered = rendered.replace(/<plaintext\\b[^>]*>[\\s\\S]*$/i, ' ');
+  return stripBlocks(rendered, 'template');
+}
 export function stripHiddenElements(html) {
   const source = stripNonRenderedHtml(html);
   const stack = [];
