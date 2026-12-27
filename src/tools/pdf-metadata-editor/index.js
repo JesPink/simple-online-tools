@@ -81,49 +81,47 @@ export function render() {
 
       <div class="seo-content">
         <h2>Free PDF Metadata Editor, Viewer, and Remover</h2>
-        <p>A PDF stores descriptive properties in addition to the text and images visible on its pages. These properties can include a document title, author, subject, keywords, creator application, producer, creation date, and modification date. A PDF metadata viewer helps you inspect those fields before you publish a document, send it to a client, or add it to an archive. This browser-based PDF metadata editor lets you view and change the supported properties, or clear them from a working copy.</p>
-        <p>Select one PDF or a batch of files to review their properties. You can edit the selected file, apply the same property values to all loaded files, clear supported metadata, and download modified copies. The original files you selected are not overwritten. PDF parsing and editing run locally in your browser; the selected PDF content is not uploaded to a PDF-processing server.</p>
+        <p>A PDF contains descriptive properties as well as the text and images visible on its pages. Those properties can include a title, author, subject, keywords, creator application, producer, creation date, and modification date. Use this browser-based PDF metadata editor to inspect those fields, correct supported values, or clear them from a working copy before sharing or archiving a document.</p>
+        <p>Select one PDF or a batch of files to review their properties. You can edit the selected file, apply the same property values to all loaded files, clear supported metadata, and download modified copies. Your original uploads are not overwritten. PDF parsing and editing run locally in your browser; the selected document content is not uploaded to a PDF-processing server.</p>
 
         <h2>How to View PDF Metadata and Properties</h2>
         <ol>
-          <li>Choose Browse or drag PDF files into the upload area. The tool checks that each file is a readable PDF and enforces its displayed file and batch limits.</li>
-          <li>Select a file in the Your PDFs list. The details panel displays available document properties along with page count and file size.</li>
-          <li>Review fields such as Title, Author, Subject, Keywords, Creator, Producer, Creation date, and Modification date. Empty fields simply mean that a value is not present in the supported document information dictionary.</li>
-          <li>Keep the original file unchanged while you decide whether a property needs correction or removal.</li>
-          <li>After making a change, download the modified copy and reopen it in another PDF reader to confirm the result.</li>
+          <li>Choose Browse or drag PDF files into the upload area. The tool checks that each file is a readable PDF and enforces the displayed file and batch limits.</li>
+          <li>Select a file in the Your PDFs list to see its available document properties, page count, and file size.</li>
+          <li>Review the title, author, subject, keywords, creator, producer, creation date, and modification date fields.</li>
+          <li>Choose Edit properties to change supported values, or Clear this PDF to remove supported document information.</li>
+          <li>Download the modified copy and reopen it in another PDF reader to verify the result.</li>
         </ol>
 
-        <h2>Edit PDF Title, Author, Subject, and Dates</h2>
-        <p>Choose Edit properties to update the standard document information fields supported by the editor. The title can describe the document rather than its filename; the author field can identify the responsible person or organization; the subject can summarize its purpose; and keywords can make a document easier to organize in systems that read PDF properties. Creator and Producer identify software-related information stored in the PDF. Creation and modification dates can also be changed or left blank.</p>
-        <p>Use consistent values when preparing a set of related reports or client documents. For example, a team can apply the same organization name or subject convention across a batch while retaining each document's distinct visible content. Check the values before applying them to every loaded file: batch editing applies the chosen property values across the selected PDFs, so it is not a substitute for reviewing each document individually.</p>
+        <h2>Which PDF Metadata Fields Can You Edit?</h2>
+        <p>The editor supports the standard document information fields: Title, Author, Subject, Keywords, Creator, Producer, Creation date, and Modification date. A title describes the document; author and subject identify its source and purpose; keywords help organize files in systems that read PDF properties. Creator and Producer store software-related information. Date fields can be changed or left blank. These values are separate from the visible filename and page content.</p>
+        <p>Correct only the fields that need attention. For example, update an outdated author name or replace an internal project title before sending a client copy. Check every value before applying it across a batch, especially when the PDFs belong to different people or projects.</p>
 
         <h2>Remove or Clear Supported PDF Metadata</h2>
-        <p>Use Clear this PDF to remove the standard document-information entries handled by this tool. The clear operation also removes the PDF catalog's XMP metadata reference when present. This can help remove an outdated author name, title, subject, keywords, or software-related values from the supported metadata fields. The original upload remains unchanged; download the processed copy if you want to keep the result.</p>
-        <p>Clearing metadata is different from editing visible page content. It does not rewrite paragraphs, remove a name printed on a page, or redact a signature. If you only want to correct one property, edit that field instead of clearing every supported property.</p>
+        <p>Use Clear this PDF to remove the standard document-information entries handled by this tool. The clear action also removes the PDF catalog's XMP metadata reference when present. This can clear supported values such as author, title, subject, keywords, creator, producer, and dates. The original upload remains unchanged; download the processed copy to keep the result.</p>
+        <p>If only one property is incorrect, edit that field instead of clearing every supported value. Clearing metadata does not rewrite the visible page text or redact information printed on a page.</p>
 
-        <h2>What a PDF Metadata Remover Does Not Remove</h2>
-        <p>PDF files can contain information beyond the standard document properties. Examples include comments and annotations, attachments and embedded files, hidden text, layers, form values, digital signatures, revision history, and identifying details visible on the page. This tool is not a certified or forensic document-sanitization product and does not promise to find or remove every possible source of information. Editing a signed PDF may invalidate its digital signature. Do not rely on this utility alone when handling confidential, legal, medical, regulated, or otherwise sensitive documents; use an approved review and sanitization process for those files.</p>
-        <p>For a privacy check, inspect the visible pages as well as the metadata. Search for names, email addresses, comments, and other details that should not be shared. Review attachments and form fields in a trusted PDF application, and preserve an untouched original when records or retention rules require it.</p>
+        <h2>What This PDF Metadata Remover Does Not Remove</h2>
+        <p>PDFs may contain information outside standard document properties, including comments, annotations, attachments, embedded files, hidden text, layers, form values, digital signatures, revision history, and identifying details visible on the page. This tool does not claim to find or remove every possible source of information, and it is not a certified or forensic sanitization product. Editing a signed PDF may invalidate its digital signature.</p>
+        <p>For sensitive documents, inspect the visible pages and review comments, forms, and attachments in a trusted PDF application. Do not rely on this utility alone for confidential, legal, medical, regulated, or otherwise sensitive files; follow an approved review and sanitization process and preserve an untouched original when required.</p>
 
         <h2>Batch Edit Multiple PDF Files</h2>
-        <p>When several PDFs need the same document properties, load them together and select a file to review its current values. Enter the values you want to use, then choose Apply these properties to all PDFs. You can also clear supported metadata from all loaded files. The tool processes each file separately and reports failures rather than treating an unsuccessful file as a completed change. Download the modified copies from the file list and verify important documents individually.</p>
+        <p>Load several PDFs together, select a file, and review its current properties. Enter the values you want to apply, then choose Apply these properties to all PDFs. You can also clear supported metadata from all loaded files. Each file is processed separately, and the tool reports failures rather than treating an unsuccessful file as complete. Download modified copies individually from the file list and verify important documents before sharing.</p>
 
         <h2>Privacy and Local Browser Processing</h2>
-        <p>The PDF library used by this page reads and modifies the selected files in your browser. The document bytes are not sent to a PDF-processing API. This local-processing design reduces the need to upload a document to an external conversion service, but it does not make every aspect of using a website offline or anonymous: normal site analytics and infrastructure logs are described in the Privacy Policy. Avoid using a shared or untrusted device for private documents, and close the page when you have finished.</p>
+        <p>The PDF library bundled with this page reads and modifies selected files in your browser. Document bytes are not sent to a PDF-processing API. This local-processing design avoids uploading the document to an external conversion service, but it does not make website use anonymous or guarantee that your device is private. Normal website analytics and infrastructure logs are described in the Privacy Policy. Avoid using a shared or untrusted device for private documents.</p>
 
         <h2>Frequently Asked Questions</h2>
         <h3>Can I view PDF metadata without Adobe Acrobat?</h3>
-        <p>Yes. Open this page in a supported modern browser, select a PDF, and inspect the standard document information fields shown in the details panel. No desktop PDF editor installation is required for this task.</p>
+        <p>Yes. Select a PDF in this browser-based viewer to inspect its standard document information fields and page count. No desktop PDF editor installation is required for this task.</p>
         <h3>How do I remove the author name from a PDF?</h3>
-        <p>Select the PDF and choose Edit properties. Leave the Author field blank and save the changes to the working copy. To clear all supported document information fields instead, use Clear this PDF.</p>
+        <p>Select the PDF, choose Edit properties, and leave the Author field blank. To clear all supported document information fields, use Clear this PDF instead.</p>
         <h3>Can I change a PDF title or creation date?</h3>
-        <p>Yes. The editor supports the Title and Creation date fields, along with Author, Subject, Keywords, Creator, Producer, and Modification date. Download the updated PDF and check its properties in a separate reader.</p>
-        <h3>Can I edit PDF metadata on Mac, Windows, or a phone?</h3>
-        <p>The tool runs in a modern web browser and does not require a platform-specific desktop application. The available screen space and memory of a device can affect the convenience of working with large files or batches.</p>
+        <p>Yes. Title and Creation date are editable, along with Author, Subject, Keywords, Creator, Producer, and Modification date. Download the updated PDF and verify its properties in another reader.</p>
         <h3>Can I batch edit or remove PDF metadata?</h3>
-        <p>Yes. Load multiple PDFs, review a file, and use Apply these properties to all PDFs or Clear metadata from all PDFs. Modified files are downloaded individually from the file list.</p>
+        <p>Yes. Load multiple PDFs and use Apply these properties to all PDFs or Clear metadata from all PDFs. Download the modified files individually.</p>
         <h3>Does removing PDF metadata make a document anonymous?</h3>
-        <p>No. The tool clears supported standard document-information fields and the catalog-linked XMP reference where present. Names or other identifying information may remain in page text, annotations, attachments, forms, signatures, or other PDF structures.</p>
+        <p>No. The tool clears supported standard document information and the catalog-linked XMP reference when present. Other identifying details may remain in page content, annotations, attachments, forms, signatures, or other PDF structures.</p>
       </div>
     </div>
   `;
