@@ -104,6 +104,7 @@ test('rejects a fully clipped anchor even when it retains a layout rectangle', a
   await page.goto('/');
   const anchor = page.locator('a[href="/category/developer-and-data/"]').first();
   expect(await anchor.count()).toBeGreaterThan(0);
+  expect(await visibleThroughAncestors(anchor)).toBeTruthy();
   await page.addStyleTag({
     content: 'a[href="/category/developer-and-data/"] { clip-path: inset(100%); }'
   });
