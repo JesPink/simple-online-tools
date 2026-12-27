@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getCategorySEO } from '../src/category-content.js';
-import { elementOrAncestorIsHidden, findElementByIdAndClass, hasRenderedAnchor, stripNonRenderedHtml } from './html-validation-utils.js';
+import { elementOrAncestorIsHidden, findElementByIdAndClass, hasRenderedAnchor, stripHiddenElements, stripNonRenderedHtml } from './html-validation-utils.js';
 
 const root = path.resolve('dist');
 const errors = [];
@@ -135,15 +135,16 @@ if (fs.existsSync(registryPath)) {
     const renderedHtml = stripNonRenderedHtml(html);
     const articleElement = findElementByIdAndClass(renderedHtml, 'static-seo-content', 'seo-content');
     const article = articleElement ? renderedHtml.slice(articleElement.contentStart, articleElement.contentEnd) : '';
-    const visibleText = article
+    const visibleArticle = stripHiddenElements(article);
+    const visibleText = visibleArticle
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, ' ')
       .replace(/\s+/g, ' ').trim();
     const words = (visibleText.match(/[A-Za-z0-9][A-Za-z0-9'’_-]*/g) || []).length;
-    const h2Count = (article.match(/<h2\b/gi) || []).length;
-    const h3Count = (article.match(/<h3\b/gi) || []).length;
+    const h2Count = (visibleArticle.match(/<h2\b/gi) || []).length;
+    const h3Count = (visibleArticle.match(/<h3\b/gi) || []).length;
     if (!article) errors.push(relative + ': missing static SEO article in initial HTML');
     if (words < 500) errors.push(relative + ': static SEO article has only ' + words + ' words; expected at least 500');
     if (h2Count < 6) errors.push(relative + ': expected at least six static H2 sections, found ' + h2Count);
@@ -165,15 +166,16 @@ if (fs.existsSync(registryPath)) {
     const renderedHtml = stripNonRenderedHtml(html);
     const articleElement = findElementByIdAndClass(renderedHtml, 'static-seo-content', 'seo-content');
     const article = articleElement ? renderedHtml.slice(articleElement.contentStart, articleElement.contentEnd) : '';
-    const visibleText = article
+    const visibleArticle = stripHiddenElements(article);
+    const visibleText = visibleArticle
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, ' ')
       .replace(/\s+/g, ' ').trim();
     const words = (visibleText.match(/[A-Za-z0-9][A-Za-z0-9'’_-]*/g) || []).length;
-    const h2Count = (article.match(/<h2\b/gi) || []).length;
-    const h3Count = (article.match(/<h3\b/gi) || []).length;
+    const h2Count = (visibleArticle.match(/<h2\b/gi) || []).length;
+    const h3Count = (visibleArticle.match(/<h3\b/gi) || []).length;
     if (!article) errors.push(relative + ': missing static PDF metadata guide in initial HTML');
     if (words < 500) errors.push(relative + ': static PDF metadata guide has only ' + words + ' words; expected at least 500');
     if (h2Count < 6) errors.push(relative + ': expected at least six descriptive H2 sections, found ' + h2Count);
@@ -272,14 +274,15 @@ if (fs.existsSync(registryPath)) {
     const articleElement = findElementByIdAndClass(renderedHtml, 'static-seo-content', 'seo-content');
     if (!articleElement) { errors.push(relative + ': missing static SEO article in initial HTML'); continue; }
     const article = renderedHtml.slice(articleElement.contentStart, articleElement.contentEnd);
-    const visibleText = article.replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    const visibleArticle = stripHiddenElements(article);
+    const visibleText = visibleArticle.replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/&(?:nbsp|amp|lt|gt|quot|#39|#9);/g, ' ')
       .replace(/\s+/g, ' ').trim();
     const words = (visibleText.match(/[A-Za-z0-9][A-Za-z0-9'’_-]*/g) || []).length;
-    const h2Count = (article.match(/<h2\b/gi) || []).length;
-    const h3Count = (article.match(/<h3\b/gi) || []).length;
+    const h2Count = (visibleArticle.match(/<h2\b/gi) || []).length;
+    const h3Count = (visibleArticle.match(/<h3\b/gi) || []).length;
     const exampleCount = (article.match(/<pre\b[^>]*>\s*<code\b/gi) || []).length;
     if (words < 500) errors.push(relative + ': static article has only ' + words + ' words; inspect for missing substantive content');
     if (h2Count < 6) errors.push(relative + ': expected at least six descriptive H2 sections, found ' + h2Count);
