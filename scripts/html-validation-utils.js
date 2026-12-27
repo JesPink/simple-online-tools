@@ -115,10 +115,10 @@ export function findElementContentByIdAndClass(html, id, className, tagName = 'd
   return found ? html.slice(found.contentStart, found.contentEnd) : '';
 }
 
-export function elementIsHidden(openingTag) {
+function getElementVisibilityState(openingTag, inheritedVisibilityHidden = false) {
   const attributes = parseAttributes(openingTag);
-  if (attributes.has('hidden')) return true;
-  if ((attributes.get('aria-hidden') || '').trim().toLowerCase() === 'true') return true;
+  let hardHidden = attributes.has('hidden') ||
+    (attributes.get('aria-hidden') || '').trim().toLowerCase() === 'true';
 
   const declarations = new Map();
   for (const declaration of (attributes.get('style') || '').split(';')) {
@@ -138,10 +138,26 @@ export function elementIsHidden(openingTag) {
   const visibility = declarations.get('visibility')?.value;
   const contentVisibility = declarations.get('content-visibility')?.value;
   const opacity = declarations.get('opacity')?.value;
-  return display === 'none' ||
-    visibility === 'hidden' || visibility === 'collapse' ||
-    contentVisibility === 'hidden' ||
-    (opacity !== undefined && Number(opacity) === 0);
+  const zeroOpacity = opacity !== undefined && (
+    opacity === '0' || opacity === '0%' || /^0\.0+%?$/.test(opacity)
+  );
+
+  if (display === 'none' || contentVisibility === 'hidden' || zeroOpacity) {
+    hardHidden = true;
+  }
+
+  // CSS visibility is inherited, but a descendant may explicitly restore
+  // visibility:visible even when an ancestor uses visibility:hidden.
+  const visibilityHidden = visibility === undefined
+    ? inheritedVisibilityHidden
+    : visibility === 'hidden' || visibility === 'collapse';
+
+  return { hardHidden, visibilityHidden };
+}
+
+export function elementIsHidden(openingTag) {
+  const state = getElementVisibilityState(openingTag);
+  return state.hardHidden || state.visibilityHidden;
 }
 
 export function elementOrAncestorIsHidden(html, element) {
@@ -153,11 +169,21 @@ export function elementOrAncestorIsHidden(html, element) {
     if (tag.closing) {
       closeStackAt(ancestors, tag.tagName);
     } else if (!VOID_ELEMENTS.has(tag.tagName)) {
-      ancestors.push({ tagName: tag.tagName, hidden: elementIsHidden(tag.token) });
+      const parentHardHidden = ancestors.some(ancestor => ancestor.hardHidden);
+      const inheritedVisibilityHidden = ancestors.at(-1)?.visibilityHidden ?? false;
+      const state = getElementVisibilityState(tag.token, inheritedVisibilityHidden);
+      ancestors.push({
+        tagName: tag.tagName,
+        hardHidden: parentHardHidden || state.hardHidden,
+        visibilityHidden: state.visibilityHidden
+      });
     }
   }
 
-  return elementIsHidden(element.openingTag) || ancestors.some(ancestor => ancestor.hidden);
+  const parentHardHidden = ancestors.some(ancestor => ancestor.hardHidden);
+  const inheritedVisibilityHidden = ancestors.at(-1)?.visibilityHidden ?? false;
+  const state = getElementVisibilityState(element.openingTag, inheritedVisibilityHidden);
+  return parentHardHidden || state.hardHidden || state.visibilityHidden;
 }
 
 function stripBlocks(html, tagName) {
@@ -206,7 +232,7 @@ export function stripHiddenElements(html) {
   const stack = [];
   let output = '';
   let cursor = 0;
-  let skippedDepth = 0;
+  let hardHiddenDepth = 0;
 
   for (const tag of scanTags(source)) {
     const tagEnd = tag.index + tag.token.length;
@@ -221,39 +247,59 @@ export function stripHiddenElements(html) {
       if (matchingIndex < 0) continue;
 
       const removed = stack.splice(matchingIndex);
-      if (skippedDepth > 0) {
-        skippedDepth -= removed.filter(item => item.hidden).length;
-        if (skippedDepth === 0) cursor = tagEnd;
-      } else {
-        output += source.slice(cursor, tagEnd);
-        cursor = tagEnd;
+      if (hardHiddenDepth > 0) {
+        hardHiddenDepth -= removed.filter(item => item.hardRoot).length;
+        if (hardHiddenDepth === 0) cursor = tagEnd;
+        continue;
       }
-      continue;
-    }
 
-    const hidden = elementIsHidden(tag.token) || stack.some(item => item.hidden);
-    if (hidden) {
-      if (skippedDepth === 0) output += source.slice(cursor, tag.index);
-      if (!VOID_ELEMENTS.has(tag.tagName)) {
-        stack.push({ tagName: tag.tagName, hidden: true });
-        skippedDepth += 1;
-      } else if (skippedDepth === 0) {
-        cursor = tagEnd;
+      const closingState = removed[0];
+      if (!closingState.hardHidden && !closingState.visibilityHidden) {
+        output += source.slice(cursor, tag.index) + tag.token;
       }
-      continue;
-    }
-
-    if (skippedDepth === 0) {
-      output += source.slice(cursor, tagEnd);
       cursor = tagEnd;
+      continue;
     }
+
+    const parentHardHidden = hardHiddenDepth > 0 || stack.some(item => item.hardHidden);
+    const inheritedVisibilityHidden = stack.at(-1)?.visibilityHidden ?? false;
+    const state = getElementVisibilityState(tag.token, inheritedVisibilityHidden);
+    const hardHidden = parentHardHidden || state.hardHidden;
+
+    if (hardHidden) {
+      if (hardHiddenDepth === 0 && !inheritedVisibilityHidden) {
+        output += source.slice(cursor, tag.index);
+      }
+      if (!VOID_ELEMENTS.has(tag.tagName)) {
+        stack.push({
+          tagName: tag.tagName,
+          hardHidden: true,
+          hardRoot: !parentHardHidden && state.hardHidden,
+          visibilityHidden: state.visibilityHidden
+        });
+        if (!parentHardHidden) hardHiddenDepth += 1;
+      } else if (hardHiddenDepth === 0) {
+        cursor = tagEnd;
+      }
+      continue;
+    }
+
+    if (!inheritedVisibilityHidden) output += source.slice(cursor, tag.index);
+    if (!state.visibilityHidden) output += tag.token;
+    cursor = tagEnd;
+
     if (!VOID_ELEMENTS.has(tag.tagName)) {
-      stack.push({ tagName: tag.tagName, hidden: false });
+      stack.push({
+        tagName: tag.tagName,
+        hardHidden: false,
+        hardRoot: false,
+        visibilityHidden: state.visibilityHidden
+      });
     }
   }
 
-  // Fail closed if hidden content has no matching closing element.
-  if (skippedDepth > 0) return output;
+  // Fail closed if a hidden subtree is unterminated.
+  if (hardHiddenDepth > 0 || stack.some(item => item.visibilityHidden)) return output;
   return output + source.slice(cursor);
 }
 
@@ -267,7 +313,11 @@ export function hasRenderedAnchor(html, expectedHref) {
       continue;
     }
 
-    const hidden = elementIsHidden(tag.token) || ancestors.some(ancestor => ancestor.hidden);
+    const parentHardHidden = ancestors.some(ancestor => ancestor.hardHidden);
+    const inheritedVisibilityHidden = ancestors.at(-1)?.visibilityHidden ?? false;
+    const state = getElementVisibilityState(tag.token, inheritedVisibilityHidden);
+    const hidden = parentHardHidden || state.hardHidden || state.visibilityHidden;
+
     if (
       tag.tagName === 'a' &&
       parseAttributes(tag.token).get('href') === expectedHref &&
@@ -275,7 +325,11 @@ export function hasRenderedAnchor(html, expectedHref) {
     ) return true;
 
     if (!VOID_ELEMENTS.has(tag.tagName)) {
-      ancestors.push({ tagName: tag.tagName, hidden: elementIsHidden(tag.token) });
+      ancestors.push({
+        tagName: tag.tagName,
+        hardHidden: parentHardHidden || state.hardHidden,
+        visibilityHidden: state.visibilityHidden
+      });
     }
   }
   return false;
