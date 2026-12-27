@@ -159,7 +159,7 @@ if (fs.existsSync(registryPath)) {
     errors.push('Missing generated PDF Metadata Editor page');
   } else {
     const html = fs.readFileSync(path.join(root, relative), 'utf8');
-    const article = html.match(/<div id="static-seo-content" class="seo-content">([\s\S]*?)<\/div>/i)?.[1] || '';
+    const article = html.match(/<div\b(?=[^>]*\bid=["']static-seo-content["'])(?=[^>]*\bclass=["'][^"']*\bseo-content\b[^"']*["'])[^>]*>([\s\S]*?)<\/div>/i)?.[1] || '';
     const visibleText = article
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
