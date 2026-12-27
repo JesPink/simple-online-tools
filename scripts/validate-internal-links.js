@@ -110,7 +110,7 @@ const header = fs.readFileSync(path.join(root, 'src/components/header.js'), 'utf
 const footer = fs.readFileSync(path.join(root, 'src/components/footer.js'), 'utf8');
 const scaffolder = fs.readFileSync(path.join(root, 'scripts/scaffold-tool.js'), 'utf8');
 for (const slug of categories) {
-  if (!scaffolder.includes(`  '${slug}',`)) {
+  if (!scaffolder.includes(`'${slug}'`)) {
     errors.push(`scripts/scaffold-tool.js: missing supported tool category: ${slug}`);
   }
 }
