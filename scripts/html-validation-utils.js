@@ -1,6 +1,7 @@
 /**
  * Dependency-free HTML inspection helpers for generated-output validation.
- * Handles attribute order/quoting, nested target elements, and inert template content.
+ * Visibility checks cover hidden attributes, aria-hidden, and inline CSS on an
+ * element or its ancestors; they do not attempt browser CSS cascade computation.
  */
 
 function parseAttributes(openingTag) {
@@ -8,13 +9,64 @@ function parseAttributes(openingTag) {
   const tagNameMatch = openingTag.match(/^<\s*[A-Za-z][\w:-]*/);
   if (!tagNameMatch) return attributes;
 
-  const source = openingTag.slice(tagNameMatch[0].length).replace(/\/?>\s*$/, '');
+  // Keep a trailing slash when it belongs to an unquoted attribute value
+  // (for example href=/category/example/). A standalone slash is ignored by
+  // the attribute-name parser when the tag is written as <tag attr="x" />.
+  const source = openingTag.slice(tagNameMatch[0].length).replace(/>\s*$/, '');
   const attributePattern = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
   let match;
   while ((match = attributePattern.exec(source))) {
     attributes.set(match[1].toLowerCase(), match[2] ?? match[3] ?? match[4] ?? '');
   }
   return attributes;
+}
+
+const VOID_ELEMENTS = new Set([
+  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+  'link', 'meta', 'param', 'source', 'track', 'wbr'
+]);
+
+function* scanTags(html) {
+  let cursor = 0;
+  while (cursor < html.length) {
+    const start = html.indexOf('<', cursor);
+    if (start < 0) return;
+    let quote = null;
+    let end = start + 1;
+
+    for (; end < html.length; end += 1) {
+      const character = html[end];
+      if (quote) {
+        if (character === quote) quote = null;
+      } else if (character === '"' || character === "'") {
+        quote = character;
+      } else if (character === '>') {
+        break;
+      }
+    }
+    if (end >= html.length) return;
+
+    const token = html.slice(start, end + 1);
+    const match = token.match(/^<\s*(\/?)\s*([A-Za-z][\w:-]*)\b/i);
+    if (match) {
+      yield {
+        token,
+        index: start,
+        tagName: match[2].toLowerCase(),
+        closing: Boolean(match[1])
+      };
+    }
+    cursor = end + 1;
+  }
+}
+
+function closeStackAt(stack, tagName) {
+  for (let index = stack.length - 1; index >= 0; index -= 1) {
+    if (stack[index].tagName === tagName) {
+      stack.length = index;
+      return;
+    }
+  }
 }
 
 function findMatchingElement(html, tagName, matchesAttributes = () => true) {
@@ -38,7 +90,6 @@ function findMatchingElement(html, tagName, matchesAttributes = () => true) {
       }
       // HTML ignores the self-closing slash on non-void elements such as div/template.
       depth += 1;
-      if (depth === 0) return { ...start, contentEnd: match.index, end: tokenPattern.lastIndex };
       continue;
     }
 
@@ -82,9 +133,25 @@ export function elementIsHidden(openingTag) {
   });
 }
 
+export function elementOrAncestorIsHidden(html, element) {
+  if (!element) return true;
+  const ancestors = [];
+
+  for (const tag of scanTags(html)) {
+    if (tag.index >= element.start) break;
+    if (tag.closing) {
+      closeStackAt(ancestors, tag.tagName);
+    } else if (!VOID_ELEMENTS.has(tag.tagName)) {
+      ancestors.push({ tagName: tag.tagName, hidden: elementIsHidden(tag.token) });
+    }
+  }
+
+  return elementIsHidden(element.openingTag) || ancestors.some(ancestor => ancestor.hidden);
+}
+
 function stripBlocks(html, tagName) {
   const tokenPattern = new RegExp(
-    '<!--[\\s\\S]*?-->|<(script|style)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>|<\\/?' + tagName + '\\b[^>]*>',
+    '<!--[\\s\\S]*?-->|<\\/?' + tagName + '\\b[^>]*>',
     'gi'
   );
   let output = '';
@@ -94,14 +161,13 @@ function stripBlocks(html, tagName) {
 
   while ((match = tokenPattern.exec(html))) {
     const token = match[0];
-    if (/^<!--/.test(token) || /^<(script|style)\b/i.test(token)) continue;
+    if (/^<!--/.test(token)) continue;
     const isOpening = new RegExp('^<\\s*' + tagName + '\\b', 'i').test(token);
 
     if (isOpening) {
       if (depth === 0) output += html.slice(cursor, match.index);
       // HTML ignores the self-closing slash on non-void elements.
       depth += 1;
-      if (depth === 0) cursor = tokenPattern.lastIndex;
     } else if (depth > 0) {
       depth -= 1;
       if (depth === 0) cursor = tokenPattern.lastIndex;
@@ -114,14 +180,36 @@ function stripBlocks(html, tagName) {
 }
 
 export function stripNonRenderedHtml(html) {
-  const withoutComments = html.replace(/<!--[\s\S]*?-->/g, ' ');
-  const withoutScripts = withoutComments.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ');
-  const withoutStyles = withoutScripts.replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ');
-  return stripBlocks(withoutStyles, 'template');
+  let rendered = html.replace(/<!--[\s\S]*?-->/g, ' ');
+  const rawTextElements = 'script|style|title|textarea|xmp|iframe|noembed|noframes|noscript';
+  rendered = rendered.replace(
+    new RegExp('<(' + rawTextElements + ')\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>', 'gi'),
+    ' '
+  );
+  rendered = rendered.replace(/<plaintext\b[^>]*>[\s\S]*$/i, ' ');
+  return stripBlocks(rendered, 'template');
 }
 
 export function hasRenderedAnchor(html, expectedHref) {
   const rendered = stripNonRenderedHtml(html);
-  const anchors = rendered.match(/<a\b[^>]*>/gi) || [];
-  return anchors.some(openingTag => parseAttributes(openingTag).get('href') === expectedHref);
+  const ancestors = [];
+
+  for (const tag of scanTags(rendered)) {
+    if (tag.closing) {
+      closeStackAt(ancestors, tag.tagName);
+      continue;
+    }
+
+    const hidden = elementIsHidden(tag.token) || ancestors.some(ancestor => ancestor.hidden);
+    if (
+      tag.tagName === 'a' &&
+      parseAttributes(tag.token).get('href') === expectedHref &&
+      !hidden
+    ) return true;
+
+    if (!VOID_ELEMENTS.has(tag.tagName)) {
+      ancestors.push({ tagName: tag.tagName, hidden: elementIsHidden(tag.token) });
+    }
+  }
+  return false;
 }
