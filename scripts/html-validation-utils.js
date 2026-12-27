@@ -95,7 +95,8 @@ function stripBlocks(html, tagName) {
 
     if (isOpening) {
       if (depth === 0) output += html.slice(cursor, match.index);
-      if (!/\/\s*>$/.test(token)) depth += 1;
+      // HTML ignores the self-closing slash on non-void elements.
+      depth += 1;
       if (depth === 0) cursor = tokenPattern.lastIndex;
     } else if (depth > 0) {
       depth -= 1;
