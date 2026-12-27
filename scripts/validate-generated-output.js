@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getCategorySEO } from '../src/category-content.js';
-import { elementIsHidden, findElementByIdAndClass, hasRenderedAnchor, stripNonRenderedHtml } from './html-validation-utils.js';
+import { elementOrAncestorIsHidden, findElementByIdAndClass, hasRenderedAnchor, stripNonRenderedHtml } from './html-validation-utils.js';
 
 const root = path.resolve('dist');
 const errors = [];
@@ -148,8 +148,8 @@ if (fs.existsSync(registryPath)) {
     if (words < 500) errors.push(relative + ': static SEO article has only ' + words + ' words; expected at least 500');
     if (h2Count < 6) errors.push(relative + ': expected at least six static H2 sections, found ' + h2Count);
     if (h3Count < 5) errors.push(relative + ': expected at least five static FAQ H3 headings, found ' + h3Count);
-    if (articleElement && elementIsHidden(articleElement.openingTag)) {
-      errors.push(relative + ': static SEO article must not be hidden in initial HTML');
+    if (articleElement && elementOrAncestorIsHidden(renderedHtml, articleElement)) {
+      errors.push(relative + ': static SEO article must not have hidden/aria-hidden attributes or inline hiding styles on itself or an ancestor in initial HTML');
     }
   }
 }
@@ -178,8 +178,8 @@ if (fs.existsSync(registryPath)) {
     if (words < 500) errors.push(relative + ': static PDF metadata guide has only ' + words + ' words; expected at least 500');
     if (h2Count < 6) errors.push(relative + ': expected at least six descriptive H2 sections, found ' + h2Count);
     if (h3Count < 5) errors.push(relative + ': expected at least five visible FAQ H3 headings, found ' + h3Count);
-    if (articleElement && elementIsHidden(articleElement.openingTag)) {
-      errors.push(relative + ': static PDF metadata guide must not be hidden in initial HTML');
+    if (articleElement && elementOrAncestorIsHidden(renderedHtml, articleElement)) {
+      errors.push(relative + ': static PDF metadata guide must not have hidden/aria-hidden attributes or inline hiding styles on itself or an ancestor in initial HTML');
     }
     for (const phrase of ['XMP metadata reference', 'not a certified', 'run locally']) {
       if (!visibleText.toLowerCase().includes(phrase.toLowerCase())) {
@@ -286,7 +286,7 @@ if (fs.existsSync(registryPath)) {
     if (h3Count < 5) errors.push(relative + ': FAQ questions must use semantic H3 headings (found ' + h3Count + ')');
     if (exampleCount < 1) errors.push(relative + ': missing practical before/after code example');
     if ((html.match(/class="seo-content"/g) || []).length !== 1) errors.push(relative + ': expected exactly one SEO article container');
-    if (elementIsHidden(articleElement.openingTag)) errors.push(relative + ': static SEO article must not be hidden in initial HTML');
+    if (elementOrAncestorIsHidden(renderedHtml, articleElement)) errors.push(relative + ': static SEO article must not have hidden/aria-hidden attributes or inline hiding styles on itself or an ancestor in initial HTML');
     const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '';
     const description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1] || '';
     const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1] || '';
