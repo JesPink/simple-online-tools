@@ -98,7 +98,7 @@ export function render() {
         <p>Correct only the fields that need attention. For example, update an outdated author name or replace an internal project title before sending a client copy. Check every value before applying it across a batch, especially when the PDFs belong to different people or projects.</p>
 
         <h2>Remove or Clear Supported PDF Metadata</h2>
-        <p>Use Clear this PDF to remove the standard document-information entries handled by this tool. The clear action also removes the PDF catalog's XMP metadata reference when present. This can clear supported values such as author, title, subject, keywords, creator, producer, and dates. The original upload remains unchanged; download the processed copy to keep the result.</p>
+        <p>Use Clear this PDF to remove the standard document-information entries handled by this tool. Saving edits or clearing metadata also removes the PDF catalog's XMP metadata reference when present, so custom XMP-only fields are not preserved. These actions can clear supported values such as author, title, subject, keywords, creator, producer, and dates. The original upload remains unchanged; download the processed copy to keep the result.</p>
         <p>If only one property is incorrect, edit that field instead of clearing every supported value. Clearing metadata does not rewrite the visible page text or redact information printed on a page.</p>
 
         <h2>What This PDF Metadata Remover Does Not Remove</h2>
