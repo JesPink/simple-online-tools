@@ -131,7 +131,7 @@ if (fs.existsSync(registryPath)) {
     errors.push('Missing generated Meta Description Generator page');
   } else {
     const html = fs.readFileSync(path.join(root, relative), 'utf8');
-    const article = html.match(/<div id="static-seo-content" class="seo-content">([\s\S]*?)<\/div>/i)?.[1] || '';
+    const article = html.match(/<div\b(?=[^>]*\bid=["']static-seo-content["'])(?=[^>]*\bclass=["'][^"']*\bseo-content\b[^"']*["'])[^>]*>([\s\S]*?)<\/div>/i)?.[1] || '';
     const visibleText = article
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -429,6 +429,11 @@ for (const file of walk(root).filter(file => file.endsWith('.html'))) {
   const relative = path.relative(root, file).replace(/\\/g, '/');
   if (relative === '404.html') continue;
   const html = fs.readFileSync(file, 'utf8');
+  const searchableHtml = html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, ' ');
+  const anchorTags = [...searchableHtml.matchAll(/<a\b[^>]*>/gi)].map(match => match[0]);
   for (const href of [
     '/category/developer-and-data/',
     '/tools/passive-voice-detector/',
@@ -436,8 +441,12 @@ for (const file of walk(root).filter(file => file.endsWith('.html'))) {
     '/tools/meeting-cost-calculator/',
     '/tools/pdf-metadata-editor/'
   ]) {
-    if (!html.includes('href="' + href + '"')) {
-      errors.push(relative + ': missing sitewide crawlable link to ' + href);
+    const hasCrawlableAnchor = anchorTags.some(anchor => {
+      const hrefAttribute = anchor.match(/\s+href\s*=\s*(["'])(.*?)\1/i);
+      return hrefAttribute?.[2] === href;
+    });
+    if (!hasCrawlableAnchor) {
+      errors.push(relative + ': missing sitewide crawlable anchor to ' + href);
     }
   }
 }
