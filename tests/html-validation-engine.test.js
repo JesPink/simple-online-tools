@@ -32,6 +32,7 @@ test('detects hidden guide using style variations, hidden attribute, and aria-hi
   assert.equal(elementIsHidden('<div style="visibility:collapse">'), true);
   assert.equal(elementIsHidden('<div style="content-visibility:hidden">'), true);
   assert.equal(elementIsHidden('<div style="opacity: 0 !important">'), true);
+  assert.equal(elementIsHidden('<div style="opacity: 0%">'), true);
   assert.equal(elementIsHidden('<div style="display:block;visibility:visible;opacity:1">'), false);
   assert.equal(elementIsHidden('<div style="display:none;display:block">'), false);
   assert.equal(elementIsHidden('<div style="display:block;display:none">'), true);
@@ -101,4 +102,17 @@ test('excludes hidden descendants from guide text and heading checks', () => {
   assert.equal(visible.includes('Hidden section'), false);
   assert.equal(visible.includes('Hidden words'), false);
   assert.equal(visible.includes('Hidden FAQ'), false);
+});
+
+
+test('allows visibility:visible descendants to override inherited visibility:hidden', () => {
+  const html = '<div style="visibility:hidden"><p>Hidden by inheritance</p><a style="visibility:visible" href="/target/">Visible override</a><p>Hidden again</p></div>';
+  const anchor = findElementByIdAndClass(html, 'not-present', 'unused');
+  assert.equal(anchor, null);
+  assert.equal(hasRenderedAnchor(html, '/target/'), true);
+  const article = '<div style="visibility:hidden"><p>Hidden text</p><section style="visibility:visible"><h2>Visible heading</h2><p>Visible copy</p></section></div>';
+  const visible = stripHiddenElements(article);
+  assert.equal(visible.includes('Hidden text'), false);
+  assert.ok(visible.includes('Visible heading'));
+  assert.ok(visible.includes('Visible copy'));
 });
