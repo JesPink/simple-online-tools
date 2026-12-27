@@ -21,6 +21,10 @@ const requiredLinks = [
 ];
 
 async function visibleThroughAncestors(locator) {
+  const hasLayoutBox = await locator.evaluate(element =>
+    Array.from(element.getClientRects()).some(rect => rect.width > 0 && rect.height > 0)
+  );
+  if (!hasLayoutBox) return false;
   await locator.scrollIntoViewIfNeeded();
   return locator.evaluate(element => {
     for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
