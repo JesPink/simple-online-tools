@@ -116,3 +116,27 @@ test('allows visibility:visible descendants to override inherited visibility:hid
   assert.ok(visible.includes('Visible heading'));
   assert.ok(visible.includes('Visible copy'));
 });
+
+
+test('treats visibility:inherit and visibility:unset as inherited values', () => {
+  const html = '<div style="visibility:hidden"><a style="visibility:inherit" href="/inherit/">inherited</a><a style="visibility:unset" href="/unset/">unset</a><a style="visibility:visible" href="/visible/">visible override</a></div>';
+  assert.equal(hasRenderedAnchor(html, '/inherit/'), false);
+  assert.equal(hasRenderedAnchor(html, '/unset/'), false);
+  assert.equal(hasRenderedAnchor(html, '/visible/'), true);
+
+  const visible = stripHiddenElements(html);
+  assert.equal(visible.includes('inherited'), false);
+  assert.equal(visible.includes('unset'), false);
+  assert.ok(visible.includes('visible override'));
+});
+
+test('fails closed on unterminated script and style raw-text elements', () => {
+  const unclosedScript = '<a href="/visible/">visible</a><script>const decoy = \\'<a href="/fake-script/">fake</a>\\';';
+  const unclosedStyle = '<a href="/visible/">visible</a><style>.decoy::after{content:"<a href=/fake-style/>"}';
+  assert.equal(hasRenderedAnchor(unclosedScript, '/visible/'), true);
+  assert.equal(hasRenderedAnchor(unclosedScript, '/fake-script/'), false);
+  assert.equal(hasRenderedAnchor(unclosedStyle, '/visible/'), true);
+  assert.equal(hasRenderedAnchor(unclosedStyle, '/fake-style/'), false);
+  assert.equal(stripNonRenderedHtml(unclosedScript).includes('fake-script'), false);
+  assert.equal(stripNonRenderedHtml(unclosedStyle).includes('fake-style'), false);
+});
