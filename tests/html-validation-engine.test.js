@@ -6,6 +6,7 @@ import {
   findElementByIdAndClass,
   findElementContentByIdAndClass,
   hasRenderedAnchor,
+  stripHiddenElements,
   stripNonRenderedHtml
 } from '../scripts/html-validation-utils.js';
 
@@ -32,6 +33,10 @@ test('detects hidden guide using style variations, hidden attribute, and aria-hi
   assert.equal(elementIsHidden('<div style="content-visibility:hidden">'), true);
   assert.equal(elementIsHidden('<div style="opacity: 0 !important">'), true);
   assert.equal(elementIsHidden('<div style="display:block;visibility:visible;opacity:1">'), false);
+  assert.equal(elementIsHidden('<div style="display:none;display:block">'), false);
+  assert.equal(elementIsHidden('<div style="display:block;display:none">'), true);
+  assert.equal(elementIsHidden('<div style="display:none !important;display:block">'), true);
+  assert.equal(elementIsHidden('<div style="display:none;display:block !important">'), false);
 });
 
 test('only accepts actual rendered anchors, not comments, scripts, styles, templates, or data-href', () => {
@@ -85,4 +90,15 @@ test('detects a hidden ancestor of the static article container', () => {
   const html = '<main hidden><div class="seo-content" id="static-seo-content"><p>Guide</p></div></main>';
   const article = findElementByIdAndClass(html, 'static-seo-content', 'seo-content');
   assert.equal(elementOrAncestorIsHidden(html, article), true);
+});
+
+
+test('excludes hidden descendants from guide text and heading checks', () => {
+  const html = '<article><h2>Visible section</h2><div hidden><h2>Hidden section</h2><p>Hidden words that must not count.</p></div><section aria-hidden="true"><h3>Hidden FAQ</h3></section><p>Visible guide copy.</p></article>';
+  const visible = stripHiddenElements(html);
+  assert.ok(visible.includes('Visible section'));
+  assert.ok(visible.includes('Visible guide copy'));
+  assert.equal(visible.includes('Hidden section'), false);
+  assert.equal(visible.includes('Hidden words'), false);
+  assert.equal(visible.includes('Hidden FAQ'), false);
 });
