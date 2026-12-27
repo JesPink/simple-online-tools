@@ -1,0 +1,73 @@
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const registry = JSON.parse(readFileSync(new URL('../src/tool-registry.json', import.meta.url), 'utf8'));
+const categories = [...new Set(registry.map(tool => tool.primaryCategory))];
+const publicRoutes = [
+  '/',
+  '/about/',
+  '/contact/',
+  '/privacy/',
+  '/terms/',
+  ...categories.map(slug => '/category/' + slug + '/'),
+  ...registry.map(tool => '/tools/' + tool.slug + '/')
+];
+const requiredLinks = [
+  '/category/developer-and-data/',
+  '/tools/passive-voice-detector/',
+  '/tools/value-proposition-generator/',
+  '/tools/meeting-cost-calculator/',
+  '/tools/pdf-metadata-editor/'
+];
+
+async function visibleThroughAncestors(locator) {
+  return locator.evaluate(element => {
+    for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
+      if (node.hidden || node.getAttribute('aria-hidden')?.toLowerCase() === 'true') return false;
+      const style = window.getComputedStyle(node);
+      if (
+        style.display === 'none' ||
+        style.visibility === 'hidden' ||
+        style.visibility === 'collapse' ||
+        style.contentVisibility === 'hidden' ||
+        Number(style.opacity) === 0
+      ) return false;
+    }
+    return element.getClientRects().length > 0;
+  });
+}
+
+test('every generated public page exposes visible sitewide crawlable links', async ({ page }) => {
+  for (const route of publicRoutes) {
+    const response = await page.goto(route);
+    expect(response?.ok(), 'Expected ' + route + ' to load successfully').toBeTruthy();
+
+    for (const href of requiredLinks) {
+      const anchors = page.locator('a[href="' + href + '"]');
+      const count = await anchors.count();
+      let hasVisibleAnchor = false;
+      for (let index = 0; index < count; index += 1) {
+        if (await visibleThroughAncestors(anchors.nth(index))) {
+          hasVisibleAnchor = true;
+          break;
+        }
+      }
+      expect(hasVisibleAnchor, route + ' must expose a visible anchor to ' + href).toBeTruthy();
+    }
+  }
+});
+
+test('PDF Metadata Editor guide content and headings are visible after stylesheet application', async ({ page }) => {
+  await page.goto('/tools/pdf-metadata-editor/');
+  const article = page.locator('#static-seo-content');
+  expect(await visibleThroughAncestors(article)).toBeTruthy();
+
+  const visibleText = await article.innerText();
+  const wordCount = (visibleText.match(/[A-Za-z0-9][A-Za-z0-9'’_-]*/g) || []).length;
+  expect(wordCount).toBeGreaterThanOrEqual(500);
+  expect(await article.locator('h2:visible').count()).toBeGreaterThanOrEqual(6);
+  expect(await article.locator('h3:visible').count()).toBeGreaterThanOrEqual(5);
+  expect(visibleText).toContain('XMP metadata reference');
+  expect(visibleText).toContain('not a certified');
+  expect(visibleText).toContain('run locally');
+});
