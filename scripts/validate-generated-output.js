@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getCategorySEO } from '../src/category-content.js';
-import { elementIsHidden, findElementByIdAndClass, hasRenderedAnchor } from './html-validation-utils.js';
+import { elementIsHidden, findElementByIdAndClass, hasRenderedAnchor, stripNonRenderedHtml } from './html-validation-utils.js';
 
 const root = path.resolve('dist');
 const errors = [];
@@ -132,8 +132,9 @@ if (fs.existsSync(registryPath)) {
     errors.push('Missing generated Meta Description Generator page');
   } else {
     const html = fs.readFileSync(path.join(root, relative), 'utf8');
-    const articleElement = findElementByIdAndClass(html, 'static-seo-content', 'seo-content');
-    const article = articleElement ? html.slice(articleElement.contentStart, articleElement.contentEnd) : '';
+    const renderedHtml = stripNonRenderedHtml(html);
+    const articleElement = findElementByIdAndClass(renderedHtml, 'static-seo-content', 'seo-content');
+    const article = articleElement ? renderedHtml.slice(articleElement.contentStart, articleElement.contentEnd) : '';
     const visibleText = article
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -161,8 +162,9 @@ if (fs.existsSync(registryPath)) {
     errors.push('Missing generated PDF Metadata Editor page');
   } else {
     const html = fs.readFileSync(path.join(root, relative), 'utf8');
-    const articleElement = findElementByIdAndClass(html, 'static-seo-content', 'seo-content');
-    const article = articleElement ? html.slice(articleElement.contentStart, articleElement.contentEnd) : '';
+    const renderedHtml = stripNonRenderedHtml(html);
+    const articleElement = findElementByIdAndClass(renderedHtml, 'static-seo-content', 'seo-content');
+    const article = articleElement ? renderedHtml.slice(articleElement.contentStart, articleElement.contentEnd) : '';
     const visibleText = article
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -266,9 +268,10 @@ if (fs.existsSync(registryPath)) {
     const relative = 'tools/' + slug + '/index.html';
     if (!tool || !exists(relative)) { errors.push(slug + ': missing registry entry or generated page'); continue; }
     const html = fs.readFileSync(path.join(root, relative), 'utf8');
-    const articleMatch = html.match(/<div id="static-seo-content" class="seo-content">([\s\S]*?)<\/div>/i);
-    if (!articleMatch) { errors.push(relative + ': missing static SEO article in initial HTML'); continue; }
-    const article = articleMatch[1];
+    const renderedHtml = stripNonRenderedHtml(html);
+    const articleElement = findElementByIdAndClass(renderedHtml, 'static-seo-content', 'seo-content');
+    if (!articleElement) { errors.push(relative + ': missing static SEO article in initial HTML'); continue; }
+    const article = renderedHtml.slice(articleElement.contentStart, articleElement.contentEnd);
     const visibleText = article.replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<[^>]+>/g, ' ')
@@ -283,7 +286,7 @@ if (fs.existsSync(registryPath)) {
     if (h3Count < 5) errors.push(relative + ': FAQ questions must use semantic H3 headings (found ' + h3Count + ')');
     if (exampleCount < 1) errors.push(relative + ': missing practical before/after code example');
     if ((html.match(/class="seo-content"/g) || []).length !== 1) errors.push(relative + ': expected exactly one SEO article container');
-    if (articleElement && elementIsHidden(articleElement.openingTag)) {
+    if (elementIsHidden(articleElement.openingTag)) errors.push(relative + ': static SEO article must not be hidden in initial HTML');
     const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '';
     const description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1] || '';
     const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1] || '';
