@@ -9,14 +9,15 @@ import {
 
 test('finds static content regardless of attribute order and quote style', () => {
   const html = '<div class="seo-content" data-x="1" id=static-seo-content><p>Guide</p><div>Nested</div></div>';
-  assert.match(findElementContentByIdAndClass(html, 'static-seo-content', 'seo-content'), /Guide[\s\S]*Nested/);
+  assert.ok(findElementContentByIdAndClass(html, 'static-seo-content', 'seo-content').includes('Guide'));
+  assert.ok(findElementContentByIdAndClass(html, 'static-seo-content', 'seo-content').includes('Nested'));
 });
 
 test('extracts a target container through nested same-name elements', () => {
   const html = '<div id="static-seo-content" class="seo-content"><p>One</p><div><div>Two</div></div><p>Three</p></div><p>Outside</p>';
   const content = findElementContentByIdAndClass(html, 'static-seo-content', 'seo-content');
-  assert.match(content, /Three/);
-  assert.doesNotMatch(content, /Outside/);
+  assert.ok(content.includes('Three'));
+  assert.equal(content.includes('Outside'), false);
 });
 
 test('detects hidden guide using style variations, hidden attribute, and aria-hidden', () => {
@@ -30,7 +31,7 @@ test('detects hidden guide using style variations, hidden attribute, and aria-hi
 test('only accepts actual rendered anchors, not comments, scripts, styles, templates, or data-href', () => {
   const decoys = [
     '<!-- <a href="/target/">comment</a> -->',
-    '<script>const html = \'<a href="/target/">script</a>\';</script>',
+    '<script>const html = \\'<a href="/target/">script</a>\\';</script>',
     '<style>.x:after{content:"<a href=/target/>"}</style>',
     '<template><a href="/target/">inert</a></template>',
     '<div data-href="/target/"></div>'
@@ -42,6 +43,13 @@ test('only accepts actual rendered anchors, not comments, scripts, styles, templ
 test('removes nested inert templates without exposing their links', () => {
   const html = '<main><template><a href="/hidden/">one</a><template><a href="/nested/">two</a></template><a href="/also-hidden/">three</a></template><a href="/visible/">four</a></main>';
   const rendered = stripNonRenderedHtml(html);
-  assert.doesNotMatch(rendered, /hidden|nested/);
-  assert.match(rendered, /visible/);
+  assert.equal(rendered.includes('hidden'), false);
+  assert.equal(rendered.includes('nested'), false);
+  assert.ok(rendered.includes('visible'));
+});
+
+test('fails closed when a template is unterminated', () => {
+  const html = '<a href="/visible/">visible</a><template><a href="/inert/">inert';
+  assert.equal(hasRenderedAnchor(html, '/visible/'), true);
+  assert.equal(hasRenderedAnchor(html, '/inert/'), false);
 });
