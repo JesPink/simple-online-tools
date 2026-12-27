@@ -23,7 +23,8 @@ const CATEGORIES = [
   'productivity-and-business', 
   'files-and-docs',
   'seo-and-marketing',
-  'utilities-and-conversion'
+  'utilities-and-conversion',
+  'developer-and-data'
 ];
 
 const TOOL_TYPES = ['simple', 'complex'];
