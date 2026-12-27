@@ -433,7 +433,8 @@ for (const file of walk(root).filter(file => file.endsWith('.html'))) {
     '/category/developer-and-data/',
     '/tools/passive-voice-detector/',
     '/tools/value-proposition-generator/',
-    '/tools/meeting-cost-calculator/'
+    '/tools/meeting-cost-calculator/',
+    '/tools/pdf-metadata-editor/'
   ]) {
     if (!html.includes('href="' + href + '"')) {
       errors.push(relative + ': missing sitewide crawlable link to ' + href);
