@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   elementIsHidden,
+  elementOrAncestorIsHidden,
   findElementContentByIdAndClass,
   hasRenderedAnchor,
   stripNonRenderedHtml
@@ -40,8 +41,11 @@ test('only accepts actual rendered anchors, not comments, scripts, styles, templ
     '<template><a href="/target/">inert</a></template>',
     '<div data-href="/target/"></div>'
   ].join('');
+  const rawTextDecoys = '<textarea><a href="/target/">textarea text</a></textarea><title><a href="/target/">title text</a></title>';
+  assert.equal(hasRenderedAnchor(rawTextDecoys, '/target/'), false);
   assert.equal(hasRenderedAnchor(decoys, '/target/'), false);
   assert.equal(hasRenderedAnchor(decoys + '<a href="/target/">real</a>', '/target/'), true);
+  assert.equal(hasRenderedAnchor('<a href=/target/>real</a>', '/target/'), true);
 });
 
 test('removes nested inert templates without exposing their links', () => {
@@ -63,4 +67,21 @@ test('does not treat a self-closing slash as closing a non-void template element
   const html = '<template/><a href="/inert/">inert</a></template><a href="/visible/">visible</a>';
   assert.equal(hasRenderedAnchor(html, '/inert/'), false);
   assert.equal(hasRenderedAnchor(html, '/visible/'), true);
+});
+
+
+test('rejects anchors hidden on themselves or by a hidden ancestor', () => {
+  assert.equal(hasRenderedAnchor('<a hidden href="/target/">hidden</a>', '/target/'), false);
+  assert.equal(hasRenderedAnchor('<a aria-hidden="true" href="/target/">hidden</a>', '/target/'), false);
+  assert.equal(hasRenderedAnchor('<a style="display:none" href="/target/">hidden</a>', '/target/'), false);
+  assert.equal(hasRenderedAnchor('<div hidden><a href="/target/">hidden</a></div>', '/target/'), false);
+  assert.equal(hasRenderedAnchor('<section aria-hidden="true"><div><a href="/target/">hidden</a></div></section>', '/target/'), false);
+  assert.equal(hasRenderedAnchor('<div style="visibility:hidden"><a href="/target/">hidden</a></div>', '/target/'), false);
+  assert.equal(hasRenderedAnchor('<div hidden><a href="/other/">hidden</a></div><a href="/target/">visible</a>', '/target/'), true);
+});
+
+test('detects a hidden ancestor of the static article container', () => {
+  const html = '<main hidden><div class="seo-content" id="static-seo-content"><p>Guide</p></div></main>';
+  const article = findElementByIdAndClass(html, 'static-seo-content', 'seo-content');
+  assert.equal(elementOrAncestorIsHidden(html, article), true);
 });
