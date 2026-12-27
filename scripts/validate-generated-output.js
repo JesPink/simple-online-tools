@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getCategorySEO } from '../src/category-content.js';
+import { elementIsHidden, findElementByIdAndClass, hasRenderedAnchor } from './html-validation-utils.js';
 
 const root = path.resolve('dist');
 const errors = [];
@@ -131,7 +132,8 @@ if (fs.existsSync(registryPath)) {
     errors.push('Missing generated Meta Description Generator page');
   } else {
     const html = fs.readFileSync(path.join(root, relative), 'utf8');
-    const article = html.match(/<div\b(?=[^>]*\bid=["']static-seo-content["'])(?=[^>]*\bclass=["'][^"']*\bseo-content\b[^"']*["'])[^>]*>([\s\S]*?)<\/div>/i)?.[1] || '';
+    const articleElement = findElementByIdAndClass(html, 'static-seo-content', 'seo-content');
+    const article = articleElement ? html.slice(articleElement.contentStart, articleElement.contentEnd) : '';
     const visibleText = article
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -145,7 +147,7 @@ if (fs.existsSync(registryPath)) {
     if (words < 500) errors.push(relative + ': static SEO article has only ' + words + ' words; expected at least 500');
     if (h2Count < 6) errors.push(relative + ': expected at least six static H2 sections, found ' + h2Count);
     if (h3Count < 5) errors.push(relative + ': expected at least five static FAQ H3 headings, found ' + h3Count);
-    if (/id="static-seo-content"[^>]*style=["'][^"']*display\s*:\s*none/i.test(html)) {
+    if (articleElement && elementIsHidden(articleElement.openingTag)) {
       errors.push(relative + ': static SEO article must not be hidden in initial HTML');
     }
   }
@@ -159,7 +161,8 @@ if (fs.existsSync(registryPath)) {
     errors.push('Missing generated PDF Metadata Editor page');
   } else {
     const html = fs.readFileSync(path.join(root, relative), 'utf8');
-    const article = html.match(/<div\b(?=[^>]*\bid=["']static-seo-content["'])(?=[^>]*\bclass=["'][^"']*\bseo-content\b[^"']*["'])[^>]*>([\s\S]*?)<\/div>/i)?.[1] || '';
+    const articleElement = findElementByIdAndClass(html, 'static-seo-content', 'seo-content');
+    const article = articleElement ? html.slice(articleElement.contentStart, articleElement.contentEnd) : '';
     const visibleText = article
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -173,7 +176,7 @@ if (fs.existsSync(registryPath)) {
     if (words < 500) errors.push(relative + ': static PDF metadata guide has only ' + words + ' words; expected at least 500');
     if (h2Count < 6) errors.push(relative + ': expected at least six descriptive H2 sections, found ' + h2Count);
     if (h3Count < 5) errors.push(relative + ': expected at least five visible FAQ H3 headings, found ' + h3Count);
-    if (/id="static-seo-content"[^>]*style=["'][^"']*display\s*:\s*none/i.test(html)) {
+    if (articleElement && elementIsHidden(articleElement.openingTag)) {
       errors.push(relative + ': static PDF metadata guide must not be hidden in initial HTML');
     }
     for (const phrase of ['XMP metadata reference', 'not a certified', 'run locally']) {
@@ -280,7 +283,7 @@ if (fs.existsSync(registryPath)) {
     if (h3Count < 5) errors.push(relative + ': FAQ questions must use semantic H3 headings (found ' + h3Count + ')');
     if (exampleCount < 1) errors.push(relative + ': missing practical before/after code example');
     if ((html.match(/class="seo-content"/g) || []).length !== 1) errors.push(relative + ': expected exactly one SEO article container');
-    if (/id="static-seo-content"[^>]*style=["'][^"']*display\s*:\s*none/i.test(html)) errors.push(relative + ': static SEO article is hidden in the generated HTML');
+    if (articleElement && elementIsHidden(articleElement.openingTag)) {
     const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '';
     const description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1] || '';
     const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1] || '';
@@ -429,11 +432,6 @@ for (const file of walk(root).filter(file => file.endsWith('.html'))) {
   const relative = path.relative(root, file).replace(/\\/g, '/');
   if (relative === '404.html') continue;
   const html = fs.readFileSync(file, 'utf8');
-  const searchableHtml = html
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style\b[\s\S]*?<\/style>/gi, ' ');
-  const anchorTags = [...searchableHtml.matchAll(/<a\b[^>]*>/gi)].map(match => match[0]);
   for (const href of [
     '/category/developer-and-data/',
     '/tools/passive-voice-detector/',
@@ -441,11 +439,7 @@ for (const file of walk(root).filter(file => file.endsWith('.html'))) {
     '/tools/meeting-cost-calculator/',
     '/tools/pdf-metadata-editor/'
   ]) {
-    const hasCrawlableAnchor = anchorTags.some(anchor => {
-      const hrefAttribute = anchor.match(/\s+href\s*=\s*(["'])(.*?)\1/i);
-      return hrefAttribute?.[2] === href;
-    });
-    if (!hasCrawlableAnchor) {
+    if (!hasRenderedAnchor(html, href)) {
       errors.push(relative + ': missing sitewide crawlable anchor to ' + href);
     }
   }
