@@ -79,7 +79,7 @@ export function render() {
       </div>
       </div>
 
-      <div id="static-seo-content" class="seo-content">
+      <div class="seo-content">
         <h2>Free PDF Metadata Editor, Viewer, and Remover</h2>
         <p>A PDF contains descriptive properties as well as the text and images visible on its pages. Those properties can include a title, author, subject, keywords, creator application, producer, creation date, and modification date. Use this browser-based PDF metadata editor to inspect those fields, correct supported values, or clear them from a working copy before sharing or archiving a document.</p>
         <p>Select one PDF or a batch of files to review their properties. You can edit the selected file, apply the same property values to all loaded files, clear supported metadata, and download modified copies. Your original uploads are not overwritten. PDF parsing and editing run locally in your browser; the selected document content is not uploaded to a PDF-processing server.</p>
