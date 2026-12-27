@@ -22,7 +22,8 @@ const categories = [
   'productivity-and-business',
   'files-and-docs',
   'seo-and-marketing',
-  'utilities-and-conversion'
+  'utilities-and-conversion',
+  'developer-and-data'
 ];
 const staticPages = ['about', 'privacy', 'terms', 'contact'];
 const routeWithoutSlash = /^\/(?:category\/[^/]+|tools\/[^/]+|about|privacy|terms|contact)$/;
