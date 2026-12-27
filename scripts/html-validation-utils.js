@@ -74,7 +74,11 @@ export function elementIsHidden(openingTag) {
     if (separator < 0) return false;
     const property = declaration.slice(0, separator).trim().toLowerCase();
     const value = declaration.slice(separator + 1).replace(/\s*!important\s*$/i, '').trim().toLowerCase();
-    return property === 'display' && value === 'none';
+    if (property === 'display') return value === 'none';
+    if (property === 'visibility') return value === 'hidden' || value === 'collapse';
+    if (property === 'content-visibility') return value === 'hidden';
+    if (property === 'opacity') return Number(value) === 0;
+    return false;
   });
 }
 
