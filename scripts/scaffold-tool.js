@@ -12,6 +12,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { updateJsonRegistryEntry } from './registry-lock.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -378,9 +379,7 @@ function createTool(config) {
   
   // Update tool registry
   const registryPath = path.join(projectRoot, 'src', 'tool-registry.json');
-  const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
-  registry.push(registryEntry);
-  fs.writeFileSync(registryPath, JSON.stringify(registry, null, 2));
+  updateJsonRegistryEntry(registryPath, registryEntry);
   
   console.log('✅ Files created:');
   console.log(`   📄 ${path.relative(projectRoot, path.join(toolDir, 'index.js'))}`);
