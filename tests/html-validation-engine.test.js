@@ -31,7 +31,7 @@ test('detects hidden guide using style variations, hidden attribute, and aria-hi
 test('only accepts actual rendered anchors, not comments, scripts, styles, templates, or data-href', () => {
   const decoys = [
     '<!-- <a href="/target/">comment</a> -->',
-    '<script>const html = \\'<a href="/target/">script</a>\\';</script>',
+    `<script>const html = '<a href="/target/">script</a>';</script>`,
     '<style>.x:after{content:"<a href=/target/>"}</style>',
     '<template><a href="/target/">inert</a></template>',
     '<div data-href="/target/"></div>'
