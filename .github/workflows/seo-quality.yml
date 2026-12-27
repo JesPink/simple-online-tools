@@ -63,6 +63,9 @@ jobs:
       - name: Run desktop regression tests
         run: npx playwright test --project="Desktop Chrome"
 
+      - name: Run generated HTML visibility checks on mobile
+        run: npx playwright test --project="Mobile Chrome" tests/generated-output-visibility.spec.js
+
       - name: Run passive detector mobile regression tests
         run: npx playwright test --project="Mobile Chrome" tests/foundation.spec.js tests/tools.spec.js --grep="passive-voice-detector|Passive Voice Detector"
 
