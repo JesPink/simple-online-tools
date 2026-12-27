@@ -283,7 +283,7 @@ if (fs.existsSync(registryPath)) {
     const words = (visibleText.match(/[A-Za-z0-9][A-Za-z0-9'’_-]*/g) || []).length;
     const h2Count = (visibleArticle.match(/<h2\b/gi) || []).length;
     const h3Count = (visibleArticle.match(/<h3\b/gi) || []).length;
-    const exampleCount = (article.match(/<pre\b[^>]*>\s*<code\b/gi) || []).length;
+    const exampleCount = (visibleArticle.match(/<pre\b[^>]*>\s*<code\b/gi) || []).length;
     if (words < 500) errors.push(relative + ': static article has only ' + words + ' words; inspect for missing substantive content');
     if (h2Count < 6) errors.push(relative + ': expected at least six descriptive H2 sections, found ' + h2Count);
     if (h3Count < 5) errors.push(relative + ': FAQ questions must use semantic H3 headings (found ' + h3Count + ')');
