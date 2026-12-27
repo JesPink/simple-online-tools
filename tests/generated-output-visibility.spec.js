@@ -21,6 +21,7 @@ const requiredLinks = [
 ];
 
 async function visibleThroughAncestors(locator) {
+  await locator.scrollIntoViewIfNeeded();
   return locator.evaluate(element => {
     for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
       if (node.hidden || node.getAttribute('aria-hidden')?.toLowerCase() === 'true') return false;
