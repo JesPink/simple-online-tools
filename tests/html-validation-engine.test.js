@@ -140,3 +140,11 @@ test('fails closed on unterminated script and style raw-text elements', () => {
   assert.equal(stripNonRenderedHtml(unclosedScript).includes('fake-script'), false);
   assert.equal(stripNonRenderedHtml(unclosedStyle).includes('fake-style'), false);
 });
+
+
+test('fails closed on an unterminated HTML comment before link-shaped text', () => {
+  const html = '<a href="/visible/">visible</a><!-- <a href="/fake-comment/">fake</a>';
+  assert.equal(hasRenderedAnchor(html, '/visible/'), true);
+  assert.equal(hasRenderedAnchor(html, '/fake-comment/'), false);
+  assert.equal(stripNonRenderedHtml(html).includes('fake-comment'), false);
+});
