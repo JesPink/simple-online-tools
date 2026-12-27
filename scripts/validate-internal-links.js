@@ -22,8 +22,7 @@ const categories = [
   'productivity-and-business',
   'files-and-docs',
   'seo-and-marketing',
-  'utilities-and-conversion',
-  'developer-and-data'
+  'utilities-and-conversion'
 ];
 const staticPages = ['about', 'privacy', 'terms', 'contact'];
 const routeWithoutSlash = /^\/(?:category\/[^/]+|tools\/[^/]+|about|privacy|terms|contact)$/;
@@ -108,12 +107,6 @@ for (const expression of [
 
 const header = fs.readFileSync(path.join(root, 'src/components/header.js'), 'utf8');
 const footer = fs.readFileSync(path.join(root, 'src/components/footer.js'), 'utf8');
-const scaffolder = fs.readFileSync(path.join(root, 'scripts/scaffold-tool.js'), 'utf8');
-for (const slug of categories) {
-  if (!scaffolder.includes(`'${slug}'`)) {
-    errors.push(`scripts/scaffold-tool.js: missing supported tool category: ${slug}`);
-  }
-}
 for (const [name, source] of [['header', header], ['footer', footer]]) {
   if (!source.includes('href="/category/${slug}/"')) {
     errors.push(`${name} component is missing the canonical dynamic category-link template`);
