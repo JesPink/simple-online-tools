@@ -183,7 +183,7 @@ if (fs.existsSync(registryPath)) {
     if (articleElement && elementOrAncestorIsHidden(renderedHtml, articleElement)) {
       errors.push(relative + ': static PDF metadata guide must not have hidden/aria-hidden attributes or inline hiding styles on itself or an ancestor in initial HTML');
     }
-    for (const phrase of ['XMP metadata reference', 'not a certified', 'run locally']) {
+    for (const phrase of ['XMP metadata reference', 'custom XMP-only fields are not preserved', 'not a certified', 'run locally']) {
       if (!visibleText.toLowerCase().includes(phrase.toLowerCase())) {
         errors.push(relative + ': static PDF metadata guide is missing the capability boundary: ' + phrase);
       }
