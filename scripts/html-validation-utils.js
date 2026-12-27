@@ -241,11 +241,12 @@ function stripRawTextElements(html) {
 }
 
 export function stripNonRenderedHtml(html) {
-  let rendered = html.replace(/<!--[\\s\\S]*?-->/g, ' ');
+  let rendered = html.replace(/<!--[\s\S]*?-->/g, ' ');
   rendered = stripRawTextElements(rendered);
-  rendered = rendered.replace(/<plaintext\\b[^>]*>[\\s\\S]*$/i, ' ');
+  rendered = rendered.replace(/<plaintext\b[^>]*>[\s\S]*$/i, ' ');
   return stripBlocks(rendered, 'template');
 }
+
 export function stripHiddenElements(html) {
   const source = stripNonRenderedHtml(html);
   const stack = [];
