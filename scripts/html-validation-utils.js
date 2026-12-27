@@ -108,9 +108,9 @@ function stripBlocks(html, tagName) {
 }
 
 export function stripNonRenderedHtml(html) {
-  const withoutComments = html.replace(/<!--[\\s\\S]*?-->/g, ' ');
-  const withoutScripts = withoutComments.replace(/<script\b[^>]*>[\\s\\S]*?<\\/script\s*>/gi, ' ');
-  const withoutStyles = withoutScripts.replace(/<style\b[^>]*>[\\s\\S]*?<\\/style\s*>/gi, ' ');
+  const withoutComments = html.replace(/<!--[\s\S]*?-->/g, ' ');
+  const withoutScripts = withoutComments.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ');
+  const withoutStyles = withoutScripts.replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ');
   return stripBlocks(withoutStyles, 'template');
 }
 
