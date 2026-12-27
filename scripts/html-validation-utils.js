@@ -36,7 +36,8 @@ function findMatchingElement(html, tagName, matchesAttributes = () => true) {
         if (!matchesAttributes(attributes)) continue;
         start = { start: match.index, contentStart: tokenPattern.lastIndex, openingTag: token, attributes };
       }
-      if (!/\/\s*>$/.test(token)) depth += 1;
+      // HTML ignores the self-closing slash on non-void elements such as div/template.
+      depth += 1;
       if (depth === 0) return { ...start, contentEnd: match.index, end: tokenPattern.lastIndex };
       continue;
     }
