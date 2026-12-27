@@ -258,7 +258,7 @@
     "jsPath": "/tools/pdf-metadata-editor/index.js",
     "author": "Simple Online Tools",
     "datePublished": "2025-01-16",
-    "dateModified": "2026-12-01",
+    "dateModified": "2026-12-27",
     "relatedTools": [
       "invoice-generator"
     ],
@@ -267,7 +267,7 @@
       "metaTitle": "PDF Metadata Editor & Viewer – Edit or Remove Metadata",
       "metaDescription": "View PDF metadata, edit document properties, remove supported fields, and batch-apply changes to multiple PDFs. Free browser-based tool.",
       "canonicalUrl": "/tools/pdf-metadata-editor/",
-      "lastModified": "2026-12-01",
+      "lastModified": "2026-12-27",
       "author": "Simple Online Tools",
       "articleType": "Tool"
     },
