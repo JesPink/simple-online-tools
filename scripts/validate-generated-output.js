@@ -426,7 +426,7 @@ for (const [page, expectedHeading] of Object.entries(staticPageHeadings)) {
 // Verify sitewide links in the HTML that Cloudflare actually publishes.
 // Component modules are not a build input; these assertions protect the real templates.
 for (const file of walk(root).filter(file => file.endsWith('.html'))) {
-  const relative = path.relative(root, file).replace(/\\\\/g, '/');
+  const relative = path.relative(root, file).replace(/\\/g, '/');
   if (relative === '404.html') continue;
   const html = fs.readFileSync(file, 'utf8');
   for (const href of [
