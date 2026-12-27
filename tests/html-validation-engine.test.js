@@ -25,7 +25,11 @@ test('detects hidden guide using style variations, hidden attribute, and aria-hi
   assert.equal(elementIsHidden("<div data-x='1' style='display:none'>"), true);
   assert.equal(elementIsHidden('<div hidden>'), true);
   assert.equal(elementIsHidden('<div aria-hidden="TRUE">'), true);
-  assert.equal(elementIsHidden('<div style="display:block">'), false);
+  assert.equal(elementIsHidden('<div style="visibility: hidden">'), true);
+  assert.equal(elementIsHidden('<div style="visibility:collapse">'), true);
+  assert.equal(elementIsHidden('<div style="content-visibility:hidden">'), true);
+  assert.equal(elementIsHidden('<div style="opacity: 0 !important">'), true);
+  assert.equal(elementIsHidden('<div style="display:block;visibility:visible;opacity:1">'), false);
 });
 
 test('only accepts actual rendered anchors, not comments, scripts, styles, templates, or data-href', () => {
